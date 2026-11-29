@@ -52,8 +52,17 @@ const CAPTIONS := {
 		[8.4, 11.6, "THE LAST STRETCH", "Three of them.  One road left."], [12.0, 14.6, "TO BE CONTINUED...", ""]],
 }
 
+## ANIMATED VIDEO versions (rendered in Blender, tools/blender/mappa_timestop.py - MAPPA-style anime):
+## played instead of the 3D / 2D version when the file is there. [path, length in seconds]
+const VIDEO := {"ls_timestop": ["res://art/cutscenes/ls_timestop.ogv", 32.6]}
+## Captions over a video (its own timing; the film itself carries the story, so only a few).
+const VIDEO_CAPTIONS := {
+	"ls_timestop": [[14.8, 17.0, "TIME STOPS", "It feeds on what they know."], [29.6, 32.0, "HALCYON BURNS", "Peace and freedom for the good.  Pain and enclosure for the evil."]],
+}
+
 var kind := "elevator"
 var hero_art: Script = WarriorArt              # static draw_portrait(c, t)
+var _video: VideoStreamPlayer = null           # The animated version (VIDEO), when it plays
 ## Level shown by the "intro_*" kinds (3D level-start cutscenes); 0 = StoryProgress.current_level.
 var level := 0
 
@@ -72,6 +81,7 @@ func _ready() -> void:
 	_len = float(DURATION.get(kind, 4.0))
 	if StoryManager.autoplay:
 		_len = minf(_len, 2.0)                    # Tests: keep it short
+	_start_video()
 	_painter = Control.new()
 	_painter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_painter.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -94,7 +104,8 @@ func _ready() -> void:
 	add_child(_hint)
 	if level <= 0:
 		level = StoryProgress.current_level
-	_build_3d()
+	if _video == null:
+		_build_3d()
 	var m := String(MUSIC.get(kind, ""))
 	if kind.begins_with("intro_"):
 		m = String(StoryLevels.map_of(level).get("music", ""))
@@ -151,6 +162,9 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_last_t = _t
 	_t += delta
+	if _video != null and _t > 1.0 and not _video.is_playing():
+		_finish()                                                    # The film ended
+		return
 	_painter.queue_redraw()
 	if _hint:
 		_hint.modulate.a = clampf((_t - 0.6) * 2.0, 0.0, 1.0) * clampf((_len - _t) * 2.0, 0.0, 1.0)
@@ -178,18 +192,21 @@ func _process(delta: float) -> void:
 				if _cross(10.2 + float(c) * 0.5):
 					SoundManager.play_sfx("chain", -2.0)
 		"ls_timestop":
-			if _cross(3.3):
-				SoundManager.play_sfx("ultimate")
-			if _cross(4.4):
-				SoundManager.play_sfx("slam")
-			for i in 7:
-				if _cross(7.0 + float(i) * 0.5):
-					SoundManager.play_sfx("sword_slash", -4.0)
-			if _cross(11.4):
-				SoundManager.play_sfx("flame")
-			if _cross(12.4):
-				SoundManager.play_sfx("explosion")
-				SoundManager.play_sfx("flame")
+			if _video != null:
+				_film_sfx()                                          # The animated film: its own cues
+			else:
+				if _cross(3.3):
+					SoundManager.play_sfx("ultimate")
+				if _cross(4.4):
+					SoundManager.play_sfx("slam")
+				for i in 7:
+					if _cross(7.0 + float(i) * 0.5):
+						SoundManager.play_sfx("sword_slash", -4.0)
+				if _cross(11.4):
+					SoundManager.play_sfx("flame")
+				if _cross(12.4):
+					SoundManager.play_sfx("explosion")
+					SoundManager.play_sfx("flame")
 		"ls_free":
 			if _cross(3.0) or _cross(3.6):
 				SoundManager.play_sfx("chain")
@@ -201,6 +218,25 @@ func _process(delta: float) -> void:
 
 
 var _last_t := 0.0
+
+## Sounds of the animated ls_timestop film, on the film's own clock.
+## (2026-11-29: opens with EXTERMINATION POINT - the green system feed, ERROR 030, KILL, the Warrior's time stop remembered)
+const FILM_SFX := [[1.1, "rumble", -2.0],
+	[6.0, "count_tick", -6.0], [6.4, "count_tick", -6.0], [6.9, "count_tick", -6.0], [7.3, "count_tick", -6.0], [7.6, "count_tick", -6.0],
+	[7.9, "count_tick", -6.0], [8.15, "count_tick", -3.0], [8.4, "slam", 0.0], [8.42, "rumble", -2.0],
+	[8.8, "count_tick", -4.0], [9.15, "count_tick", -4.0], [9.5, "count_tick", -2.0], [9.8, "roar", -4.0],
+	[10.05, "slam", -8.0], [10.35, "slam", -8.0], [10.65, "slam", -8.0], [12.35, "count_tick", -4.0],
+	[13.0, "whoosh", -4.0], [13.25, "holy", -4.0], [13.7, "ultimate", 0.0],
+	[14.22, "slam", 0.0], [14.4, "explosion", -6.0], [17.4, "slam", -2.0],
+	[20.3, "sword_slash", -3.0], [21.4, "sword_slash", -3.0], [22.2, "sword_slash", -2.0], [23.6, "sword_slash", -3.0],
+	[24.6, "sword_slash", -3.0], [26.8, "flame", -8.0], [28.15, "slam", 0.0], [28.35, "explosion", 0.0], [28.4, "flame", 0.0],
+	[29.2, "rumble", -2.0]]
+
+
+func _film_sfx() -> void:
+	for c in FILM_SFX:
+		if _last_t < float(c[0]) and _t >= float(c[0]):
+			SoundManager.play_sfx(String(c[1]), float(c[2]))
 
 
 ## True on the frame the cutscene time passes `at` (scaled when shortened for tests).
@@ -219,6 +255,16 @@ func _finish() -> void:
 
 func _paint() -> void:
 	var sz := _painter.size
+	if _video != null:                                            # The animated film: only its few captions
+		for cap in VIDEO_CAPTIONS.get(kind, []):
+			var va := clampf((_t - float(cap[0])) / 0.4, 0.0, 1.0) * (1.0 - clampf((_t - float(cap[1]) + 0.4) / 0.4, 0.0, 1.0))
+			if va > 0.0:
+				FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.84), String(cap[2]), 40, Color(1.0, 0.85, 0.5, va))
+				if String(cap[3]) != "":
+					FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.84 + 36.0), String(cap[3]), 20, Color(1, 1, 1, 0.85 * va))
+		if _t > 0.8 and not StoryManager.autoplay:
+			FighterArt.label(_painter, Vector2(sz.x - 120.0, sz.y - 18.0), "any key = skip", 13, Color(1, 1, 1, 0.35))
+		return
 	var k := _t * float(DURATION.get(kind, _len)) / _len          # Story time (tests run it faster)
 	if _stage == null:                                            # 2D version (3D off / POTATO)
 		_paint_2d(sz, k)
@@ -237,6 +283,32 @@ func _paint() -> void:
 	var fade := maxf(1.0 - clampf(k / 0.4, 0.0, 1.0), clampf((k - (total - 0.6)) / 0.6, 0.0, 1.0))
 	if fade > 0.0:
 		_painter.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, fade))
+
+
+## The animated film (VIDEO), full screen under the captions. Not in tests; any failure -> the 3D version.
+func _start_video() -> void:
+	if not VIDEO.has(kind) or StoryManager.autoplay:
+		return
+	var path := String(VIDEO[kind][0])
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as VideoStream
+	if stream == null:
+		return
+	var bg := ColorRect.new()                                     # Black bars if the window is not 16:9
+	bg.color = Color.BLACK
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	_video = VideoStreamPlayer.new()
+	_video.stream = stream
+	_video.expand = true
+	_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_video.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_video)
+	_video.play()
+	_len = float(VIDEO[kind][1]) + 1.0                            # (Ends when the film ends; this is a safety limit)
 
 
 ## The 3D version (Scenes3D) under the caption painter, when 3D is on.
