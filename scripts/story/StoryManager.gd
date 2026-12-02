@@ -606,6 +606,8 @@ func _run() -> void:
 		else:
 			await _boss_death_cutscene()
 			await _dialogue("after")                       # The First Prime falls: now he is scared
+			if String(level.get("acquire", "")) != "" and not _over:
+				await AcquireScreen.play(self, String(level["acquire"])).finished   # The Architect acquires a MODE
 			if bool(level.get("nl_offer", false)) and not _over:
 				await NightmareOffer.play(self)            # THE TRUE HUNT: the Nightmare Lord joins you... or leaves
 				if _over:
@@ -1222,14 +1224,20 @@ func _on_boss_transform() -> void:
 	await _wait(0.35)
 	Engine.time_scale = 1.0
 	SoundManager.stop_music()
-	SoundManager.play_sfx("rumble")
-	var tb = boss.get("transform_banner")
-	_show_banner(String(tb) if tb != null else "THE SERPENT SHEDS ITS SKIN", "", Color(1.0, 0.55, 0.25))
-	for i in 5:
-		Effects.shake(self, 6.0 + float(i) * 3.0)
-		Effects.explosion(boss, boss.global_position + Vector2(randf_range(-90.0, 90.0), randf_range(-200.0, -40.0)), 70.0, true, true)
-		await _wait(0.35)
-	_hide_banner()
+	var film := "tf_" + String(level.get("boss", ""))
+	if StoryCutscene.has_video(film):
+		await _play_cutscene(film)                     # A MAJOR PHASE CHANGE: the boss's animated film
+		if _over:
+			return
+	else:
+		SoundManager.play_sfx("rumble")
+		var tb = boss.get("transform_banner")
+		_show_banner(String(tb) if tb != null else "THE SERPENT SHEDS ITS SKIN", "", Color(1.0, 0.55, 0.25))
+		for i in 5:
+			Effects.shake(self, 6.0 + float(i) * 3.0)
+			Effects.explosion(boss, boss.global_position + Vector2(randf_range(-90.0, 90.0), randf_range(-200.0, -40.0)), 70.0, true, true)
+			await _wait(0.35)
+		_hide_banner()
 	SoundManager.play_sfx("ultimate")
 	SoundManager.play_sfx("explosion")
 	Effects.shake(self, 20.0)

@@ -986,4 +986,29 @@ PIECES.boss_hollow_architect = { bpm: 148, meter: 4, rev: 0.4,
     { t: 'hit', inst: 'drums', key: 57, from: 0, to: 16, beats: [0], every: 4, vel: 86, dur: 3 },
   ] };
 
+// THE NEED FOR FREEDOM (levels 149-158): sneaking through the Storm - pizzicato bass on its toes,
+// a low tremolo, a muted clarinet that keeps its head down; a celesta glints like a keycard.
+PIECES.story_freedom = { bpm: 92, meter: 4, rev: 0.45,
+  chords: 'Em Em C B  Em Em Am B  Em G C B  Am C B B',
+  parts: [
+    { t: 'pad', inst: 'tremolo', from: 0, to: 16, oct: -1, vel: 40 },
+    { t: 'bass', inst: 'pizz', from: 0, to: 16, pat: [[0, 0.5], [1, 0.5], [1.5, 0.5], [3, 0.5]], vel: 72 },
+    { t: 'mel', inst: 'clarinet', bar: 0, vel: 78,
+      notes: 'E4:1 r:0.5 G4:0.5 F#4:1 E4:1 B3:2 r:2 E4:1 r:0.5 G4:0.5 A4:1 B4:1 F#4:4 G4:1 r:0.5 A4:0.5 B4:1 E5:1 D#5:2 B4:2 C5:1 B4:1 A4:1 G4:1 F#4:4' },
+    { t: 'arp', inst: 'celesta', from: 8, to: 16, pat: [[0.5, 3, 0.5], [2.5, 2, 0.5]], oct: 1, vel: 46 },
+    { t: 'hit', inst: 'timpani', key: 40, from: 0, to: 16, beats: [0], every: 2, vel: 54 },
+  ] };
+
+// THE NEED FOR FREEDOM, COMPROMISED: they are hunting you - the same tune, fast, on spiccato strings and brass.
+PIECES.story_freedom_alert = { bpm: 150, meter: 4, rev: 0.35,
+  chords: 'Em Em C B  Em Em Am B  Em G C B  Am C B B',
+  parts: [
+    { t: 'ost', inst: 'strings', from: 0, to: 16, rel: [0, 0, 12, 0, 7, 0, 12, 7], step: 0.5, vel: 82 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 0.5], [0.5, 0.5], [2, 0.5], [2.5, 0.5]], vel: 90 },
+    { t: 'hit', inst: 'taiko', key: 45, from: 0, to: 16, beats: [0, 1.5, 2, 3.5], vel: 96 },
+    { t: 'hit', inst: 'drums', key: 38, from: 0, to: 16, beats: [1, 3], vel: 70 },
+    { t: 'mel', inst: 'trumpet', bar: 0, vel: 104, dbl: [['trombone', -1, 0.35]],
+      notes: 'E5:1 r:0.5 G5:0.5 F#5:1 E5:1 B4:2 r:2 E5:1 r:0.5 G5:0.5 A5:1 B5:1 F#5:4 G5:1 r:0.5 A5:0.5 B5:1 E6:1 D#6:2 B5:2 C6:1 B5:1 A5:1 G5:1 F#5:4' },
+  ] };
+
 module.exports = { PIECES, build };

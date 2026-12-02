@@ -40,7 +40,7 @@ extends RefCounted
 
 const PLAYER_CHARACTER := "warrior"      # Story Mode is Warrior only (Colosseums 1-3)
 ## Levels per Colosseum. Colosseums past this list (not made yet) use DEFAULT_SIZE.
-const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10] # 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
+const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10, 10] # 18th = THE NEED FOR FREEDOM (149-158) - 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
 const DEFAULT_SIZE := 6
 
 ## Weapon variants of the soldier enemies (ArmedSoldier kit): id -> [base id, weapon].
@@ -68,7 +68,7 @@ static var LEVELS: Dictionary = _all_levels()
 
 static func _all_levels() -> Dictionary:
 	var all := {}
-	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS]:
+	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS, LevelsFreedom.LEVELS]:
 		all.merge(part)
 	return all
 
@@ -108,6 +108,9 @@ const TRUE_LAST := 138
 ## THE LAST STRETCH: the part after The True Hunt (139-148: the journey with the Nightmare Lord, the
 ## capture in Halcyon, the Architect's soul, the burning of Halcyon). LevelsLastStretch.gd, scripts/story/last/.
 const LAST_PART := 17
+## THE NEED FOR FREEDOM: the part after The Last Stretch (149-158): 3D STEALTH inside the Storm
+## (StealthLand.tscn, scripts/story/tnff/, LevelsFreedom.gd). 158 = OPERATION: TAKEDOWN.
+const FREEDOM_PART := 18
 ## Level 80: THE STORM ATTACKS (after all the lessons) - one level in five phases (OrbisTalk / CaveSlide /
 ## StoryArena chained by OrbisTalk.storm_phase): the table, the breaking bridge, the dead town, the cave
 ## slide with the Storm behind you, then possessed corpses + THE STORM HAND.
@@ -117,6 +120,8 @@ const STORM_LEVEL := 80
 static func part_name(c: int) -> String:
 	if c == Madness.PART:
 		return "MADNESS"
+	if c == FREEDOM_PART:
+		return "THE NEED FOR FREEDOM"
 	if c == LAST_PART:
 		return "THE LAST STRETCH"
 	if c == TRUE_HUNT_PART:
@@ -172,6 +177,11 @@ static func is_orbis(n: int) -> bool:
 ## Is level n one of Orbis Terrarum's LESSONS (side by side on the board, any order)?
 static func is_lesson(n: int) -> bool:
 	return bool(get_level(n).get("lesson", false))
+
+
+## Is level n a 3D STEALTH level (The Need For Freedom: StealthLand.tscn)?
+static func is_stealth(n: int) -> bool:
+	return bool(get_level(n).get("stealth", false))
 
 
 ## Is level n THE ABANDONED TOWN (level 81: TownLand.tscn)?

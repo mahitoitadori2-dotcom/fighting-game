@@ -109,6 +109,7 @@ const PAGES := {
 const CRATER_SCENE := "res://scenes/CraterLand.tscn"      # The second open world
 const ORD_SCENE := "res://scenes/OrdLand.tscn"            # The third open world
 const ORBIS_SCENE := "res://scenes/OrbisTalk.tscn"        # Orbis Terrarum: dialogue only
+const STEALTH_SCENE := "res://scenes/StealthLand.tscn"    # The Need For Freedom (149-158): 3D stealth
 const TOWN_SCENE := "res://scenes/TownLand.tscn"          # The Abandoned Town (level 81): lore + the cave
 const DEMI_SCENE := "res://scenes/DemiLand.tscn"          # The open-world level
 const SLIDE_SCENE := "res://scenes/CaveSlide.tscn"        # The Caves: no-combat slide levels
@@ -673,6 +674,8 @@ func _on_play() -> void:
 		intro_cut.hero_art = art
 		add_child(intro_cut)
 		await intro_cut.finished
+	elif StoryLevels.is_stealth(_pawn_space):
+		pass                                                            # The Need For Freedom: straight to the loadout
 	elif StoryLevels.is_orbis(_pawn_space) or StoryLevels.is_storm(_pawn_space):
 		pass                                                            # Orbis Terrarum: straight to the table
 	elif Three.enabled() and not StoryLevels.is_slide(_pawn_space):     # (The Caves: you just fall in)
@@ -698,6 +701,9 @@ func _on_play() -> void:
 		return
 	if StoryLevels.is_town(_pawn_space):
 		_go(TOWN_SCENE, _pawn_space)
+		return
+	if StoryLevels.is_stealth(_pawn_space):
+		_go(STEALTH_SCENE, _pawn_space)
 		return
 	if StoryLevels.is_slide(_pawn_space):
 		_go(SLIDE_SCENE, _pawn_space)
@@ -1026,6 +1032,16 @@ func _draw_scenery_n(r: Rect2) -> void:
 		# Furnace glow (bottom right) + rune circle (top right)
 		c.draw_circle(r.position + Vector2(r.size.x * 0.6, r.size.y * 0.86), 40.0 + 4.0 * sin(_t * 3.0), Color(1.0, 0.5, 0.1, 0.3))
 		c.draw_arc(r.position + Vector2(r.size.x * 0.72, r.size.y * 0.42), 40.0, 0.0, TAU, 24, Color(0.4, 0.85, 1.0, 0.5 + 0.3 * sin(_t * 2.0)), 4.0, FighterArt.AA)
+	elif _page >= StoryLevels.FREEDOM_PART:
+		# The Need For Freedom: inside the Storm - a black cloud wall, a lit corridor, a keycard door
+		for k in 10:
+			var cx18 := r.position.x + r.size.x * (0.04 + 0.1 * float(k))
+			c.draw_circle(Vector2(cx18, r.position.y + 30.0 + 14.0 * sin(float(k) * 1.3 + _t * 0.4)), 40.0, Color(0.05, 0.04, 0.08, 0.7))
+		var cy18 := r.position.y + r.size.y * 0.62
+		c.draw_rect(Rect2(r.position.x + r.size.x * 0.1, cy18, r.size.x * 0.8, 4.0), Color(0.55, 0.35, 1.0, 0.6))
+		var dp18 := r.position + Vector2(r.size.x * 0.78, r.size.y * 0.38)
+		c.draw_rect(Rect2(dp18, Vector2(34, 60)), Color(0.2, 0.2, 0.25, 0.8))
+		c.draw_rect(Rect2(dp18 + Vector2(8, 22), Vector2(10, 14)), Color(1.0, 0.3, 0.25, 0.6 + 0.4 * sin(_t * 3.0)))
 	elif _page >= StoryLevels.LAST_PART:
 		# The Last Stretch: the road under a storm cloud, a town of glass towers far off, a blue core glowing
 		var base17 := r.position.y + r.size.y

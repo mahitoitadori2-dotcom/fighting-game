@@ -22,7 +22,7 @@ const MUSIC := {"elevator": "story_ascent", "sewer_fall": "story_sewers", "corps
 	"throne_wake": "story_throne", "cave_roll": "story_darkcave", "void_fall": "story_void",
 	"c5_intro": "story_ascent", "mountain_climb": "story_cave", "reach_peak": "story_altar", "fall_to_earth": "menu",
 	"enl_chase": "story_chase", "enl_end": "story_altar",
-	"ls_capture": "story_last_stretch", "ls_timestop": "boss_hollow_architect", "ls_free": "story_throne", "ls_bridge": "story_soul"}
+	"ls_capture": "story_last_stretch", "ls_timestop": "boss_hollow_architect", "tf_the_sun": "boss_consumer", "tf_enlightened_one": "boss_enlightened", "tf_blasphemy_caeser": "boss_caeser", "tf_forge_father": "boss_forge_father", "ls_free": "story_throne", "ls_bridge": "story_soul"}
 ## [start, end, title, subtitle]
 const CAPTIONS := {
 	"elevator": [[0.6, 3.2, "COLOSSEUM 2: THE ASCENT", ""], [3.4, 6.0, "THE ELEVATOR FROM HELL", "Up... out of the depths."]],
@@ -54,15 +54,47 @@ const CAPTIONS := {
 
 ## ANIMATED VIDEO versions (rendered in Blender, tools/blender/mappa_timestop.py - MAPPA-style anime):
 ## played instead of the 3D / 2D version when the file is there. [path, length in seconds]
-const VIDEO := {"ls_timestop": ["res://art/cutscenes/ls_timestop.ogv", 32.6]}
+## "tf_<boss id>" = a boss's MAJOR PHASE CHANGE (StoryManager._on_boss_transform plays it when it exists).
+const VIDEO := {"ls_timestop": ["res://art/cutscenes/ls_timestop.ogv", 32.6],
+	"ls_capture": ["res://art/cutscenes/ls_capture.ogv", 21.0],
+	"tf_the_sun": ["res://art/cutscenes/tf_the_sun.ogv", 14.5],
+	"tf_enlightened_one": ["res://art/cutscenes/tf_enlightened_one.ogv", 11.5],
+	"tf_blasphemy_caeser": ["res://art/cutscenes/tf_blasphemy_caeser.ogv", 13.0],
+	"tf_forge_father": ["res://art/cutscenes/tf_forge_father.ogv", 12.0],
+	"ls_free": ["res://art/cutscenes/ls_free.ogv", 9.0],
+	"ls_bridge": ["res://art/cutscenes/ls_bridge.ogv", 15.0],
+	"tnff_door": ["res://art/cutscenes/tnff_door.ogv", 28.5],
+	"tnff_hideout": ["res://art/cutscenes/tnff_hideout.ogv", 14.0],
+	"tnff_keys": ["res://art/cutscenes/tnff_keys.ogv", 11.0],
+	"tnff_storm": ["res://art/cutscenes/tnff_storm.ogv", 14.0]}
 ## Captions over a video (its own timing; the film itself carries the story, so only a few).
 const VIDEO_CAPTIONS := {
+	"ls_capture": [[0.8, 3.2, "HALCYON", "A town at last.  Glass, copper... and a spiral over every door."],
+		[3.6, 6.4, "THEY WORSHIP THE STORM", "And they know exactly who you are.  GRADE FTE."], [16.4, 18.8, "THE CELLS OF HALCYON", ""]],
+	"tf_the_sun": [[12.0, 14.2, "THE CONSUMER", "The orange glow swallows her whole."]],
+	"tf_enlightened_one": [[8.8, 11.2, "ASCENDED", "He rises into the light."]],
+	"tf_forge_father": [[5.0, 7.0, "HE MELTS HIMSELF INTO THE METAL...", ""], [10.8, 11.8, "THE METALLIC ABOMINATION", ""]],
+	"ls_free": [[0.5, 2.6, "THE CELLS", "He came back for them."]],
+	"ls_bridge": [[1.0, 3.8, "OUT OF THE FIRE", "Something builds itself, plank by plank of light."], [4.4, 6.8, "A BRIDGE INTO THE STORM", ""],
+		[8.4, 11.2, "THE LAST STRETCH", "Three of them.  One road left."], [11.8, 14.4, "TO BE CONTINUED...", ""]],
+	"tf_blasphemy_caeser": [[4.2, 6.0, "IT GROWS ARMS...", ""], [7.0, 8.4, "...AND A FACE", ""], [10.9, 12.8, "THE BLASPHEMY BLADE", "Pulled from its own throat."]],
+	# THE NEED FOR FREEDOM - the Storm language is never translated (StormLore.md)
+	"tnff_door": [[0.8, 3.6, "THE NEED FOR FREEDOM", "The bridge ends at a door in the Storm."], [17.2, 19.0, "SHOK ISTU ENUL?", ""],
+		[19.2, 21.0, "DIS, UHT SIN ILLERI", ""], [21.8, 23.6, "HUNH OP U ESRU GUIBE?", ""]],
+	"tnff_hideout": [[0.8, 3.6, "THE SEWERS", "Under the Storm's own floor."]],
+	"tnff_keys": [[0.6, 2.8, "THE LIVER", "Three keys.  IMMEDIATE SHUTDOWN."]],
+	"tnff_storm": [[10.4, 13.6, "THE LIVER ROTS", "Under its skin: every material in the world, squished together."]],
 	"ls_timestop": [[14.8, 17.0, "TIME STOPS", "It feeds on what they know."], [29.6, 32.0, "HALCYON BURNS", "Peace and freedom for the good.  Pain and enclosure for the evil."]],
 }
 
 var kind := "elevator"
 var hero_art: Script = WarriorArt              # static draw_portrait(c, t)
 var _video: VideoStreamPlayer = null           # The animated version (VIDEO), when it plays
+## STANDALONE (the Red Console's "cutscene ..."): nobody waits for `finished`, so when it ends the cutscene
+## un-pauses the game itself (back to `restore_pause`) and removes itself. (2026-11-30 fix: the console used
+## to wait - but it deletes itself when it closes, so the game stayed paused and frozen on the last frame.)
+var standalone := false
+var restore_pause := false
 ## Level shown by the "intro_*" kinds (3D level-start cutscenes); 0 = StoryProgress.current_level.
 var level := 0
 
@@ -213,11 +245,45 @@ func _process(delta: float) -> void:
 		"ls_bridge":
 			if _cross(1.5):
 				SoundManager.play_sfx("holy")
+	if _video != null and FILM_CUES.has(kind):
+		for c in FILM_CUES[kind]:
+			if _last_t < float(c[0]) and _t >= float(c[0]):
+				SoundManager.play_sfx(String(c[1]), float(c[2]))
 	if _t >= _len:
 		_finish()
 
 
 var _last_t := 0.0
+
+## Sounds of the other animated films (VIDEO), on each film's own clock: [time, sfx, volume].
+const FILM_CUES := {
+	"ls_capture": [[1.2, "rumble", -6.0], [8.0, "slam", -8.0], [8.4, "slam", -8.0], [11.32, "slam", 0.0], [12.0, "beam", 0.0],
+		[12.02, "explosion", -4.0], [12.3, "slam", -4.0], [16.4, "chain", 0.0], [17.0, "chain", 0.0], [17.9, "chain", 0.0], [19.9, "roar", -12.0]],
+	"tf_the_sun": [[0.4, "holy", -4.0], [2.0, "rumble", -2.0], [4.0, "flame", -6.0], [5.8, "sword_slash", 0.0], [6.1, "sword_slash", -3.0],
+		[7.0, "flame", -2.0], [8.8, "roar", -6.0], [10.8, "slam", 0.0], [10.95, "explosion", 0.0], [11.0, "roar", 0.0], [11.2, "flame", 0.0]],
+	"tf_enlightened_one": [[2.2, "holy", -6.0], [3.6, "rumble", -4.0], [4.2, "whoosh", -6.0], [6.0, "holy", 0.0], [7.96, "slam", 0.0],
+		[8.1, "ultimate", 0.0], [8.6, "beam", -2.0], [9.0, "beam", -4.0], [9.4, "beam", -4.0]],
+	"tf_forge_father": [[0.3, "slam", 0.0], [1.6, "flame", -4.0], [3.6, "stone", -2.0], [4.8, "void_goo", 0.0], [6.4, "chain", 0.0],
+		[7.0, "chain", -2.0], [8.4, "rumble", 0.0], [10.4, "slam", 0.0], [10.6, "roar", 0.0], [10.7, "explosion", -4.0]],
+	"ls_free": [[0.2, "flame", -8.0], [3.2, "chain", 0.0], [3.8, "slam", -4.0], [6.2, "slam", 0.0], [6.3, "chain", -2.0]],
+	"ls_bridge": [[1.6, "holy", -2.0], [4.0, "rumble", -6.0], [7.0, "whoosh", -8.0]],
+	"tnff_door": [[0.3, "rumble", -8.0], [1.4, "spark", -6.0], [6.2, "ui_confirm", 0.0], [7.0, "chain", -2.0], [8.0, "slam", -4.0],
+		[11.0, "geyser", -6.0], [12.7, "stone", -10.0], [13.0, "stone", -10.0], [13.3, "stone", -8.0], [16.2, "chain", -2.0],
+		[22.0, "stone", -10.0], [24.2, "imp_grab_1", 0.0], [24.45, "imp_punch_2", 0.0], [25.4, "stone", -2.0], [26.0, "whoosh", -2.0]],
+	"tnff_hideout": [[0.2, "splash", -10.0], [4.5, "whoosh", -6.0], [11.0, "slam", -6.0]],
+	"tnff_keys": [[0.4, "rumble", -6.0], [3.9, "imp_metal_1", 0.0], [5.5, "imp_metal_2", 0.0], [7.1, "imp_metal_3", 0.0], [7.6, "telegraph", 0.0]],
+	"tnff_storm": [[1.2, "rumble", -4.0], [4.0, "explosion", -2.0], [5.2, "void_goo", 0.0], [6.6, "roar", -2.0], [7.5, "void_goo", 0.0],
+		[9.1, "explosion", -2.0], [9.6, "rumble", 0.0]],
+	"tf_blasphemy_caeser": [[0.5, "rumble", -2.0], [2.0, "void_goo", -2.0], [3.0, "roar", -4.0], [4.0, "slam", -2.0], [4.3, "stone", 0.0],
+		[6.0, "void_goo", 0.0], [7.2, "flame", 0.0], [8.0, "roar", -4.0], [9.0, "void_goo", 0.0], [9.6, "sword_slash", -2.0],
+		[10.5, "slam", 0.0], [10.7, "roar", 0.0], [10.8, "explosion", -2.0], [11.0, "flame", 0.0]],
+}
+
+
+## The film's own boss-transform version exists and may play now (not in tests).
+static func has_video(film: String) -> bool:
+	return VIDEO.has(film) and not StoryManager.autoplay and ResourceLoader.exists(String(VIDEO[film][0]))
+
 
 ## Sounds of the animated ls_timestop film, on the film's own clock.
 ## (2026-11-29: opens with EXTERMINATION POINT - the green system feed, ERROR 030, KILL, the Warrior's time stop remembered)
@@ -250,7 +316,12 @@ func _finish() -> void:
 		return
 	_done = true
 	set_process(false)
+	if _video != null:
+		_video.stop()
 	finished.emit()
+	if standalone:
+		get_tree().paused = restore_pause
+		queue_free()
 
 
 func _paint() -> void:

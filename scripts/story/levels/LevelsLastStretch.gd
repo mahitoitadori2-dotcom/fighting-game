@@ -66,7 +66,7 @@ const LEVELS := {
 		"boss_map_title": "THE CORE", "boss_map_sub": "Everything you were afraid to be.",
 		"boss_sub": "Every weakness, wearing your face", "boss_line": "*your own voice, but hollow*",
 		"boss_death_title": "THE HOLLOW ARCHITECT IS GONE", "boss_death_sub": "What is left is the TRUE ARCHITECT.",
-		"cutscene_out": "ls_timestop"},
+		"cutscene_out": "ls_timestop", "acquire": "015"},                # -> AcquireScreen: MODE 015, MELACHION
 	# ----- THE KING OF HALCYON (no fight: LastStretch.play) -----
 	148: {"title": "THE KING OF HALCYON", "map": "ls_throne", "hero": "architect", "tile": "king",
 		"intro": "The town burns. The king is still on his throne.", "arrive": "stand",

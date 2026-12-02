@@ -1201,19 +1201,23 @@ def compositor(frames):
     _sock(lift.inputs, "B_Color").default_value = (1, 1, 1, 1)
     L(bl.outputs[0], _sock(lift.inputs, "Factor_Float"))
     L(_sock(lift.outputs, "Result_Color"), _sock(vig.inputs, "B_Color"))
-    inv = N("CompositorNodeInvert")                                    # IMPACT FRAMES
-    L(_sock(vig.outputs, "Result_Color"), inv.inputs["Color"])
-    imp_hs = N("CompositorNodeHueSat")
-    L(inv.outputs[0], imp_hs.inputs["Image"])
+    imp_hs = N("CompositorNodeHueSat")                                 # IMPACT FRAMES: hard black / white...
+    L(_sock(vig.outputs, "Result_Color"), imp_hs.inputs["Image"])
     imp_bc = N("CompositorNodeBrightContrast")
     L(imp_hs.outputs[0], imp_bc.inputs["Image"])
+    inv = N("CompositorNodeInvert")                                    # ...then (some of them) inverted
+    L(imp_bc.outputs[0], inv.inputs["Color"])
     fade = N("ShaderNodeMix")
     fade.data_type = "RGBA"
     _sock(fade.inputs, "B_Color").default_value = (0, 0, 0, 1)
-    L(imp_bc.outputs[0], _sock(fade.inputs, "A_Color"))
+    L(inv.outputs[0], _sock(fade.inputs, "A_Color"))
     out = N("NodeGroupOutput")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    impact = [(7.62 + OFF, 7.80 + OFF), (T_RESUME - 0.20 + OFF, T_RESUME + OFF)]
+    O = OFF
+    impact = [(7.62 + O, 7.80 + O), (T_RESUME - 0.20 + O, T_RESUME + O),
+              (8.4, 8.49, "inv"), (9.9, 9.99), (10.3, 10.38, "inv"), (10.6, 10.68), (13.25, 13.33, "inv"),
+              (10.8 + O, 10.92 + O, "inv"), (13.7 + O, 13.78 + O), (14.8 + O, 14.88 + O, "inv"), (15.6 + O, 15.7 + O),
+              (17.0 + O, 17.08 + O, "inv"), (18.0 + O, 18.08 + O), (20.2 + O, 20.28 + O, "inv"), (T_RESUME + 0.12 + O, T_RESUME + 0.2 + O, "inv")]
     # Grain (Extermination Point): noise mixed over the picture
     nz = N("ShaderNodeTexNoise")
     try:
@@ -1230,8 +1234,9 @@ def compositor(frames):
     L(_sock(grain.outputs, "Result_Color"), out.inputs[0])
     for f in range(1, frames + 1):
         t = (f - 1) / FPS
-        hit = any(a <= t < b for a, b in impact)
-        inv.inputs["Fac"].default_value = 0.0
+        cur = [im for im in impact if im[0] <= t < im[1]]
+        hit = bool(cur)
+        inv.inputs["Fac"].default_value = 1.0 if (hit and len(cur[0]) > 2) else 0.0
         imp_hs.inputs["Saturation"].default_value = 0.0 if hit else 1.0
         imp_bc.inputs["Contrast"].default_value = 100.0 if hit else 0.0
         imp_bc.inputs["Brightness"].default_value = 18.0 if hit else 0.0
@@ -1328,4 +1333,5 @@ def main():
         print("MAPPA video:", vs.render.filepath)
 
 
-main()
+if __name__ == "__main__":                                         # (Other films import this file as a toolkit)
+    main()

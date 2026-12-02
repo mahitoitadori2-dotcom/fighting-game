@@ -58,3 +58,5 @@ The Warrior has an **immortal soul**: even after death he can put his soul into 
 - **Rule: it only ever appears in CUTSCENES** (never a playable move).
 - **First use (The Last Stretch, end of level 147, film `ls_timestop`):** in the cells of Halcyon a guard laughs at him and the others. The exact millisecond he goes Code Part 876 he triggers Error 030: his whole body receives neural instincts saying "KILL", but he is still trapped. He looks around, spots the **Warrior in the opposite cell**, is inspired by the Warrior's time stop (The Fall of the Physic), and does his own. **His time stop feeds on people's knowledge: the longer they are caught in it, the more they lose.** He rips everyone apart.
 - **Very important later**, for example when **Kokusen** appears (level 600-800 or later).
+
+- **The Architect's MODES and the Warrior's BONDINGS:** see [Architect lore](ArchitectLore.md).

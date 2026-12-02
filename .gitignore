@@ -24,3 +24,6 @@ Thumbs.db
 # Claude Code: worktrees and personal settings stay local
 .claude/worktrees/
 .claude/settings.local.json
+
+# Python bytecode (Blender film tools)
+__pycache__/

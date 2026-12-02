@@ -28,8 +28,8 @@ const REFUSALS := ["XANXXE> no.", "XANXXE> I don't take orders.", "XANXXE> acces
 	"XANXXE> that command belongs to me now.", "XANXXE> try again. it won't help.", "XANXXE> ...no."]
 const COMMANDS := {
 	"help": ["_cmd_help", "list the commands"],
-	"cutscene": ["_cmd_cutscene", "cutscene <capture|timestop|free|bridge>  -  watch a Last Stretch cutscene"],
-	"level": ["_cmd_level", "level <139-148>  -  jump into a Last Stretch level"],
+	"cutscene": ["_cmd_cutscene", "cutscene <capture|timestop|free|bridge|sun|enlightened|caeser|forge|melachion>  -  watch a cutscene"],
+	"level": ["_cmd_level", "level <139-158>  -  jump into a Last Stretch / Need For Freedom level"],
 	"#s001": ["_cmd_s001", "BLACK GHOST: every move with an Onslaught goes off as its Onslaught"],
 	"#s002": ["_cmd_s002", "a CPU clone of you joins the fight"],
 	"#s003": ["_cmd_s003", "CORRUPTED + IMMORTAL... but blind"],
@@ -244,36 +244,45 @@ func _cmd_status(_args: PackedStringArray) -> void:
 ## THE LAST STRETCH: watch one of its cutscenes now, on top of whatever is running (nothing is saved).
 func _cmd_cutscene(args: PackedStringArray) -> void:
 	var which := args[0].to_lower() if args.size() > 0 else ""
-	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148}
-	if not lv.has(which):
-		say("  cutscene capture | timestop | free | bridge")
+	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148, "sun": 50, "enlightened": 62, "caeser": 15, "forge": 50, "door": 149, "hideout": 158, "keys": 158, "storm": 158}
+	if which == "melachion":                                  # The acquirement screen (MODE 015)
+		say("  MODE 015...")
+		close()
+		var acq := AcquireScreen.new()
+		acq.mode_num = "015"
+		acq.standalone = true
+		acq.restore_pause = _was_paused
+		get_tree().paused = true
+		get_tree().root.add_child(acq)
 		return
-	say("  playing ls_%s..." % which)
+	if not lv.has(which):
+		say("  cutscene capture | timestop | free | bridge | sun | enlightened | caeser | forge | door | hideout | keys | storm | melachion")
+		return
+	var kind := {"sun": "tf_the_sun", "enlightened": "tf_enlightened_one", "caeser": "tf_blasphemy_caeser", "forge": "tf_forge_father", "door": "tnff_door", "hideout": "tnff_hideout", "keys": "tnff_keys", "storm": "tnff_storm"}.get(which, "ls_" + which) as String
+	say("  playing %s..." % kind)
 	close()
 	var cs := StoryCutscene.new()
-	cs.kind = "ls_" + which
+	cs.kind = kind
 	cs.level = int(lv[which])
 	cs.hero_art = ArchitectArt
-	var was := get_tree().paused
+	cs.standalone = true                                      # It un-pauses + removes itself (this console is gone by then)
+	cs.restore_pause = _was_paused
 	get_tree().paused = true                                  # The fight behind it waits (the cutscene always runs)
 	get_tree().root.add_child(cs)
-	await cs.finished
-	cs.queue_free()
-	get_tree().paused = was
 
 
 ## THE LAST STRETCH: start one of its levels directly (no unlocking; clearing it saves like any level).
 func _cmd_level(args: PackedStringArray) -> void:
 	var n := int(args[0]) if args.size() > 0 else 0
-	if n < LevelsLastStretch.FIRST or n > LevelsLastStretch.LAST:
-		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsLastStretch.LAST])
+	if n < LevelsLastStretch.FIRST or n > LevelsFreedom.LAST:
+		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsFreedom.LAST])
 		return
 	say("  to level %d..." % n)
 	close()
 	get_tree().paused = false
 	StoryProgress.current_level = n
 	StoryManager.boss_retry = 0
-	get_tree().change_scene_to_file(StoryManager.ARENA_SCENE)
+	get_tree().change_scene_to_file(StoryBoard.STEALTH_SCENE if StoryLevels.is_stealth(n) else StoryManager.ARENA_SCENE)
 
 
 func _cmd_echo(args: PackedStringArray) -> void:

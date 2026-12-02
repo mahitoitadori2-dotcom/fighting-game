@@ -346,8 +346,22 @@ static func _build() -> void:
 		{"script": HollowArchitect, "frame": "silver", "emblem": "no_heal", "bg": last_bg.darkened(0.3)})
 	_add("ls_king", "Pain and Enclosure", "Have your last word with THE KING OF HALCYON.", "story",
 		{"script": HalcyonKing, "frame": "bronze", "emblem": "skull", "bg": Color(0.36, 0.12, 0.05)})
+	_add("mode_015", "Melachion", "The Architect acquires MODE 015, MELACHION - a Hormone Mode, born of the sleep hormone.", "story",
+		{"big": "crown", "frame": "silver", "bg": Color(0.10, 0.12, 0.26)})
 	_add("col_%d" % StoryLevels.LAST_PART, "The Last Stretch Conquered", "Walk onto the bridge into the Storm (Level 148).", "story",
 		{"big": "crown", "frame": "gold", "bg": last_bg})
+	# ---------------- THE NEED FOR FREEDOM (149-158: 3D stealth inside the Storm) ----------------
+	var tnff_bg := Color(0.10, 0.06, 0.16)
+	_add("tnff_sa", "Silent Assassin", "THE NEED FOR FREEDOM: finish a level never compromised, no bodies found, only the targets killed.", "challenge",
+		{"big": "crown", "frame": "gold", "bg": tnff_bg})
+	_add("tnff_accident", "It Looked Like an Accident", "THE NEED FOR FREEDOM: a target dies of a poisoned drink, a falling crate or the storm valve.", "story",
+		{"big": "crown", "frame": "silver", "bg": tnff_bg.lightened(0.1)})
+	_add("tnff_suit_only", "Suit Only", "THE NEED FOR FREEDOM: finish a level in the costume you started in.", "challenge",
+		{"big": "crown", "frame": "silver", "bg": tnff_bg.darkened(0.2)})
+	_add("tnff_takedown", "Operation: Takedown", "Shut down the Liver of the Storm (Level 158).", "story",
+		{"big": "crown", "frame": "gold", "bg": Color(0.24, 0.10, 0.08)})
+	_add("col_%d" % StoryLevels.FREEDOM_PART, "The Need For Freedom Conquered", "Finish OPERATION: TAKEDOWN (Level 158).", "story",
+		{"big": "crown", "frame": "gold", "bg": tnff_bg})
 	# ---------------- MADNESS (secret: XANXXE 1NT3GR1T13S) ----------------
 	_add("madness_unlocked", "Integrity Compromised", "Extract Reality. Ready Infection. Engage Madness.", "secret",
 		{"script": WeirdCreature, "frame": "red", "emblem": "skull", "bg": Color(0.20, 0.0, 0.0)})
