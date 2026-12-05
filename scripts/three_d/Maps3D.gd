@@ -29,6 +29,7 @@ const FAMILY := {
 	"demi_plains": "forest", "demi_village": "forest", "demi_ravine": "cave", "demi_grove": "forest", "demi_door": "void",
 	"ls_plains": "forest", "ls_farms": "forest", "ls_gate": "metal", "ls_soul": "void", "ls_soul_dark": "void",
 	"ls_soul_core": "void", "ls_throne": "lava",
+	"mech_cells": "metal", "mech_yard": "metal", "mech_pit": "metal",
 }
 
 

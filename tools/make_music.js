@@ -225,6 +225,11 @@ const I = {
   horn: { bank: 0, prog: 60, gain: 0.75 }, brass: { bank: 0, prog: 61, gain: 0.5 }, oboe: { bank: 0, prog: 68, gain: 0.6 },
   bassoon: { bank: 0, prog: 70, gain: 0.7 }, flute: { bank: 0, prog: 73, gain: 0.6 }, taiko: { bank: 0, prog: 116, gain: 0.9 },
   drums: { bank: 128, prog: 48, gain: 0.8 },                  // Orchestra kit
+  // ----- Rhythm songs (THE MECHANISTS, 2026-12-03): a standard drum kit + synths -----
+  kit: { bank: 128, prog: 0, gain: 0.85 },                   // Standard kit: 36 kick, 38 snare, 39 clap, 42 hat, 46 open hat, 49 crash
+  synthbass: { bank: 0, prog: 38, gain: 0.8 }, sawlead: { bank: 0, prog: 81, gain: 0.4 }, squarelead: { bank: 0, prog: 80, gain: 0.35 },
+  distguitar: { bank: 0, prog: 30, gain: 0.45 }, synthpad: { bank: 0, prog: 89, gain: 0.45 }, sweeppad: { bank: 0, prog: 95, gain: 0.45 },
+  churchorgan: { bank: 0, prog: 19, gain: 0.4 }, tubular: { bank: 0, prog: 14, gain: 0.5 },
   // ----- The full orchestra (2026-11-13 revamp) -----
   piccolo: { bank: 0, prog: 72, gain: 0.45 }, clarinet: { bank: 0, prog: 71, gain: 0.6 },        // (E-flat / bass clarinet = clarinet high / low)
   englishhorn: { bank: 0, prog: 69, gain: 0.6 },
@@ -544,13 +549,21 @@ if (process.argv.includes('--check')) {                // List which recording e
 // NEW COMPOSITIONS (tools/music_pieces.js): rendered twice back to back, the second copy is
 // kept, so the first copy's reverb / release tails flow into its start (seamless loop).
 const { PIECES, build } = require('./music_pieces.js');
-const DRUMS = new Set(['drums']);
+const DRUMS = new Set(['drums', 'kit']);
 function renderPiece(p) {
   const { notes, beats } = build(p);
   const spb = 60 / p.bpm, L = beats * spb;
   const buf = new Float32Array(Math.ceil((L * 2 + 4) * SR));
   let s = 11;
   const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  if (p.oneshot) {                                    // A song with a start and an end (rhythm levels): no loop wrap
+    for (const n of notes) {
+      const at = n.at * spb + (DRUMS.has(n.inst) ? 0 : (rnd() - 0.5) * 0.014);
+      note(sf, buf, I[n.inst], n.key, n.vel + Math.round((rnd() - 0.5) * 8), Math.max(0, at), n.dur * spb, n.g || 1.0);
+    }
+    const dry = reverb(buf, 0.88, 0.3, p.rev || 0.34, 0.85);
+    return dry.slice(0, Math.round((L + 2.0) * SR));
+  }
   for (let copy = 0; copy < 2; copy++) {
     for (const n of notes) {
       const at = copy * L + n.at * spb + (DRUMS.has(n.inst) ? 0 : (rnd() - 0.5) * 0.014);

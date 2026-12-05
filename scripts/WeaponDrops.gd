@@ -5,11 +5,21 @@ extends Node
 ##   ATTACK  swings it instead of your punch - 4 swings
 ##   the 5th ATTACK sets it AFLAME and THROWS it (like the Head Heavy Nightmare Guards)
 ## Light blades: quick, 8 dmg. Heavy weapons: slow, 12 dmg. Polearms: long reach, 10 dmg.
+## NEW FAMILIES (2026-12-05, HuntArt.MORE_WEAPONS): each fights its own way -
+##   BOW / GREATBOW / CROSSBOW  6 shots: arrows fly across the arena (no swing)
+##   WHIP / URUMI               the longest reach, light - and it PULLS the one it hits to you
+##   TORCH (+POLE, STEEL WIRE)  sets the one it hits BURNING (a little damage over 1.5 s)
+##   STAFF / CROZIER            a wide sweep that LAUNCHES the one it hits up into the air
+##   TWINNED SWORDS             every swing hits TWICE
+## Each new family has an achievement; holding 25 different weapons is ARMOURY.
 ## Versus only (not Story, not replays); Match Settings > WEAPON DROPS turns it off.
 
 const EVERY := Vector2(14.0, 22.0)            # Seconds between drops
 const MAX_ON_FLOOR := 2
 const SWINGS := 4
+const SHOTS := 6                              # Bows: arrows before it is thrown
+const BURN_TICKS := 3                         # Torch: damage ticks (BURN_DMG each, every 0.5 s)
+const BURN_DMG := 2
 const HEAVY := ["greatsword", "greataxe", "axe", "hammer", "mace", "club", "flail", "anchor", "pick"]
 const POLE := ["halberd", "glaive", "spear", "lance", "scythe"]
 
@@ -34,7 +44,8 @@ func _process(delta: float) -> void:
 	if g == null:
 		return
 	var p := Pickup.new()
-	p.weapon = String(HuntArt.weapon_names()[_rng.randi() % HuntArt.weapon_names().size()])
+	var names := HuntArt.pickup_names()
+	p.weapon = String(names[_rng.randi() % names.size()])
 	get_parent().add_child(p)
 	var x := _rng.randf_range(g.left_edge() + 120.0, g.right_edge() - 120.0)
 	var ground: Variant = Effects.ground_below(p, Vector2(x, -600.0), 3000.0)
@@ -43,11 +54,27 @@ func _process(delta: float) -> void:
 
 
 static func family(weapon: String) -> String:
-	return String(HuntArt.WEAPONS.get(weapon, "sword"))
+	var fam := HuntArt.family_of(weapon)
+	return fam if fam != weapon else "sword"
 
 
 static func stats(weapon: String) -> Dictionary:
 	var fam := family(weapon)
+	match fam:
+		"bow":
+			if weapon == "GREATBOW":
+				return {"dmg": 11, "reach": 0.0, "cd": 0.95, "kb": Vector2(420, -200), "speed": 950.0}
+			if weapon == "CROSSBOW":
+				return {"dmg": 9, "reach": 0.0, "cd": 0.7, "kb": Vector2(300, -140), "speed": 1250.0}
+			return {"dmg": 7, "reach": 0.0, "cd": 0.45, "kb": Vector2(220, -120), "speed": 1100.0}
+		"whip":
+			return {"dmg": 6, "reach": 250.0, "cd": 0.6, "kb": Vector2(-420, -180)}      # Negative: TOWARD you
+		"torch":
+			return {"dmg": 6, "reach": 140.0 if weapon == "TORCHPOLE" else 110.0, "cd": 0.45, "kb": Vector2(260, -180)}
+		"staff":
+			return {"dmg": 9, "reach": 175.0, "cd": 0.6, "kb": Vector2(160, -680)}
+		"twinned":
+			return {"dmg": 5, "reach": 120.0, "cd": 0.42, "kb": Vector2(220, -160)}
 	if HEAVY.has(fam):
 		return {"dmg": 12, "reach": 150.0, "cd": 0.75, "kb": Vector2(520, -320)}
 	if POLE.has(fam):
@@ -120,8 +147,21 @@ class Held extends Node2D:
 	var _cd := 0.0
 	var _burn := 0.0                       # > 0: about to be thrown (aflame)
 
+	var _hits := 0                          # This weapon's hits (achievements)
+	var _twin_t := -1.0                    # Twinned swords: the second hit is due
+	var _twin_first := false
+
 	func _ready() -> void:
 		z_index = 3
+		if WeaponDrops.family(weapon) == "bow":
+			swings_left = SHOTS
+		var f := _owner_f()
+		if f != null and f.ctl != null and f.ctl.is_human() and PlayRecords.add_to_set("weapons_held", weapon) >= 25:
+			Achievements.unlock("wpn_armoury")
+
+	func _human() -> bool:
+		var f := _owner_f()
+		return f != null and f.ctl != null and f.ctl.is_human()
 
 	func _owner_f() -> ControlledFighter:
 		return get_parent() as ControlledFighter
@@ -138,7 +178,20 @@ class Held extends Node2D:
 		swings_left -= 1
 		_swing = 0.0
 		_cd = float(st["cd"])
-		SoundManager.play_sfx("sword_slash", -4.0)
+		var fam := WeaponDrops.family(weapon)
+		if fam == "bow":
+			_shoot(f, st)
+			return
+		SoundManager.play_sfx("whoosh" if fam == "whip" else "sword_slash", -4.0)
+		var landed := _strike(f, st)
+		if fam == "twinned":
+			_twin_t = 0.12                                             # ...and the second sword follows
+			_twin_first = landed
+
+	## One swing's hit box; true = it hit someone.
+	func _strike(f: ControlledFighter, st: Dictionary) -> bool:
+		var fam := WeaponDrops.family(weapon)
+		var any := false
 		var reach: float = st["reach"]
 		var h := f.data.body_size.y
 		var box := Rect2(f.global_position + Vector2(f.facing * reach * 0.5 - reach * 0.5, -h), Vector2(reach, h))
@@ -154,10 +207,59 @@ class Held extends Node2D:
 				hit.knockback = Vector2(kb.x * f.facing, kb.y)
 				hit.origin = f.global_position
 				hit.hit_type = "sword"
-				hit.move = "weapon_" + WeaponDrops.family(weapon)
-				CombatManager.apply_hit(hit, v)
-				if f.ctl != null and f.ctl.is_human():
+				hit.move = "weapon_" + fam
+				var res := CombatManager.apply_hit(hit, v)
+				if res != "hit":
+					continue
+				any = true
+				_hits += 1
+				match fam:
+					"torch":
+						var b := v.get_node_or_null("TorchBurn") as Burn
+						if b == null:
+							b = Burn.new()
+							b.name = "TorchBurn"
+							v.add_child(b)
+						b.source = f
+						b.ticks = BURN_TICKS
+					"whip":
+						if _human() and absf(v.global_position.x - f.global_position.x) > 150.0:
+							Achievements.unlock("wpn_whip")                  # Pulled in from far away
+					"staff":
+						if _human() and _hits >= 3:
+							Achievements.unlock("wpn_staff")
+				if _human():
 					Daily.progress("weapon_hits")                    # DAILY challenges
+		return any
+
+	## Bows: an arrow flies across the arena.
+	func _shoot(f: ControlledFighter, st: Dictionary) -> void:
+		var p := OptimizationManager.take(EnemyProjectile) as EnemyProjectile
+		p.source = f
+		p.kind = EnemyProjectile.Kind.LINEAR
+		p.look = "arrow"
+		p.dir = float(f.facing)
+		p.speed = float(st["speed"])
+		p.lifetime = 1.1
+		p.size = Vector2(50, 22)
+		p.damage = int(st["dmg"])
+		p.knockback = st["kb"]
+		p.pierce = false
+		p.move = "weapon_bow"
+		var me := self
+		p.on_hit = func(_v: Fighter) -> void:
+			if is_instance_valid(me):
+				me._arrow_hit()
+		f.get_parent().add_child(p)
+		p.global_position = f.global_position + Vector2(f.facing * 40.0, -f.data.body_size.y * 0.6)
+		SoundManager.play_sfx("whoosh", -6.0)
+
+	func _arrow_hit() -> void:
+		_hits += 1
+		if _human():
+			Daily.progress("weapon_hits")
+			if _hits >= 5:
+				Achievements.unlock("wpn_bow")
 
 	func _throw() -> void:
 		var f := _owner_f()
@@ -190,6 +292,13 @@ class Held extends Node2D:
 			return
 		_t += delta
 		_cd = maxf(_cd - delta, 0.0)
+		if _twin_t >= 0.0:
+			_twin_t -= delta
+			if _twin_t < 0.0:
+				SoundManager.play_sfx("sword_slash", -6.0)
+				var second := _strike(f, WeaponDrops.stats(weapon))
+				if second and _twin_first and _human():
+					Achievements.unlock("wpn_twinned")              # Both swords landed
 		if _swing >= 0.0:
 			_swing += delta
 			if _swing > 0.25:
@@ -214,6 +323,30 @@ class Held extends Node2D:
 		if f.facing < 0:
 			ang = PI - ang
 		HuntArt.weapon(self, weapon, Vector2.ZERO, ang, 0.75, _t, _burn > 0.0)
-		if swings_left < SWINGS and _burn <= 0.0:                     # Little pips: swings left
+		if swings_left < (SHOTS if WeaponDrops.family(weapon) == "bow" else SWINGS) and _burn <= 0.0:   # Little pips: swings left
 			for i in swings_left:
 				draw_circle(Vector2(-12.0 + float(i) * 8.0, -44.0), 2.5, Color(1.0, 0.85, 0.5, 0.8))
+
+
+# ============================================================
+# A TORCH'S BURN (on the one it hit): BURN_TICKS ticks of BURN_DMG, every 0.5 s
+# ============================================================
+class Burn extends Node:
+	var source: ControlledFighter
+	var ticks := BURN_TICKS
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		var v := get_parent() as Fighter
+		if v == null or v.is_dead or ticks <= 0:
+			queue_free()
+			return
+		v.burn_timer = maxf(v.burn_timer, 0.6)                       # (The BURNING status icon)
+		_t += delta
+		if _t < 0.5:
+			return
+		_t = 0.0
+		ticks -= 1
+		v.take_damage(BURN_DMG, Vector2.ZERO, "weapon_torch_burn")
+		if v.is_dead and source != null and is_instance_valid(source) and source.ctl != null and source.ctl.is_human():
+			Achievements.unlock("wpn_torch")                            # K.O. by the flames

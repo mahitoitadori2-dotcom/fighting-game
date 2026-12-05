@@ -257,7 +257,42 @@ $GODOT_HEAD_INCLUDE
 			$('canvas').focus();
 			resumeAudio();
 		}, 250);
+		keepSaves();
+		keepAwake();
 	};
+
+	// ---------- Saves: ask the browser to keep them ----------
+	// The game's saves live in this site's browser storage (IndexedDB). Without "persistent" storage a
+	// browser may clear it on its own when the device runs low on space (Safari also after weeks
+	// without a visit). Asking is silent: the browser decides (Chrome grants it to sites you use).
+	function keepSaves() {
+		try {
+			if (navigator.storage && navigator.storage.persist) {
+				navigator.storage.persisted().then(function (on) {
+					return on ? on : navigator.storage.persist();
+				}).then(function (on) { console.log('UB saves persistent: ' + on); }).catch(function () {});
+			}
+		} catch (e) {}
+	}
+
+	// ---------- Screen: don't let the phone dim or lock in the middle of a fight ----------
+	// Phones turn the screen off after ~30 s without a TOUCH, and a gamepad, a long cutscene or a
+	// film in the Theatre has no touches. A screen wake lock keeps it on while the game is visible;
+	// the browser drops it when the tab is hidden, so it is asked for again on coming back.
+	let wakeLock = null;
+	function keepAwake() {
+		try {
+			if (!('wakeLock' in navigator) || document.hidden || wakeLock !== null) { return; }
+			navigator.wakeLock.request('screen').then(function (lock) {
+				wakeLock = lock;
+				lock.addEventListener('release', function () { wakeLock = null; });
+			}).catch(function () { wakeLock = null; });
+		} catch (e) {}
+	}
+	document.addEventListener('visibilitychange', function () {
+		if (!document.hidden && ready) { keepAwake(); }
+	});
+	window.ubAwake = function () { return wakeLock !== null; };
 
 	function startEngine() {
 		if (engineStarted) { return; }

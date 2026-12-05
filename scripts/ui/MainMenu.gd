@@ -4,6 +4,7 @@ extends Control
 ##   Play               -> pre-fight screen (START / MATCH SETTINGS) for the picked arena
 ##   Buttons in TWO columns: PLAY / STORY MODE / SWITCH CHARACTERS (left) and
 ##   MAP CATALOGUE / ACHIEVEMENTS / SETTINGS (right), EXIT under them (not on Web)
+##   EXTRAS (2026-12-04): the THEATRE, the MUSIC ROOM, the TORTURE SONGS in free play
 ##   Settings           -> graphics, FPS counter, controls, touch UI size, audio (Match Settings live on the pre-fight screen)
 
 const VERSION := "v0.3.3"
@@ -203,6 +204,11 @@ func _build() -> void:
 	var rep_btn := UiStyle.make_button("REPLAYS", Vector2(260, 50), 19)
 	rep_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/ReplaysMenu.tscn"))
 	extras.add_child(rep_btn)
+	var ext_new := preload("res://scripts/ui/ExtrasMenu.gd").has_new()        # Something opened since the last visit
+	var ext_btn := UiStyle.make_button("EXTRAS  NEW!" if ext_new else "EXTRAS", Vector2(200, 50), 19)        # 2026-12-04: theatre, music room, torture songs
+	ext_btn.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+	ext_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/ExtrasMenu.tscn"))
+	extras.add_child(ext_btn)
 
 	var sys := _row(col, 12)
 	var ach_btn := UiStyle.make_button("ACHIEVEMENTS  %d/%d" % [Achievements.unlocked_count(), Achievements.defs().size()], Vector2(260, 46), 17)
@@ -234,7 +240,7 @@ func _build() -> void:
 	add_child(ver)
 	_animate_in()
 	var sys_row: Array = sys.get_children().filter(func(c: Node) -> bool: return c is Button)   # (Every button of that row: DAILY + EXIT too)
-	UiStyle.grid_focus.call_deferred([[change], [_play, online_btn], [story_btn, rush_btn], [switch_btn, cat_btn, rep_btn], sys_row])
+	UiStyle.grid_focus.call_deferred([[change], [_play, online_btn], [story_btn, rush_btn], [switch_btn, cat_btn, rep_btn, ext_btn], sys_row])
 
 
 func _row(parent: Control, sep: int) -> HBoxContainer:

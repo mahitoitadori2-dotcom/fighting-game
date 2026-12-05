@@ -14,14 +14,15 @@ func _ready() -> void:
 		key = "wastes"
 	var m: Dictionary = StoryLevels.MAPS.get(key, StoryLevels.MAPS["wastes"])
 	var bg := get_parent().get_node_or_null("Background") as HellBackground
+	var theme := MapCatalog.backdrop_of(e) if String(e.get("map", "")) != "" else String(m.get("bg", "surface"))
 	if bg != null:
-		bg.theme = String(m.get("bg", "surface"))
+		bg.theme = theme
 	var ground := get_parent().get_node_or_null("ArenaGround") as ArenaGround
 	if ground != null:
 		ground.ground_theme = int(m.get("ground", 2))
 		ground.solid = false
 	# IMPORTANT maps (boss arenas) get their 3D background in Versus too
-	Backdrop3D.apply.call_deferred(get_parent(), String(m.get("bg", "")), ground.position.x if ground != null else 576.0)
+	Backdrop3D.apply.call_deferred(get_parent(), theme, ground.position.x if ground != null else 576.0)
 	if bool(m.get("fog", false)) and ground != null:
 		var fog := StoryFog.new()
 		fog.half_width = ground.width * 0.5

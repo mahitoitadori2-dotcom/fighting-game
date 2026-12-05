@@ -499,3 +499,50 @@ Lore by the user (inside the Storm: [Storm lore](StormLore.md)). **3D STEALTH**,
 - **Films rendered** (2026-12-02, `tools/blender/mappa_tnff.py`): tnff_door 28.5 s, tnff_hideout 14 s, tnff_keys 11 s, tnff_storm 14 s (about 22 MB together). The Storm-language lines are captions over tnff_door, never translated.
 - **Tested:** headless only - a bot finished all 10 levels (it teleports, so it proves the rules and the flow, not the fun); an AI soak (bodies found, search, combat, death -> failed). **Not seen on screen.**
 
+## The Mechanists (levels 159-170, built 2026-12-03)
+Named by the user. Levels: `LevelsMechanists.gd`; code in `scripts/story/mech/`.
+- **159-164: the torture songs.** `RhythmLevel.tscn` plays `data/rhythm/<id>.json` with the shared RhythmStage (the Rhythm Maker's songs).
+  - Health empty = "THE GUARDS WIN THIS ONE", then retry.
+  - Music: the song's own `music` field, or `audio/music/rhythm_<id>.ogg/.wav` once it exists.
+- **165-167: the Warrior's inmate fights** in the normal arena, against the new `Inmate` enemy (fists 8 HP, shiv 9, chain 10, brute 15). The maps (cell block, yard, pit) are in `MechBackdrops.gd`. There are 31 inmates over the three levels, which gives the "Thirty Inmates" achievement.
+- **168-169: the Nightmare Lord in the sewers** (3D, `SewerLand.tscn` + `SewerWorld.gd`).
+  - 168: collect 3 of each part (putty, detonator, timer, casing), then build 3 charges at the hideout workbench: fill four slots, then SEAL.
+  - 169: set a charge on 3 marked pillars, then get back to the hideout within 20 s.
+  - The only death: step in nitroglycerin (yellow puddles), then get close to fire while soaked. That gives the "Too Close to the Nitro" achievement.
+- **170: the escape slide** (CaveSlide tier 12, the hardest so far, the Storm chasing).
+- **Music:** `story_mechanists` (the fights), `story_sewers` (the sewers).
+- **Achievements:** mech_survivor, mech_fc, mech_all_tortures, mech_thirty, mech_nitro, mech_bomber, mech_escape, mech_escape_clean, col_19.
+- **The six songs:** chair_1, chair_2, cross_1, rip_3 charted by the user; rip_1, rip_2 built by `tools/rhythm_maker/chart_sampler.py` from the user's phrases. All six have music (`audio/music/rhythm_<id>.wav`, pieces in `tools/music_pieces.js`).
+- **rip_3 "BREATH OF DEATH" (level 164), lore by the user (2026-12-03):** the Architect is extremely close to the **Extermination point** and has the **Architectian Flu**, a state where machines slowly forget their own coding. His blips: Black-like (Finale Black Impostor inspiration, measured from Black's clean vocal in Defeat Erect; Finale itself has no separate vocal track), with a sagging, wobbling pitch for the Flu.
+- **Films (2026-12-04, `tools/blender/mappa_mech.py`):** `mech_capture` (20 s, before 159: the run along the walkway, the Nightmare Lord slips into a dark alcove, the guards block the way, "TYUI", hands up, the Warrior thrown into a small cell, the Architect dragged on towards the blue sparks) and `mech_escape` (22 s, before 170: the ripping room, the guards murmur and leave, the bloody Warrior, the ceiling blows, the alarm, the cuffs snap, all three jump through the hole). About 14 MB together. Red Console: `cutscene tyui`, `cutscene escape`. Only seen as still frames, not watched in the game.
+- **The Flu glitch (2026-12-04):** a new effect `glitch` in the Rhythm Maker (the screen tears, splits its colours, drops out, flashes green code). In a song whose Architect voice has the Flu (rip_3), his own notes and misses glitch the screen by themselves.
+- **Chatter:** before a song the guards murmur; they laugh when they win and grumble when he survives. After BREATH OF DEATH the Architect answers first, broken (the Flu). Synth voices only, no words on screen.
+- **More achievements:** mech_perfect_pitch (95% accuracy), mech_flu_10 (164 with fewer than 10 misses), mech_flu_clean (164: no miss while the screen glitches).
+
+### The plan, as the user gave it
+Lore by the user:
+- **Film:** they run from that part of the Storm. The guards catch them and ask "TYUI" (Storm language: "ID"). They are captured; the Nightmare Lord is not with them. The Warrior goes into a small cell (he isn't FTE). The Architect is tortured.
+- **The Architect's levels: RHYTHM** (Friday Night Funkin' style, bars instead of arrows; the guards play too, perfectly). Made with the [Rhythm Maker](RhythmMaker.md). He is a robot, so he never dies:
+  - THE ELECTRIC CHAIR: 2 songs.
+  - THE CROSS: 1 song.
+  - THE RIPPING MACHINE: 3 songs.
+- **The Warrior's levels:** fights with other inmates. Easy: mostly humans, 15 HP at most.
+- **The Nightmare Lord's levels:** 3D, in the sewers. Prepare a distraction: gather materials, put them together, set some C4 (a bomb-crafting sim). The only way to die is to ignite yourself in nitroglycerin, which also gives an achievement.
+- **Film:** the ripping room. The Architect is still cuffed to the machine, but it's off; the guards murmur and walk away. The Warrior shows up covered in blood (he killed about 30 inmates). The Nightmare Lord blows a hole in the ceiling and the alarm goes off. The Warrior uncuffs the Architect, and they all jump into the sewers through the hole.
+- **Then:** another SLIDING level (harder), ending in the sewers.
+- **Order of work:**
+  1. The Rhythm Maker and the sprites (done 2026-12-03).
+  2. Wait for the user's charts.
+  3. Music behind each chart.
+  4. The rest.
+  5. The films last.
+
+## EXTRAS (Main Menu, 2026-12-04)
+- **THEATRE:** every story film once reached, own player (pause, +-5 s, chapters, 0-9 jump, captions on/off and size, mute, auto-pause), WATCH ALL back to back.
+- **MUSIC ROOM:** every track heard (MusicLog), visualizer (BARS / RING / MIRROR, real spectrum also on web), PLAY ALL / SHUFFLE / FAVOURITES / RANDOM, play counts.
+- **TORTURE SONGS:** free play of THE MECHANISTS' songs with ranks, bests and all the options in RhythmMaker.md. Rhythm DAILY challenges once the songs are open.
+- **SOUNDS:** sound test of all 77 effects (pitch low / normal / high).
+- **RECORDS:** play time, sittings, days played, Versus / Story counts, achievements by kind, films, music, torture-song numbers (PlayRecords, user://records.cfg).
+- The Main Menu button says NEW! when a film / track / song opened since the last visit. Red Console: `records`, `offset`, `songs`, `music`.
+- New achievements: rec_hour, rec_ten_hours, rec_sitting, rec_comeback, rec_week, rec_month, rec_versus_100, sound_test, rhythm_in_tune, rhythm_medley, rhythm_medley_fc, rhythm_duet, rhythm_sudden, rhythm_hidden_s, rhythm_mirror_fc, theatre_marathon.
+- Web perf (emulated iPhone): Extras tabs ~60 fps; the RING visualizer was batched (229 -> 102 draw calls, 52 -> 60 fps).

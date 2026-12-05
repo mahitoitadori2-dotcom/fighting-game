@@ -241,6 +241,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("arena_ground")
+	material = MapDetail.ground(depth)            # Stone grain, cracks, glowing seams (MapDetail.gd)
 	_build_chunks()
 	collision_layer = CombatManager.WORLD_LAYER
 	var shape := RectangleShape2D.new()
@@ -516,6 +517,7 @@ func _build_chunks() -> void:
 	while x < hw + 40.0:
 		var ch := Node2D.new()
 		ch.name = "GroundChunk"
+		ch.use_parent_material = true                 # Same surface detail as the floor
 		add_child(ch)
 		var x0 := x
 		var x1 := x + CHUNK

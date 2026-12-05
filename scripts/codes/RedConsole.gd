@@ -29,7 +29,7 @@ const REFUSALS := ["XANXXE> no.", "XANXXE> I don't take orders.", "XANXXE> acces
 const COMMANDS := {
 	"help": ["_cmd_help", "list the commands"],
 	"cutscene": ["_cmd_cutscene", "cutscene <capture|timestop|free|bridge|sun|enlightened|caeser|forge|melachion>  -  watch a cutscene"],
-	"level": ["_cmd_level", "level <139-158>  -  jump into a Last Stretch / Need For Freedom level"],
+	"level": ["_cmd_level", "level <139-170>  -  jump into a Last Stretch / Need For Freedom / Mechanists level"],
 	"#s001": ["_cmd_s001", "BLACK GHOST: every move with an Onslaught goes off as its Onslaught"],
 	"#s002": ["_cmd_s002", "a CPU clone of you joins the fight"],
 	"#s003": ["_cmd_s003", "CORRUPTED + IMMORTAL... but blind"],
@@ -52,6 +52,10 @@ const COMMANDS := {
 	"thanks": ["_cmd_thanks", "you're welcome"],
 	"sudo": ["_cmd_sudo", "nice try"],
 	"status": ["_cmd_status", "where you are + your fighter's health"],
+	"records": ["_cmd_records", "your play time, Versus and Story numbers (Extras > RECORDS)"],
+	"offset": ["_cmd_offset", "offset [ms]  -  the torture songs' timing offset (no number: show it)"],
+	"songs": ["_cmd_songs", "your best on every torture song"],
+	"music": ["_cmd_music", "the tracks you have heard, your favourites and the most played"],
 	"echo": ["_cmd_echo", "echo <text>  -  repeats the text"],
 	"clear": ["_cmd_clear", "clear the screen"],
 	"exit": ["_cmd_exit", "close the console (also F12 / Esc / boo)"],
@@ -244,7 +248,7 @@ func _cmd_status(_args: PackedStringArray) -> void:
 ## THE LAST STRETCH: watch one of its cutscenes now, on top of whatever is running (nothing is saved).
 func _cmd_cutscene(args: PackedStringArray) -> void:
 	var which := args[0].to_lower() if args.size() > 0 else ""
-	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148, "sun": 50, "enlightened": 62, "caeser": 15, "forge": 50, "door": 149, "hideout": 158, "keys": 158, "storm": 158}
+	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148, "sun": 50, "enlightened": 62, "caeser": 15, "forge": 50, "door": 149, "hideout": 158, "keys": 158, "storm": 158, "tyui": 159, "escape": 170}
 	if which == "melachion":                                  # The acquirement screen (MODE 015)
 		say("  MODE 015...")
 		close()
@@ -256,9 +260,9 @@ func _cmd_cutscene(args: PackedStringArray) -> void:
 		get_tree().root.add_child(acq)
 		return
 	if not lv.has(which):
-		say("  cutscene capture | timestop | free | bridge | sun | enlightened | caeser | forge | door | hideout | keys | storm | melachion")
+		say("  cutscene capture | timestop | free | bridge | sun | enlightened | caeser | forge | door | hideout | keys | storm | tyui | escape | melachion")
 		return
-	var kind := {"sun": "tf_the_sun", "enlightened": "tf_enlightened_one", "caeser": "tf_blasphemy_caeser", "forge": "tf_forge_father", "door": "tnff_door", "hideout": "tnff_hideout", "keys": "tnff_keys", "storm": "tnff_storm"}.get(which, "ls_" + which) as String
+	var kind := {"sun": "tf_the_sun", "enlightened": "tf_enlightened_one", "caeser": "tf_blasphemy_caeser", "forge": "tf_forge_father", "door": "tnff_door", "hideout": "tnff_hideout", "keys": "tnff_keys", "storm": "tnff_storm", "tyui": "mech_capture", "escape": "mech_escape"}.get(which, "ls_" + which) as String
 	say("  playing %s..." % kind)
 	close()
 	var cs := StoryCutscene.new()
@@ -274,15 +278,24 @@ func _cmd_cutscene(args: PackedStringArray) -> void:
 ## THE LAST STRETCH: start one of its levels directly (no unlocking; clearing it saves like any level).
 func _cmd_level(args: PackedStringArray) -> void:
 	var n := int(args[0]) if args.size() > 0 else 0
-	if n < LevelsLastStretch.FIRST or n > LevelsFreedom.LAST:
-		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsFreedom.LAST])
+	if n < LevelsLastStretch.FIRST or n > LevelsMechanists.LAST:
+		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsMechanists.LAST])
 		return
 	say("  to level %d..." % n)
 	close()
 	get_tree().paused = false
 	StoryProgress.current_level = n
 	StoryManager.boss_retry = 0
-	get_tree().change_scene_to_file(StoryBoard.STEALTH_SCENE if StoryLevels.is_stealth(n) else StoryManager.ARENA_SCENE)
+	var sc := StoryManager.ARENA_SCENE
+	if StoryLevels.is_stealth(n):
+		sc = StoryBoard.STEALTH_SCENE
+	elif StoryLevels.rhythm_of(n) != "":
+		sc = StoryBoard.RHYTHM_SCENE
+	elif StoryLevels.sewer_of(n) != "":
+		sc = StoryBoard.SEWER_SCENE
+	elif StoryLevels.is_slide(n):
+		sc = StoryBoard.SLIDE_SCENE
+	get_tree().change_scene_to_file(sc)
 
 
 func _cmd_echo(args: PackedStringArray) -> void:
@@ -454,6 +467,49 @@ func _cmd_date(_args: PackedStringArray) -> void:
 
 func _cmd_version(_args: PackedStringArray) -> void:
 	say("  Universal Beatdown " + String(preload("res://scripts/ui/MainMenu.gd").VERSION))
+
+
+func _cmd_records(_args: PackedStringArray) -> void:
+	say("  played %s in all  -  this time %s  -  longest sitting %s" % [PlayRecords.duration(PlayRecords.play_time()).to_lower(),
+		PlayRecords.duration(PlayRecords.session_time()).to_lower(), PlayRecords.duration(PlayRecords.longest_session()).to_lower()])
+	say("  versus: %d matches, %d wins  -  story: %d levels cleared  -  since %s" % [PlayRecords.get_int("versus_matches"),
+		PlayRecords.get_int("versus_wins"), PlayRecords.get_int("story_clears"), PlayRecords.first_played().to_lower()])
+	say("  achievements: %d / %d" % [Achievements.unlocked_count(), Achievements.defs().size()])
+
+
+func _cmd_offset(args: PackedStringArray) -> void:
+	if args.size() > 0 and args[0].strip_edges().is_valid_int():
+		RhythmSettings.set_offset(args[0].strip_edges().to_int())
+		say("  timing offset set to %s (from the next song on)" % RhythmSettings.offset_text())
+		return
+	say("  timing offset: %s   (offset <ms>: + if your hits land late, - if early; %d to %d)" % [RhythmSettings.offset_text(), RhythmSettings.OFFSET_MIN, RhythmSettings.OFFSET_MAX])
+
+
+func _cmd_music(_args: PackedStringArray) -> void:
+	var p := MusicLog.progress()
+	say("  %d of %d tracks heard  -  %d listened to in the Music Room" % [p.x, p.y, MusicLog.listened_count()])
+	var top := MusicLog.most_played()
+	if top != "":
+		say("  most played: %s (%dx)" % [MusicLog.pretty(top).to_lower(), MusicLog.plays(top)])
+	var favs := MusicLog.favourites()
+	if not favs.is_empty():
+		say("  favourites: " + ", ".join(favs.map(func(t: String) -> String: return MusicLog.pretty(t).to_lower())))
+
+
+func _cmd_songs(_args: PackedStringArray) -> void:
+	var any := false
+	for s: Array in RhythmScores.SONGS:
+		var id := String(s[0])
+		if not RhythmScores.unlocked(id):
+			continue
+		any = true
+		var b := RhythmScores.best(id, "normal")
+		if b.is_empty():
+			say("  %-8s  -" % id)
+		else:
+			say("  %-8s  %s%s  %d  %.1f%%" % [id, String(b.get("rank", "-")), " FC" if bool(b.get("fc", false)) else "", int(b.get("score", 0)), float(b.get("accuracy", 0.0))])
+	if not any:
+		say("  no torture songs yet.")
 
 
 func _cmd_fps(_args: PackedStringArray) -> void:

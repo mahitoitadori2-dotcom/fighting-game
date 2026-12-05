@@ -348,6 +348,13 @@ static func _build() -> void:
 		{"script": HalcyonKing, "frame": "bronze", "emblem": "skull", "bg": Color(0.36, 0.12, 0.05)})
 	_add("mode_015", "Melachion", "The Architect acquires MODE 015, MELACHION - a Hormone Mode, born of the sleep hormone.", "story",
 		{"big": "crown", "frame": "silver", "bg": Color(0.10, 0.12, 0.26)})
+	# THE ARCHITECT'S MODES, playable (ModePower.gd - key 4 in Story / Boss Rush, 2026-12-05)
+	_add("mode_lullaby", "Lullaby", "MELACHION: put a boss to sleep.", "challenge",
+		{"script": ArchitectArt, "frame": "silver", "emblem": "star", "bg": Color(0.10, 0.12, 0.26)})
+	_add("mode_sandman", "Sandman", "MELACHION: put 5 enemies to sleep while it runs once.", "challenge",
+		{"script": ArchitectArt, "frame": "gold", "emblem": "star", "bg": Color(0.06, 0.08, 0.22)})
+	_add("mode_rested", "Well Rested", "MELACHION: let it run its full time without being hit once.", "challenge",
+		{"script": ArchitectArt, "frame": "bronze", "emblem": "halo", "bg": Color(0.12, 0.16, 0.30)})
 	_add("col_%d" % StoryLevels.LAST_PART, "The Last Stretch Conquered", "Walk onto the bridge into the Storm (Level 148).", "story",
 		{"big": "crown", "frame": "gold", "bg": last_bg})
 	# ---------------- THE NEED FOR FREEDOM (149-158: 3D stealth inside the Storm) ----------------
@@ -362,6 +369,44 @@ static func _build() -> void:
 		{"big": "crown", "frame": "gold", "bg": Color(0.24, 0.10, 0.08)})
 	_add("col_%d" % StoryLevels.FREEDOM_PART, "The Need For Freedom Conquered", "Finish OPERATION: TAKEDOWN (Level 158).", "story",
 		{"big": "crown", "frame": "gold", "bg": tnff_bg})
+	# ---------------- THE MECHANISTS (159-170) ----------------
+	var mech_bg := Color(0.14, 0.12, 0.10)
+	_add("mech_survivor", "Still Running", "THE MECHANISTS: survive a torture song.", "story", {"big": "crown", "frame": "bronze", "bg": mech_bg})
+	_add("mech_fc", "Unbreakable Machine", "THE MECHANISTS: finish a torture song without a single miss.", "challenge", {"big": "crown", "frame": "gold", "bg": mech_bg})
+	_add("mech_all_tortures", "A Robot Doesn't Die", "Survive all six torture songs (Levels 159-164).", "story", {"big": "crown", "frame": "silver", "bg": mech_bg.lightened(0.1)})
+	_add("mech_perfect_pitch", "Perfect Pitch", "THE MECHANISTS: finish a torture song with 95% accuracy or more.", "challenge", {"big": "crown", "frame": "gold", "bg": mech_bg.lightened(0.05)})
+	_add("mech_flu_10", "He Still Remembers", "Survive BREATH OF DEATH (Level 164) with fewer than 10 misses.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.05, 0.16, 0.08)})
+	_add("mech_flu_clean", "Through the Static", "BREATH OF DEATH (Level 164): never miss while the screen glitches.", "challenge", {"big": "skull", "frame": "red", "bg": Color(0.03, 0.12, 0.05)})
+	_add("rhythm_rank_s", "Rank S", "EXTRAS: get rank S on a torture song in free play (Normal, full speed).", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.22, 0.18, 0.05)})
+	_add("rhythm_all_s", "The Machine Sings", "EXTRAS: rank S on all six torture songs (Normal, full speed).", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.28, 0.22, 0.04)})
+	_add("rhythm_all_fc", "Six Full Combos", "EXTRAS: a full combo on all six torture songs (Normal, full speed).", "challenge", {"big": "skull", "frame": "red", "bg": Color(0.20, 0.04, 0.10)})
+	_add("rhythm_easy_fc", "Baby Steps", "EXTRAS: a full combo on a torture song in EASY.", "challenge", {"big": "crown", "frame": "bronze", "bg": Color(0.06, 0.16, 0.08)})
+	_add("rhythm_medley", "Encore", "EXTRAS: survive a MEDLEY of all six torture songs.", "challenge", {"big": "crown", "frame": "silver", "bg": Color(0.14, 0.06, 0.2)})
+	_add("rhythm_medley_fc", "The Whole Night Through", "EXTRAS: a MEDLEY of all six torture songs without a single miss.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.2, 0.08, 0.26)})
+	_add("rhythm_duet", "Call and Response", "EXTRAS: finish a torture song in DUET with a friend.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.12, 0.08, 0.2)})
+	_add("rhythm_sudden", "No Second Chances", "EXTRAS: survive a torture song with SUDDEN DEATH on.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.24, 0.04, 0.06)})
+	_add("theatre_marathon", "Movie Night", "EXTRAS: sit through WATCH ALL in the THEATRE without stopping.", "story", {"big": "crown", "frame": "silver", "bg": Color(0.2, 0.12, 0.04)})
+	_add("rhythm_hidden_s", "Sung From Memory", "EXTRAS: an S rank on a torture song with HIDDEN on.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.1, 0.04, 0.16)})
+	_add("rhythm_mirror_fc", "Through the Looking Glass", "EXTRAS: a full combo on a torture song with MIRROR on.", "challenge", {"big": "crown", "frame": "silver", "bg": Color(0.08, 0.1, 0.2)})
+	_add("rhythm_regular", "Regular Customer", "EXTRAS: finish 25 torture songs in free play.", "challenge", {"big": "crown", "frame": "silver", "bg": mech_bg.lightened(0.15)})
+	_add("theatre_all", "Front Row Seat", "EXTRAS: watch every film in the THEATRE.", "story", {"big": "crown", "frame": "silver", "bg": Color(0.22, 0.12, 0.06)})
+	_add("music_lover", "Music Lover", "EXTRAS: listen to 20 different tracks in the MUSIC ROOM.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.06, 0.14, 0.22)})
+	_add("map_tourist", "Sightseer", "MAP CATALOGUE: take a close look at 40 different maps.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.08, 0.16, 0.12)})
+	_add("sound_test", "Sound Check", "EXTRAS: play 50 different sounds in the SOUND TEST.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.22, 0.08, 0.08)})
+	_add("rec_hour", "Just One More", "Play for one hour in all.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.08, 0.16, 0.1)})
+	_add("rec_ten_hours", "Lost Track of Time", "Play for ten hours in all.", "story", {"big": "crown", "frame": "silver", "bg": Color(0.1, 0.2, 0.12)})
+	_add("rec_sitting", "One Long Night", "Play for three hours in one sitting.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.05, 0.08, 0.16)})
+	_add("rec_week", "A Week of Beatdowns", "Play on 7 different days.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.1, 0.12, 0.2)})
+	_add("rec_month", "Part of the Routine", "Play on 30 different days.", "story", {"big": "crown", "frame": "gold", "bg": Color(0.12, 0.16, 0.26)})
+	_add("rec_comeback", "Came Back For More", "Come back to the game 10 times.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.14, 0.1, 0.18)})
+	_add("rec_versus_100", "Arena Regular", "Finish 100 Versus matches.", "challenge", {"big": "crown", "frame": "silver", "bg": Color(0.2, 0.08, 0.06)})
+	_add("rhythm_in_tune", "In Tune", "EXTRAS: calibrate the torture songs' timing and keep the result.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.16, 0.08, 0.22)})
+	_add("mech_thirty", "Thirty Inmates", "THE MECHANISTS: put 30 inmates down as the Warrior.", "story", {"big": "crown", "frame": "silver", "bg": Color(0.30, 0.06, 0.05)})
+	_add("mech_nitro", "Too Close to the Nitro", "THE MECHANISTS: set yourself alight in nitroglycerin.", "secret", {"big": "skull", "frame": "red", "bg": Color(0.35, 0.18, 0.02)})
+	_add("mech_bomber", "Distraction Ready", "THE MECHANISTS: set every C4 charge under the prison.", "story", {"big": "crown", "frame": "silver", "bg": Color(0.10, 0.18, 0.08)})
+	_add("mech_escape", "Through the Ceiling", "Escape into the sewers (Level 170).", "story", {"big": "crown", "frame": "silver", "bg": Color(0.06, 0.14, 0.06)})
+	_add("mech_escape_clean", "Clean Getaway", "Level 170 without a crash and without being caught.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.06, 0.14, 0.06)})
+	_add("col_%d" % StoryLevels.MECH_PART, "The Mechanists Conquered", "Get all three of you out of the Storm's prison (Level 170).", "story", {"big": "crown", "frame": "gold", "bg": mech_bg})
 	# ---------------- MADNESS (secret: XANXXE 1NT3GR1T13S) ----------------
 	_add("madness_unlocked", "Integrity Compromised", "Extract Reality. Ready Infection. Engage Madness.", "secret",
 		{"script": WeirdCreature, "frame": "red", "emblem": "skull", "bg": Color(0.20, 0.0, 0.0)})
@@ -382,6 +427,28 @@ static func _build() -> void:
 		{"script": WarriorArt, "frame": "gold", "emblem": "trophy", "bg": Color(0.35, 0.16, 0.04)})
 	_add("rush_no_flask", "Dry Throat", "BOSS RUSH: finish a full run without drinking a single flask.", "challenge",
 		{"script": ArchitectArt, "frame": "gold", "emblem": "halo", "bg": Color(0.3, 0.05, 0.05)})
+	# BOSS RUSH LADDERS (2026-12-05): one stretch of the Story at a time
+	_add("rush_late", "Late Arrival", "BOSS RUSH: finish THE LATE STORY ladder.", "challenge",
+		{"script": WarriorArt, "frame": "silver", "emblem": "trophy", "bg": Color(0.16, 0.10, 0.26)})
+	_add("rush_late_arch", "Machine Memory", "BOSS RUSH: finish THE LATE STORY ladder as the Architect.", "challenge",
+		{"script": ArchitectArt, "frame": "gold", "emblem": "trophy", "bg": Color(0.10, 0.10, 0.28)})
+	_add("rush_ladder_dry", "Steady Climb", "BOSS RUSH: finish a ladder of 6 or more bosses without drinking a flask.", "challenge",
+		{"script": WarriorArt, "frame": "gold", "emblem": "no_heal", "bg": Color(0.26, 0.10, 0.04)})
+	_add("rush_all_ladders", "Every Rung", "BOSS RUSH: finish every ladder.", "challenge",
+		{"big": "trophy", "frame": "gold", "bg": Color(0.32, 0.18, 0.04)})
+	# VERSUS WEAPON PICKUPS: the new families (WeaponDrops.gd, 2026-12-05)
+	_add("wpn_bow", "Bullseye", "WEAPON PICKUPS: hit 5 arrows from one bow.", "versus",
+		{"big": "sword", "frame": "silver", "bg": Color(0.14, 0.20, 0.10)})
+	_add("wpn_whip", "Come Here", "WEAPON PICKUPS: pull someone in from far away with a whip.", "versus",
+		{"big": "sword", "frame": "bronze", "bg": Color(0.26, 0.14, 0.06)})
+	_add("wpn_torch", "Kindling", "WEAPON PICKUPS: K.O. someone with a torch's flames.", "versus",
+		{"big": "sword", "frame": "silver", "bg": Color(0.34, 0.12, 0.02)})
+	_add("wpn_staff", "Up You Go", "WEAPON PICKUPS: launch 3 people (or one, 3 times) with one staff.", "versus",
+		{"big": "sword", "frame": "bronze", "bg": Color(0.16, 0.12, 0.08)})
+	_add("wpn_twinned", "Two at Once", "WEAPON PICKUPS: land both hits of a twinned swords swing.", "versus",
+		{"big": "sword", "frame": "bronze", "bg": Color(0.18, 0.18, 0.22)})
+	_add("wpn_armoury", "Armoury", "WEAPON PICKUPS: hold 25 different weapons.", "versus",
+		{"big": "sword", "frame": "gold", "bg": Color(0.24, 0.20, 0.08)})
 	_add("tech_breaker", "Colony Breaker, Personal Edition", "As the Technician, throw the Technician's Breaker.", "versus",
 		{"script": TechnicianArt, "frame": "silver", "emblem": "star", "bg": Color(0.10, 0.22, 0.26)})
 	_add("super_boss", "Bigger Than the Sky", "STORY: defeat a SUPER BOSS (the boss of every 50th level).", "story",
@@ -533,6 +600,7 @@ static func on_versus_win(mine_id: String, opp_id: String, used: Dictionary) -> 
 		return
 	if NO_ACHIEVEMENTS.has(mine_id):
 		return                                          # Playing AS the Alpha Architect: no achievements
+	PlayRecords.add("versus_wins")
 	unlock("vs_first")
 	if not used.get("powers", false):
 		unlock("vs_no_powers")
@@ -573,6 +641,7 @@ static func kept_kinds(used: Dictionary) -> Array:
 ## A Story level (or Boss Extension level) was beaten. Gives the BADGES and achievements.
 ## Returns the badge kinds earned (for the LEVEL CLEAR banner).
 static func on_story_clear(n: int, player: Fighter, solo: bool, hero: String) -> Array:
+	PlayRecords.add("story_clears")
 	var kinds := kept_kinds(player.used if player != null else {})
 	var earned := kinds.duplicate()
 	if solo:

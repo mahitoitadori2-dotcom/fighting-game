@@ -85,6 +85,9 @@ func _ready() -> void:
 	_generate()
 	for k in ["sky", "clouds_far", "hex", "city", "clouds_near", "rocks", "dim"]:
 		_layers[k] = _add_layer(self, k)
+	var tiles := {"sky": 0.0, "hex": HEX_PERIOD, "city": CITY_PERIOD, "rocks": ROCK_PERIOD}
+	for k: String in tiles:
+		(_layers[k] as Node2D).material = MapDetail.backdrop(tiles[k])   # (MapDetail.gd)
 	_layers["hex_fx"] = _add_layer(_layers["hex"], "hex_fx")          # Moves with its layer
 	_layers["city_fx"] = _add_layer(_layers["city"], "city_fx")
 	# MENUS (parent is a Control screen): the 3D floating-arena background instead (Menu3D)

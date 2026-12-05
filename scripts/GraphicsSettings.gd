@@ -67,8 +67,8 @@ func _ready() -> void:
 ## F11 / Alt+Enter: fullscreen on / off (desktop; in a browser F11 is the browser's own fullscreen).
 func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k != null and k.pressed and not k.echo and k.physical_keycode == KEY_F12:
-		if RedConsole.toggle(get_tree()):                 # F12 in a level: THE RED CONSOLE (web too, all builds)
+	if k != null and k.pressed and not k.echo and (k.physical_keycode == KEY_F12 or (OS.has_feature("web") and k.physical_keycode == KEY_QUOTELEFT)):
+		if RedConsole.toggle(get_tree()):                 # F12 in a level: THE RED CONSOLE (web: also ` - F12 is the browser's)
 			get_viewport().set_input_as_handled()
 		return
 	if k != null and k.pressed and not k.echo and k.physical_keycode == KEY_F9 and get_tree().root.get_node_or_null("PhotoMode") == null:
@@ -187,6 +187,7 @@ static func apply(tree: SceneTree) -> void:
 	if cap < 0:
 		cap = 110 if (OS.has_feature("web_ios") or OS.has_feature("web_android")) else 200
 	OptimizationManager.MAX_PARTICLES = cap
+	MapDetail.refresh()
 
 
 ## REAL only: soft bloom on bright things (fire, lights, sparks, impact flashes).

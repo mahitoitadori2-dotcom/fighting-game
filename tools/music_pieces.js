@@ -1011,4 +1011,243 @@ PIECES.story_freedom_alert = { bpm: 150, meter: 4, rev: 0.35,
       notes: 'E5:1 r:0.5 G5:0.5 F#5:1 E5:1 B4:2 r:2 E5:1 r:0.5 G5:0.5 A5:1 B5:1 F#5:4 G5:1 r:0.5 A5:0.5 B5:1 E6:1 D#6:2 B5:2 C6:1 B5:1 A5:1 G5:1 F#5:4' },
   ] };
 
+// THE MECHANISTS - the Warrior's prison fights (165-167): a grim prison-yard stomp - low brass, taiko,
+// clanking metal on the off-beats, a cello riff that never lets up.
+PIECES.story_mechanists = { bpm: 128, meter: 4, rev: 0.3,
+  chords: 'Dm Dm Bb A  Dm Dm Gm A  Dm F Bb A  Gm Bb A A',
+  parts: [
+    { t: 'ost', inst: 'cello', from: 0, to: 16, rel: [0, 0, 3, 0, 5, 3, 0, -2], step: 0.5, oct: -1, vel: 84 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 0.5], [1.5, 0.5], [2, 1], [3.5, 0.5]], vel: 88 },
+    { t: 'hit', inst: 'taiko', key: 45, from: 0, to: 16, beats: [0, 2, 2.75], vel: 96 },
+    { t: 'hit', inst: 'drums', key: 54, from: 0, to: 16, beats: [0.5, 1.5, 2.5, 3.5], vel: 60 },
+    { t: 'mel', inst: 'trombone', bar: 0, vel: 96,
+      notes: 'D4:1.5 D4:0.5 F4:1 E4:1 D4:2 r:2 D4:1.5 D4:0.5 A4:1 G4:1 F4:2 E4:2 F4:1.5 G4:0.5 A4:1 Bb4:1 A4:2 F4:2 G4:1 F4:1 E4:1 C#4:1 D4:4' },
+    { t: 'pad', inst: 'strings', from: 8, to: 16, vel: 58 },
+  ] };
+
+// ==========================================================================================
+// THE MECHANISTS - the TORTURE SONGS (instrumentals behind the Rhythm Maker charts, FNF style: no lead
+// vocal line - the blips are the voices). Each is ONE-SHOT, exactly the chart's BPM and length, beat 0 at 0 s.
+// Sections follow where the guards / the Architect have their bars.
+// ==========================================================================================
+
+// THE ELECTRIC CHAIR I (chair_1: 140 BPM, 17 bars). E minor, industrial: a buzzing synth bass, clap + kick,
+// zapping saw stabs; it grows for the guards' heavy run (bars 10-11) and the shared climax (12-14).
+PIECES.rhythm_chair_1 = { bpm: 140, meter: 4, rev: 0.25, oneshot: true,
+  chords: 'Em Em C B  Em Em Am B  C C Em D  C B Em  Am B',
+  parts: [
+    { t: 'ost', inst: 'synthbass', from: 0, to: 15, rel: [0, 0, 12, 0, 0, 12, 0, 7], step: 0.5, oct: -1, vel: 92 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 15, beats: [0, 2], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 36, from: 10, to: 15, beats: [1, 3], vel: 92 },
+    { t: 'hit', inst: 'kit', key: 39, from: 0, to: 15, beats: [1, 3], vel: 86 },
+    { t: 'hit', inst: 'kit', key: 42, from: 2, to: 15, beats: [0.5, 1.5, 2.5, 3.5], vel: 62 },
+    { t: 'hit', inst: 'kit', key: 42, from: 10, to: 15, beats: [0, 1, 2, 3, 0.75, 2.75], vel: 50 },
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 96, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 10, to: 11, beats: [0], vel: 100, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 12, to: 13, beats: [0], vel: 104, dur: 2 },
+    { t: 'arp', inst: 'sawlead', from: 4, to: 15, pat: [[0.5, 0, 0.25], [1.5, 1, 0.25], [2.5, 2, 0.25], [3.75, 1, 0.25]], vel: 70 },
+    { t: 'pad', inst: 'synthpad', from: 0, to: 17, oct: -1, vel: 52 },
+    { t: 'pad', inst: 'distguitar', from: 10, to: 15, oct: -2, vel: 70 },
+    { t: 'hit', inst: 'kit', key: 38, from: 9, to: 10, beats: [2, 2.5, 3, 3.25, 3.5, 3.75], vel: 84 },   // fill into the guards' run
+    { t: 'hit', inst: 'kit', key: 38, from: 11, to: 12, beats: [3, 3.25, 3.5, 3.75], vel: 90 },
+    { t: 'hit', inst: 'kit', key: 36, from: 15, to: 16, beats: [0], vel: 110 },
+    { t: 'hit', inst: 'kit', key: 49, from: 15, to: 16, beats: [0], vel: 110, dur: 4 },
+    { t: 'pad', inst: 'sweeppad', from: 15, to: 17, oct: -1, vel: 60 },
+  ] };
+
+// THE ELECTRIC CHAIR II (chair_2: 120 BPM, 28 bars). A minor, MORE POWER: a heavier groove, distorted
+// guitar chugs, the Architect's long run (bars 11-19) at full force, a breakdown (bar 20), the guards'
+// last assault (21-23), both of them (24), a short tail.
+PIECES.rhythm_chair_2 = { bpm: 120, meter: 4, rev: 0.25, oneshot: true,
+  chords: 'Am Am F G  Am Am F E  Dm Dm E Am  F G E Am  F G E Am  Dm E Am Am  F E Am Am',
+  parts: [
+    { t: 'ost', inst: 'synthbass', from: 0, to: 20, rel: [0, 0, 0, 12, 0, 0, 7, 10], step: 0.5, oct: -1, vel: 94 },
+    { t: 'ost', inst: 'synthbass', from: 21, to: 25, rel: [0, 0, 12, 0, 0, 12, 0, 7], step: 0.5, oct: -1, vel: 98 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 20, beats: [0, 1.5, 2], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 38, from: 0, to: 20, beats: [1, 3], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 42, from: 0, to: 20, beats: [0.5, 1.5, 2.5, 3.5], vel: 60 },
+    { t: 'hit', inst: 'kit', key: 46, from: 11, to: 20, beats: [0.5, 2.5], vel: 58 },
+    { t: 'hit', inst: 'kit', key: 36, from: 21, to: 25, beats: [0, 1, 2, 3], vel: 104 },
+    { t: 'hit', inst: 'kit', key: 39, from: 21, to: 25, beats: [1, 3], vel: 92 },
+    { t: 'hit', inst: 'kit', key: 42, from: 21, to: 25, beats: [0.5, 1.5, 2.5, 3.5, 0.25, 2.25], vel: 56 },
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 96, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 8, to: 9, beats: [0], vel: 96, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 11, to: 12, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 21, to: 22, beats: [0], vel: 108, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 38, from: 10, to: 11, beats: [2, 2.5, 3, 3.25, 3.5, 3.75], vel: 86 },
+    { t: 'hit', inst: 'kit', key: 38, from: 20, to: 21, beats: [3, 3.25, 3.5, 3.75], vel: 92 },
+    { t: 'ost', inst: 'distguitar', from: 11, to: 20, rel: [0, 0, 0, 0, 0, 0, 7, 5], step: 0.5, oct: -2, vel: 74 },
+    { t: 'ost', inst: 'distguitar', from: 21, to: 25, rel: [0, 0, 12, 0, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 78 },
+    { t: 'arp', inst: 'sawlead', from: 4, to: 11, pat: [[0.5, 0, 0.25], [1.5, 2, 0.25], [2.5, 1, 0.25], [3.5, 2, 0.25]], vel: 66 },
+    { t: 'pad', inst: 'synthpad', from: 0, to: 28, oct: -1, vel: 50 },
+    { t: 'pad', inst: 'sweeppad', from: 20, to: 21, vel: 64 },                                          // the breakdown
+    { t: 'hit', inst: 'kit', key: 36, from: 25, to: 26, beats: [0], vel: 110 },
+    { t: 'hit', inst: 'kit', key: 49, from: 25, to: 26, beats: [0], vel: 110, dur: 4 },
+  ] };
+
+// THE CROSS (cross_1: 125.5 BPM, 19 bars). D minor, gothic: a church organ, a choir, tubular bells,
+// timpani under the kit. Bar 3 (the guards' 28-bar flurry) explodes; the Architect's run (8-11) drives;
+// a hush (16) before the last call and answer.
+PIECES.rhythm_cross_1 = { bpm: 125.5, meter: 4, rev: 0.4, oneshot: true,
+  chords: 'Dm Dm Bb A  Dm Gm A A  Dm F C A  Bb C Dm Dm  Gm A Dm',
+  parts: [
+    { t: 'pad', inst: 'churchorgan', from: 0, to: 19, oct: -1, vel: 56 },
+    { t: 'pad', inst: 'choir', from: 3, to: 16, vel: 50 },
+    { t: 'pad', inst: 'choir', from: 17, to: 19, vel: 56 },
+    { t: 'bass', inst: 'synthbass', from: 0, to: 16, pat: [[0, 0.5], [0.75, 0.25], [1.5, 0.5], [2, 0.5], [3, 0.5], [3.5, 0.5]], vel: 90 },
+    { t: 'bass', inst: 'synthbass', from: 17, to: 19, pat: [[0, 0.5], [1.5, 0.5], [2, 0.5], [3.5, 0.5]], vel: 92 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 16, beats: [0, 2, 2.5], vel: 98 },
+    { t: 'hit', inst: 'kit', key: 38, from: 0, to: 16, beats: [1, 3], vel: 86 },
+    { t: 'hit', inst: 'kit', key: 42, from: 1, to: 16, beats: [0.5, 1.5, 2.5, 3.5], vel: 58 },
+    { t: 'hit', inst: 'kit', key: 36, from: 3, to: 4, beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], vel: 104 },   // the guards' flurry
+    { t: 'hit', inst: 'kit', key: 38, from: 3, to: 4, beats: [0.25, 1.25, 2.25, 3.25, 3.5, 3.75], vel: 90 },
+    { t: 'hit', inst: 'timpani', key: 38, from: 0, to: 19, beats: [0], vel: 84 },
+    { t: 'hit', inst: 'timpani', key: 38, from: 3, to: 4, beats: [0, 1, 2, 3], vel: 92 },
+    { t: 'arp', inst: 'tubular', from: 4, to: 8, pat: [[0, 2, 2], [2, 1, 2]], oct: 1, vel: 56 },
+    { t: 'arp', inst: 'tubular', from: 12, to: 16, pat: [[0, 0, 2], [2, 2, 2]], oct: 1, vel: 56 },
+    { t: 'ost', inst: 'strings', from: 8, to: 12, rel: [0, 7, 12, 7, 0, 7, 12, 15], step: 0.5, vel: 70 },      // the Architect's run
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 94, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 3, to: 4, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 8, to: 9, beats: [0], vel: 100, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 17, to: 18, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 36, from: 17, to: 19, beats: [0, 1, 2, 3], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 39, from: 17, to: 19, beats: [1, 3], vel: 90 },
+    { t: 'hit', inst: 'tubular', key: 62, from: 18, to: 19, beats: [3], vel: 80, dur: 4 },
+  ] };
+
+// THE RIPPING MACHINE I (rip_1: 132 BPM, 24 bars). C minor, mechanical: winch clanks (anvil-like
+// xylophone + tubular hits), a grinding synth bass, strings that pull tighter. Calls and answers (0-11), the
+// machine bites (11-13), the Architect's run (14-17), the guards' burst (18-19), both together (20-22), the end.
+PIECES.rhythm_rip_1 = { bpm: 132, meter: 4, rev: 0.3, oneshot: true,
+  chords: 'Cm Cm Ab G  Cm Cm Ab G  Fm Fm G G  Cm Ab Cm Ab  Fm G Ab G  Cm Ab G Cm',
+  parts: [
+    { t: 'ost', inst: 'synthbass', from: 0, to: 23, rel: [0, 0, 12, 0, 0, 7, 0, 10], step: 0.5, oct: -1, vel: 92 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 23, beats: [0, 2, 2.75], vel: 98 },
+    { t: 'hit', inst: 'kit', key: 38, from: 0, to: 23, beats: [1, 3], vel: 86 },
+    { t: 'hit', inst: 'kit', key: 42, from: 0, to: 23, beats: [0.5, 1.5, 2.5, 3.5], vel: 58 },
+    { t: 'hit', inst: 'xylophone', key: 84, from: 0, to: 23, beats: [1.75, 3.75], vel: 60 },               // the winch clank
+    { t: 'hit', inst: 'tubular', key: 48, from: 0, to: 23, beats: [0], every: 2, vel: 62, dur: 2 },
+    { t: 'pad', inst: 'tremolo', from: 0, to: 24, oct: -1, vel: 48 },
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 94, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 11, to: 12, beats: [2], vel: 104, dur: 2 },                     // the machine bites
+    { t: 'pad', inst: 'distguitar', from: 11, to: 14, oct: -2, vel: 72 },
+    { t: 'ost', inst: 'strings', from: 14, to: 18, rel: [0, 3, 7, 12, 7, 3, 0, 3], step: 0.5, vel: 70 },   // the Architect's run
+    { t: 'hit', inst: 'kit', key: 36, from: 18, to: 20, beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], vel: 104 },  // the guards' burst
+    { t: 'ost', inst: 'distguitar', from: 18, to: 23, rel: [0, 0, 0, 12, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 78 },
+    { t: 'hit', inst: 'kit', key: 49, from: 18, to: 19, beats: [0], vel: 106, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 20, to: 21, beats: [0], vel: 108, dur: 2 },
+    { t: 'pad', inst: 'choir', from: 20, to: 23, vel: 56 },
+    { t: 'hit', inst: 'kit', key: 38, from: 17, to: 18, beats: [2, 2.5, 3, 3.25, 3.5, 3.75], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 36, from: 23, to: 24, beats: [0], vel: 112 },
+    { t: 'hit', inst: 'kit', key: 49, from: 23, to: 24, beats: [0], vel: 112, dur: 4 },
+    { t: 'hit', inst: 'tubular', key: 48, from: 23, to: 24, beats: [0], vel: 90, dur: 4 },
+  ] };
+
+// THE RIPPING MACHINE II (rip_2: 146 BPM, 25 bars). F minor, harder and faster: double-time hats, metal
+// guitar under every burst, the clank on every beat, a choir for the long both-at-once climax (19-22).
+PIECES.rhythm_rip_2 = { bpm: 146, meter: 4, rev: 0.28, oneshot: true,
+  chords: 'Fm Fm Db C  Fm Db Bbm C  Fm Db Bbm Bbm  C C Fm Db  Eb C Fm Db  Bbm C Fm C  Fm',
+  parts: [
+    { t: 'ost', inst: 'synthbass', from: 0, to: 24, rel: [0, 0, 12, 0, 0, 12, 7, 10], step: 0.5, oct: -1, vel: 96 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 24, beats: [0, 1, 2, 3], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 39, from: 0, to: 24, beats: [1, 3], vel: 90 },
+    { t: 'hit', inst: 'kit', key: 42, from: 0, to: 24, beats: [0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75], vel: 50 },
+    { t: 'hit', inst: 'xylophone', key: 89, from: 0, to: 24, beats: [0.5, 1.5, 2.5, 3.5], vel: 56 },
+    { t: 'hit', inst: 'tubular', key: 53, from: 0, to: 24, beats: [0], vel: 60, dur: 2 },
+    { t: 'pad', inst: 'tremolo', from: 0, to: 25, oct: -1, vel: 50 },
+    { t: 'ost', inst: 'distguitar', from: 6, to: 8, rel: [0, 0, 0, 12, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 76 },
+    { t: 'ost', inst: 'strings', from: 8, to: 11, rel: [0, 3, 7, 12, 15, 12, 7, 3], step: 0.5, vel: 72 },
+    { t: 'ost', inst: 'distguitar', from: 11, to: 13, rel: [0, 0, 0, 12, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 80 },
+    { t: 'ost', inst: 'strings', from: 16, to: 19, rel: [0, 3, 7, 12, 15, 12, 7, 3], step: 0.5, vel: 74 },
+    { t: 'ost', inst: 'distguitar', from: 19, to: 24, rel: [0, 0, 12, 0, 0, 0, 7, 10], step: 0.5, oct: -2, vel: 82 },
+    { t: 'pad', inst: 'choir', from: 19, to: 24, vel: 60 },
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 96, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 6, to: 7, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 11, to: 12, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 19, to: 20, beats: [0], vel: 110, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 38, from: 18, to: 19, beats: [2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75], vel: 90 },
+    { t: 'hit', inst: 'kit', key: 36, from: 24, to: 25, beats: [0], vel: 112 },
+    { t: 'hit', inst: 'kit', key: 49, from: 24, to: 25, beats: [0], vel: 112, dur: 4 },
+    { t: 'hit', inst: 'tubular', key: 53, from: 24, to: 25, beats: [0], vel: 92, dur: 4 },
+  ] };
+
+// THE RIPPING MACHINE III - "BREATH OF DEATH" (the user's chart, 150 BPM): the Architect near the Extermination
+// point, with the Architectian Flu. Church organ + choir doom; the beat drops out where he forgets; the breath
+// (bars 28-29) is almost silence, then the last climb.
+PIECES.rhythm_rip_3 = { bpm: 150, meter: 4, rev: 0.34, oneshot: true,
+  chords: 'Bbm Bbm Gb F  Bbm Gb  Ebm F  Bbm Gb Ebm F  Bbm Gb Db F  Gb F  Bbm Ebm Gb F  Ebm Ebm  Bbm Gb Db F  Bbm Bbm  Gb F  Bbm Gb Ebm F  Bbm Bbm',
+  parts: [
+    // Bars 0-5: the Architect alone - organ, grinding bass, the winch clank
+    { t: 'pad', inst: 'churchorgan', from: 0, to: 6, oct: -1, vel: 54 },
+    { t: 'ost', inst: 'synthbass', from: 0, to: 6, rel: [0, 0, 12, 0, 0, 0, 7, 0], step: 0.5, oct: -1, vel: 88 },
+    { t: 'hit', inst: 'kit', key: 36, from: 2, to: 6, beats: [0, 2, 2.5], vel: 96 },
+    { t: 'hit', inst: 'kit', key: 39, from: 2, to: 6, beats: [1, 3], vel: 80 },
+    { t: 'hit', inst: 'xylophone', key: 86, from: 0, to: 6, beats: [0.5, 1.5, 2.5, 3.5], vel: 50 },
+    { t: 'hit', inst: 'tubular', key: 46, from: 0, to: 6, beats: [0], vel: 62, dur: 2 },
+    // Bars 6-7: the guards, the lights go down - only a heartbeat and the choir
+    { t: 'pad', inst: 'choir', from: 6, to: 8, oct: -1, vel: 58 },
+    { t: 'hit', inst: 'kit', key: 36, from: 6, to: 8, beats: [0, 0.75], vel: 92 },
+    { t: 'ost', inst: 'synthbass', from: 6, to: 8, rel: [0, 0, 0, 0], step: 1, oct: -2, vel: 80 },
+    // Bars 8-15: the long run - full drive, strings, then the guitar; a roll into the chord barrage (bar 15)
+    { t: 'ost', inst: 'synthbass', from: 8, to: 16, rel: [0, 0, 12, 0, 0, 12, 7, 10], step: 0.5, oct: -1, vel: 96 },
+    { t: 'hit', inst: 'kit', key: 36, from: 8, to: 16, beats: [0, 1, 2, 3], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 39, from: 8, to: 16, beats: [1, 3], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 42, from: 8, to: 16, beats: [0.5, 1.5, 2.5, 3.5, 0.25, 1.25, 2.25, 3.25, 0.75, 1.75, 2.75, 3.75], vel: 48 },
+    { t: 'hit', inst: 'xylophone', key: 89, from: 8, to: 16, beats: [0.5, 1.5, 2.5, 3.5], vel: 54 },
+    { t: 'pad', inst: 'tremolo', from: 8, to: 16, oct: -1, vel: 50 },
+    { t: 'ost', inst: 'strings', from: 8, to: 12, rel: [0, 3, 7, 12, 15, 12, 7, 3], step: 0.5, vel: 70 },
+    { t: 'ost', inst: 'distguitar', from: 12, to: 16, rel: [0, 0, 12, 0, 0, 0, 7, 10], step: 0.5, oct: -2, vel: 78 },
+    { t: 'hit', inst: 'kit', key: 38, from: 15, to: 16, beats: [2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75], vel: 92 },
+    // Bars 16-17: the guards - the guitar riff alone with the kick
+    { t: 'ost', inst: 'distguitar', from: 16, to: 18, rel: [0, 0, 0, 12, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 82 },
+    { t: 'hit', inst: 'kit', key: 36, from: 16, to: 18, beats: [0, 1, 2, 3], vel: 100 },
+    // Bars 18-21: both - drive + strings
+    { t: 'ost', inst: 'synthbass', from: 18, to: 22, rel: [0, 0, 12, 0, 0, 12, 7, 10], step: 0.5, oct: -1, vel: 94 },
+    { t: 'hit', inst: 'kit', key: 36, from: 18, to: 22, beats: [0, 1, 2, 3], vel: 98 },
+    { t: 'hit', inst: 'kit', key: 39, from: 18, to: 22, beats: [1, 3], vel: 86 },
+    { t: 'hit', inst: 'kit', key: 42, from: 18, to: 22, beats: [0.5, 1.5, 2.5, 3.5], vel: 50 },
+    { t: 'ost', inst: 'strings', from: 18, to: 22, rel: [0, 3, 7, 12, 15, 12, 7, 3], step: 0.5, vel: 72 },
+    // Bars 22-23: the long held notes - organ + choir, the beat falls away (he forgets)
+    { t: 'pad', inst: 'churchorgan', from: 22, to: 24, vel: 64 },
+    { t: 'pad', inst: 'choir', from: 22, to: 24, vel: 56 },
+    { t: 'hit', inst: 'kit', key: 36, from: 22, to: 24, beats: [0, 2], vel: 84 },
+    // Bars 24-27: back in - drive, guitar answers the guards (26-27)
+    { t: 'ost', inst: 'synthbass', from: 24, to: 28, rel: [0, 0, 12, 0, 0, 12, 7, 10], step: 0.5, oct: -1, vel: 96 },
+    { t: 'hit', inst: 'kit', key: 36, from: 24, to: 28, beats: [0, 1, 2, 3], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 39, from: 24, to: 28, beats: [1, 3], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 42, from: 24, to: 28, beats: [0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75], vel: 46 },
+    { t: 'pad', inst: 'tremolo', from: 24, to: 28, oct: -1, vel: 50 },
+    { t: 'ost', inst: 'distguitar', from: 26, to: 28, rel: [0, 0, 0, 12, 0, 0, 7, 0], step: 0.5, oct: -2, vel: 80 },
+    // Bars 28-29: THE BREATH - almost nothing: a sweeping pad, a slow heartbeat, one bell
+    { t: 'pad', inst: 'sweeppad', from: 28, to: 30, oct: -1, vel: 52 },
+    { t: 'hit', inst: 'kit', key: 36, from: 28, to: 30, beats: [0, 0.75], vel: 70 },
+    { t: 'hit', inst: 'tubular', key: 46, from: 28, to: 29, beats: [0], vel: 70, dur: 6 },
+    // Bars 30-31: the climb - snare build
+    { t: 'ost', inst: 'synthbass', from: 30, to: 32, rel: [0, 0, 0, 0, 0, 0, 0, 0], step: 0.5, oct: -1, vel: 90 },
+    { t: 'hit', inst: 'kit', key: 36, from: 30, to: 32, beats: [0, 1, 2, 3], vel: 96 },
+    { t: 'hit', inst: 'kit', key: 38, from: 30, to: 31, beats: [0, 1, 2, 3], vel: 76 },
+    { t: 'hit', inst: 'kit', key: 38, from: 31, to: 32, beats: [0, 0.5, 1, 1.5, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75], vel: 94 },
+    // Bars 32-35: THE END - everything: organ, choir, guitar, strings
+    { t: 'ost', inst: 'synthbass', from: 32, to: 36, rel: [0, 0, 12, 0, 0, 12, 7, 10], step: 0.5, oct: -1, vel: 98 },
+    { t: 'hit', inst: 'kit', key: 36, from: 32, to: 36, beats: [0, 1, 2, 3], vel: 104 },
+    { t: 'hit', inst: 'kit', key: 39, from: 32, to: 36, beats: [1, 3], vel: 92 },
+    { t: 'hit', inst: 'kit', key: 42, from: 32, to: 36, beats: [0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75], vel: 50 },
+    { t: 'pad', inst: 'churchorgan', from: 32, to: 36, vel: 60 },
+    { t: 'pad', inst: 'choir', from: 32, to: 36, vel: 62 },
+    { t: 'ost', inst: 'distguitar', from: 32, to: 36, rel: [0, 0, 12, 0, 0, 0, 7, 10], step: 0.5, oct: -2, vel: 84 },
+    { t: 'ost', inst: 'strings', from: 34, to: 36, rel: [0, 3, 7, 12, 15, 12, 7, 3], step: 0.5, vel: 74 },
+    { t: 'hit', inst: 'xylophone', key: 89, from: 32, to: 36, beats: [0.5, 1.5, 2.5, 3.5], vel: 56 },
+    // Bars 36-37: the last notes and the flash (beat 147.25) - a held organ, then the final hit
+    { t: 'pad', inst: 'churchorgan', from: 36, to: 37, oct: -1, vel: 58 },
+    { t: 'hit', inst: 'kit', key: 36, from: 36, to: 37, beats: [3.25], vel: 116 },
+    { t: 'hit', inst: 'kit', key: 49, from: 36, to: 37, beats: [3.25], vel: 116, dur: 4 },
+    { t: 'hit', inst: 'tubular', key: 46, from: 36, to: 37, beats: [3.25], vel: 96, dur: 4 },
+    // Crashes at the section starts
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 92, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 8, to: 9, beats: [0], vel: 104, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 16, to: 17, beats: [0], vel: 100, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 24, to: 25, beats: [0], vel: 100, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 32, to: 33, beats: [0], vel: 112, dur: 2 },
+  ] };
+
 module.exports = { PIECES, build };

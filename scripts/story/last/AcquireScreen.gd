@@ -98,7 +98,7 @@ func _paint() -> void:
 	FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.855), String(m["text"]), 17, Color(0.92, 0.92, 0.92, da))
 	if _t > 1.6 and _closing < 0.0 and not StoryManager.autoplay:
 		var pa := (0.5 + 0.5 * sin(_t * 3.0)) * 0.6
-		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.94), "press any key", 14, Color(1, 1, 1, pa))
+		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.94), "tap the screen" if MatchSettings.touch_enabled() else "press any key", 14, Color(1, 1, 1, pa))
 
 
 func _filigree(c: Vector2, half: float, col: Color) -> void:

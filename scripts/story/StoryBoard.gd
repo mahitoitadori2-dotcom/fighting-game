@@ -109,6 +109,8 @@ const PAGES := {
 const CRATER_SCENE := "res://scenes/CraterLand.tscn"      # The second open world
 const ORD_SCENE := "res://scenes/OrdLand.tscn"            # The third open world
 const ORBIS_SCENE := "res://scenes/OrbisTalk.tscn"        # Orbis Terrarum: dialogue only
+const RHYTHM_SCENE := "res://scenes/RhythmLevel.tscn"     # The Mechanists: the Architect's torture songs
+const SEWER_SCENE := "res://scenes/SewerLand.tscn"       # The Mechanists: the Nightmare Lord in the sewers (3D)
 const STEALTH_SCENE := "res://scenes/StealthLand.tscn"    # The Need For Freedom (149-158): 3D stealth
 const TOWN_SCENE := "res://scenes/TownLand.tscn"          # The Abandoned Town (level 81): lore + the cave
 const DEMI_SCENE := "res://scenes/DemiLand.tscn"          # The open-world level
@@ -674,7 +676,7 @@ func _on_play() -> void:
 		intro_cut.hero_art = art
 		add_child(intro_cut)
 		await intro_cut.finished
-	elif StoryLevels.is_stealth(_pawn_space):
+	elif StoryLevels.is_stealth(_pawn_space) or StoryLevels.rhythm_of(_pawn_space) != "" or StoryLevels.sewer_of(_pawn_space) != "":
 		pass                                                            # The Need For Freedom: straight to the loadout
 	elif StoryLevels.is_orbis(_pawn_space) or StoryLevels.is_storm(_pawn_space):
 		pass                                                            # Orbis Terrarum: straight to the table
@@ -704,6 +706,12 @@ func _on_play() -> void:
 		return
 	if StoryLevels.is_stealth(_pawn_space):
 		_go(STEALTH_SCENE, _pawn_space)
+		return
+	if StoryLevels.rhythm_of(_pawn_space) != "":
+		_go(RHYTHM_SCENE, _pawn_space)
+		return
+	if StoryLevels.sewer_of(_pawn_space) != "":
+		_go(SEWER_SCENE, _pawn_space)
 		return
 	if StoryLevels.is_slide(_pawn_space):
 		_go(SLIDE_SCENE, _pawn_space)
@@ -1032,6 +1040,15 @@ func _draw_scenery_n(r: Rect2) -> void:
 		# Furnace glow (bottom right) + rune circle (top right)
 		c.draw_circle(r.position + Vector2(r.size.x * 0.6, r.size.y * 0.86), 40.0 + 4.0 * sin(_t * 3.0), Color(1.0, 0.5, 0.1, 0.3))
 		c.draw_arc(r.position + Vector2(r.size.x * 0.72, r.size.y * 0.42), 40.0, 0.0, TAU, 24, Color(0.4, 0.85, 1.0, 0.5 + 0.3 * sin(_t * 2.0)), 4.0, FighterArt.AA)
+	elif _page >= StoryLevels.MECH_PART:
+		# The Mechanists: cell bars, a torture chair under a lamp, a green sewer glow below
+		for k in 12:
+			var bx := r.position.x + r.size.x * (0.05 + 0.08 * float(k))
+			c.draw_line(Vector2(bx, r.position.y + 10.0), Vector2(bx, r.position.y + r.size.y * 0.55), Color(0.45, 0.46, 0.5, 0.45), 4.0)
+		var ch := r.position + Vector2(r.size.x * 0.72, r.size.y * 0.42)
+		c.draw_rect(Rect2(ch - Vector2(18, 30), Vector2(36, 50)), Color(0.36, 0.22, 0.13, 0.7))
+		c.draw_circle(ch + Vector2(0, -44), 7.0, Color(0.75, 0.9, 1.0, 0.5 + 0.5 * sin(_t * 9.0)))
+		c.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.85, r.size.x, r.size.y * 0.15), Color(0.2, 0.5, 0.18, 0.35))
 	elif _page >= StoryLevels.FREEDOM_PART:
 		# The Need For Freedom: inside the Storm - a black cloud wall, a lit corridor, a keycard door
 		for k in 10:

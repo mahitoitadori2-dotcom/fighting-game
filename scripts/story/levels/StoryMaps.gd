@@ -158,6 +158,9 @@ const MAPS := {
 	"ls_soul":      {"bg": "ls_soul", "ground": 14, "walls": "dark", "half_width": 840.0, "music": "story_soul", "solid": true, "zone": "THE ARCHITECT'S SOUL"},
 	"ls_soul_dark": {"bg": "ls_soul_dark", "ground": 18, "walls": "dark", "half_width": 820.0, "music": "story_soul", "solid": true, "zone": "THE DEEPER SOUL"},
 	"ls_soul_core": {"bg": "ls_soul_core", "ground": 16, "walls": "dark", "half_width": 820.0, "music": "story_soul", "solid": true, "zone": "THE CORE"},
+	"mech_cells":   {"bg": "mech_cells", "ground": 11, "walls": "lab", "half_width": 820.0, "music": "story_mechanists", "solid": true, "zone": "THE CELL BLOCK"},
+	"mech_yard":    {"bg": "mech_yard", "ground": 11, "walls": "lab", "half_width": 860.0, "music": "story_mechanists", "zone": "THE YARD"},
+	"mech_pit":     {"bg": "mech_pit", "ground": 25, "walls": "hellrock", "half_width": 800.0, "music": "story_mechanists", "solid": true, "zone": "THE PIT"},
 	"ls_throne":    {"bg": "ls_throne", "ground": 25, "walls": "hellrock", "half_width": 820.0, "music": "story_throne", "zone": "HALCYON IN FLAMES"},
 	"orbis":        {"bg": "ord_meadow", "ground": 19, "walls": "thorn", "half_width": 840.0, "music": "story_orbis", "zone": "ORBIS TERRARUM"},
 }

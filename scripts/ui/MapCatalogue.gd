@@ -6,12 +6,18 @@ extends Control
 ##   FIGHT HERE     - pick it and go straight to the pre-fight screen
 ##   CLOSE          - back to the catalogue
 ## Opened from the Main Menu (MAP CATALOGUE, or the arena's CHANGE button).
+## FILTER ROW under the title: ALL, or one part of the game (Versus, each Colosseum, the Boss Extensions,
+## DemiLand, The True Hunt...). The pick is remembered while the game runs. Q / E (or the shoulder
+## buttons) step through the parts.
 
 const CARD := Vector2i(224, 126)
 
 var _grid: GridContainer
 var _detail: Control
 var _first: Button
+var _count: Label
+var _chips: Array = []                  # [Button, group]
+static var filter := ""                  # "" = ALL, else a MapCatalog.group_of() name
 
 
 func _ready() -> void:
@@ -39,9 +45,10 @@ func _build() -> void:
 	var title := UiStyle.label("MAP CATALOGUE", 40)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var count := UiStyle.label("%d MAPS" % MapCatalog.entries().size(), 18, UiStyle.TEXT_DIM, 4)
-	count.custom_minimum_size = Vector2(150, 0)
-	header.add_child(count)
+	_count = UiStyle.label("", 18, UiStyle.TEXT_DIM, 4)
+	_count.custom_minimum_size = Vector2(150, 0)
+	header.add_child(_count)
+	col.add_child(_filter_row())
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -55,11 +62,72 @@ func _build() -> void:
 	_grid.add_theme_constant_override("v_separation", 14)
 	center.add_child(_grid)
 	_grid.columns = maxi(1, int((get_viewport_rect().size.x - 40.0) / float(CARD.x + 30)))
+	if filter != "" and not MapCatalog.groups().has(filter):
+		filter = ""
+	_fill_grid()
+
+
+## The chips: ALL + one per part of the game, in a row that scrolls sideways (phones).
+func _filter_row() -> Control:
+	var sc := ScrollContainer.new()
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, 50)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	sc.add_child(row)
+	_chips.clear()
+	for g: String in [""] + MapCatalog.groups():
+		var n := 0
+		for e in MapCatalog.entries():
+			if g == "" or MapCatalog.group_of(e) == g:
+				n += 1
+		var b := UiStyle.make_button("%s  %d" % ["ALL" if g == "" else g, n], Vector2(0, 40), 14)
+		b.pressed.connect(_set_filter.bind(g))
+		row.add_child(b)
+		_chips.append([b, g])
+	_paint_chips()
+	return sc
+
+
+func _paint_chips() -> void:
+	for c: Array in _chips:
+		var on := String(c[1]) == filter
+		(c[0] as Button).add_theme_stylebox_override("normal", UiStyle.button_box(UiStyle.PANEL, UiStyle.ACCENT_GREEN if on else UiStyle.INK))
+		(c[0] as Button).add_theme_color_override("font_color", UiStyle.ACCENT_GREEN if on else UiStyle.TEXT)
+
+
+func _set_filter(g: String) -> void:
+	if g == filter:
+		return
+	filter = g
+	SoundManager.play_sfx("ui_move", -8.0)
+	_paint_chips()
+	_fill_grid()
+	if _first != null:
+		UiStyle.focus_later(_first)
+
+
+## Q / E: the previous / next part.
+func step_filter(d: int) -> void:
+	var all: Array = [""] + MapCatalog.groups()
+	_set_filter(String(all[posmod(all.find(filter) + d, all.size())]))
+
+
+## The cards of the picked part (thumbnails already made come straight from the cache).
+func _fill_grid() -> void:
+	for c in _grid.get_children():
+		c.queue_free()
+	_first = null
+	var n := 0
 	for e in MapCatalog.entries():
+		if filter != "" and MapCatalog.group_of(e) != filter:
+			continue
 		var card := _card(e)
 		_grid.add_child(card)
+		n += 1
 		if _first == null:
 			_first = card
+	_count.text = "%d MAPS" % n
 
 
 ## One map card: a button with the thumbnail, the name and where the map comes from.
@@ -99,6 +167,8 @@ func _card(e: Dictionary) -> Button:
 # ============================================================
 func _show_map(e: Dictionary) -> void:
 	SoundManager.play_sfx("spawn", -6.0)
+	if PlayRecords.add_to_set("maps_seen", String(e["id"])) >= 40:
+		Achievements.unlock("map_tourist")
 	if _detail != null:
 		_detail.queue_free()
 	_detail = Control.new()
@@ -155,6 +225,17 @@ func _close_detail() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _detail == null and event.is_pressed() and not event.is_echo():
+		var k := event as InputEventKey
+		var j := event as InputEventJoypadButton
+		if (k != null and k.keycode == KEY_Q) or (j != null and j.button_index == JOY_BUTTON_LEFT_SHOULDER):
+			step_filter(-1)
+			get_viewport().set_input_as_handled()
+			return
+		if (k != null and k.keycode == KEY_E) or (j != null and j.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+			step_filter(1)
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()          # Before leaving: after a scene change there is no viewport
 		if _detail != null:

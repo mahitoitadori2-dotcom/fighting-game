@@ -27,6 +27,7 @@ var _drill_tick_timer := 0.0
 
 var _last_rocket: Rocket
 var _last_bomb: TriangleBomb
+var _mode_checked := false                # ModePower (an acquired MODE on key 4) - Story / Boss Rush only
 
 # Animation values read by ArchitectArt
 var punch_ext := 0.0
@@ -92,7 +93,9 @@ func _owns_velocity_x() -> bool:
 
 
 func _speed_multiplier() -> float:
-	return arch.arsenal_speed_mult if arsenal_timer > 0.0 else 1.0
+	var m := arch.arsenal_speed_mult if arsenal_timer > 0.0 else 1.0
+	var mp := get_node_or_null("ModePower") as ModePower
+	return m * mp.speed_mult() if mp != null else m
 
 
 func _jump_multiplier() -> float:
@@ -105,6 +108,9 @@ func _can_turn() -> bool:
 
 # ===== COMBAT: INPUT =====
 func _handle_actions() -> void:
+	if not _mode_checked:
+		_mode_checked = true
+		ModePower.attach_if_allowed(self)
 	if stun_timer > 0.0:
 		return
 	if ctl.just_pressed("attack"):
@@ -123,6 +129,10 @@ func _handle_actions() -> void:
 		_press_move("drill")
 	if ctl.just_pressed("ultimate"):
 		_try_ultimate()
+	if ctl.just_pressed("move4") and state == State.FREE:
+		var mp := get_node_or_null("ModePower") as ModePower
+		if mp != null:
+			mp.activate()
 
 
 # ===== COMBAT: MELEE =====

@@ -1366,6 +1366,8 @@ func _level_clear() -> void:
 		badge_text = "    |    BADGES: " + ", ".join(names)
 	if _disaster != null and _disaster.player_hits == 0 and not autoplay:
 		Achievements.unlock("disaster_dodger")          # THE TRUE HUNT: not one disaster touched you
+	if level_number == LevelsMechanists.FIRST + 8 and not autoplay:
+		Achievements.unlock("mech_thirty")              # THE MECHANISTS: about 30 inmates down over levels 165-167
 	if nl_ally != null and not _nl_fell and not autoplay:
 		Achievements.unlock("ls_nl_unhurt")             # THE LAST STRETCH: the Nightmare Lord never went down
 	var lore_name := StoryLore.collect(String(level.get("boss", "")))

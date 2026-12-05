@@ -45,6 +45,10 @@ const TIERS := {
 	6: {"len": 46000.0, "speed": 720.0, "sky": [Color(0.14, 0.02, 0.02), Color(0.38, 0.10, 0.02)], "rock": Color(0.12, 0.08, 0.08),
 		"glow": Color(1.0, 0.4, 0.1), "music": "boss_kharleming_lord", "run": true, "fight": true,
 		"pool": ["rock", "wall", "gap", "ceil", "wall_ceil", "gap_ceil", "rock_ceil", "wall", "long_ceil"]},
+	# THE MECHANISTS, level 170: down into the sewers with the alarm screaming - the hardest slide.
+	12: {"len": 52000.0, "speed": 770.0, "sky": [Color(0.03, 0.05, 0.03), Color(0.08, 0.14, 0.08)], "rock": Color(0.14, 0.16, 0.13),
+		"glow": Color(0.5, 1.0, 0.45), "music": "boss_storm_finger", "run": true, "storm": true, "sewer": true,
+		"pool": ["rock", "wall", "gap", "ceil", "wall_ceil", "gap_ceil", "rock_ceil", "long_ceil", "double", "wall", "spikes"]},
 	# Level 80, phase 3: sliding down through the mountain - THE STORM chases you (like the Magma Run).
 	11: {"len": 30000.0, "speed": 660.0, "sky": [Color(0.04, 0.05, 0.09), Color(0.10, 0.12, 0.20)], "rock": Color(0.16, 0.16, 0.20),
 		"glow": Color(0.6, 0.8, 1.0), "music": "boss_storm_finger", "run": true, "storm": true,
@@ -132,6 +136,8 @@ func _ready() -> void:
 	level_n = StoryProgress.current_level
 	if level_n == StoryLevels.STORM_LEVEL:                    # Level 80: the bridge (phase 1) or the cave (phase 3)
 		tier = 11 if OrbisTalk.storm_phase >= 3 else 10
+	elif StoryLevels.colosseum_of(level_n) == StoryLevels.MECH_PART:
+		tier = 12
 	elif StoryLevels.colosseum_of(level_n) == StoryLevels.ROAD_PART:
 		tier = clampi(level_n - StoryLevels.first_of(StoryLevels.ROAD_PART) + 7, 7, 9)
 	elif StoryLevels.colosseum_of(level_n) == StoryLevels.RUN_PART:
@@ -316,6 +322,9 @@ func _intro() -> void:
 		if _resumed:
 			title = "THE LAST SLIDE"
 			line = "They keep coming.  Reach the white wall!"
+	if tier == 12:                                           # THE MECHANISTS: the escape into the sewers
+		title = String(StoryLevels.get_level(level_n).get("title", "THE ESCAPE"))
+		line = "The alarm is screaming. The Storm's guards pour in behind you.  RUN."
 	_show("LEVEL %d:  %s" % [level_n, title], keys + "\n" + line)
 	await get_tree().create_timer(2.8).timeout
 	_hide()
@@ -362,6 +371,11 @@ func _finish() -> void:
 			Achievements.unlock("road_swordsman")
 		if level_n == StoryLevels.last_of(StoryLevels.ROAD_PART):
 			Achievements.unlock("col_%d" % StoryLevels.ROAD_PART)
+	elif tier == 12:                                       # THE MECHANISTS: out of the prison
+		Achievements.unlock("mech_escape")
+		if flawless and caught == 0:
+			Achievements.unlock("mech_escape_clean")
+		Achievements.unlock("col_%d" % StoryLevels.MECH_PART)
 	elif run:
 		var k := tier - 3
 		Achievements.unlock("run_%d" % k)

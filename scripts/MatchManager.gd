@@ -155,6 +155,8 @@ func _on_fighter_died(f: Fighter) -> void:
 	_over = true
 	winner = p2 if f == p1 else p1
 	NetHost.event({"k": "end", "text": "YOU WIN!" if winner == p2 else "THE HOST WINS"})   # ONLINE
+	if not ArenaManager.p1_cpu and not MatchSettings.sandbox:
+		PlayRecords.add("versus_matches")                            # (Extras > RECORDS)
 	if winner == p1 and p1 != null:
 		Achievements.on_versus_win(CharacterRoster.selected_id, CharacterRoster.opponent_id, p1.used)
 		if not ArenaManager.p1_cpu:                                  # DAILY challenges (you, not a CPU P1)

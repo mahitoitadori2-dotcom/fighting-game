@@ -284,7 +284,7 @@ static func register_alt_keys() -> void:
 ##   A  jump        X  attack (punch / sword / gloves)
 ##   RB or LT  block (Perfect Block = tap just before the hit)
 ##   Y  move 1      B  move 2      LB  move 3
-##   RT  ultimate (G)      Start  back to Main Menu
+##   RT  ultimate (G)      R3 (press the right stick)  move 4      Start  back to Main Menu
 static func register_controller() -> void:
 	_pad_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_pad_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
@@ -301,6 +301,7 @@ static func register_controller() -> void:
 	_pad_btn("move_hnct", JOY_BUTTON_B)
 	_pad_btn("move_drill", JOY_BUTTON_LEFT_SHOULDER)
 	_pad_axis("ultimate", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_pad_btn("move_4", JOY_BUTTON_RIGHT_STICK)            # Power 4 (APHA) / the Architect's MODE (Story)
 	_pad_btn("pause_menu", JOY_BUTTON_START)
 	# Grab escape mashing uses the same actions, so mashing A / X works too.
 

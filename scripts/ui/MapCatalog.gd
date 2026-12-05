@@ -5,9 +5,14 @@ extends RefCounted
 ##   * every Story Mode map from Colosseums 1-5 (StoryLevels.MAPS), played in Versus through
 ##     one generic scene (StoryMapArena.tscn + VersusMap.gd: backdrop, floor, fog). In Versus
 ##     they are floating islands (no cave walls), so you can still be knocked off.
-## Near-duplicate Story maps (same look, only different music) are left out.
+## Near-duplicate Story maps (same look, only different music) are left out, and so is everything of
+## MADNESS (its own secret part).
+## EXTRA: Story places that no level names as its "map" but that you DO see in Story Mode - the regions
+## of the Terra Ordinariorum open world, the Nightmare's Cave under the Abandoned Town, and the Sun
+## Peak collapsing in the Colosseum 5 finale. Each goes right after the map it belongs to.
 ##
-## Arena entry: {id, name, scene, desc, source, map (story key or ""), bg, ground}
+## Arena entry: {id, name, scene, desc, source, map (story key or ""), bg (optional: a backdrop other
+## than the map's own)}
 
 const STORY_SCENE := "res://scenes/StoryMapArena.tscn"
 const SKIP := ["magma_stair", "rune_gallery"]          # Same look as "blasphemy" / "golem_hall"
@@ -76,7 +81,50 @@ const DESC := {
 	"ord_desert": "Terra Ordinariorum - the Desert: golden dunes under a hot sky.",
 	"ord_mountain": "Terra Ordinariorum - the Mountain: snowy peaks.",
 	"ord_snow": "Terra Ordinariorum - the Snow Desert: white peaks and falling snow (secret).",
+	# Orbis Terrarum + the Abandoned Town
+	"orbis": "Orbis Terrarum: green meadows under a blue sky, the dark wall of the Storm far away.",
+	"storm_cave": "Inside the Mountain: a dark cave, lit only by the dim light from its mouth.",
+	"town": "The Abandoned Town: empty streets, red roofs and a silent church tower.",
+	"nightmare_cave": "The Nightmare's Cave: a black cave under the Abandoned Town.",
+	"sun_collapse": "The Sun Peak collapsing: the sky above the clouds burning orange as The Consumer explodes.",
+	# The Hunt of a Nightmare
+	"hunt_rocks": "The Rocky Lands at dusk: strings of red lanterns between crooked poles.",
+	"hunt_tents": "The Troupe's Tents: big red tents pitched across the rocky lands.",
+	"hunt_hollow": "The Stone Hollow: a rocky hollow under a stone ceiling, lanterns hanging on chains.",
+	"hunt_crucible": "The Crucible: a cave inside the tents, a giant crucible glowing red, chains and smoke.",
+	# The True Hunt (one-way rock ledges in Story Mode)
+	"th_rocks": "The Shaking Rocks: the red-lantern lands of Terra Patria, torn up by earthquakes.",
+	"th_village": "The Empty Village: the huts of the tribe, left behind when the disasters came.",
+	"th_hollow": "The Deep Hollow: a stone hollow deep underground, lanterns on chains.",
+	"th_magma": "The Boiling Fields: rivers of lava winding across the land.",
+	"th_reactor": "The Old Reactor: the poisoned wasteland around the exploded reactor.",
+	"th_mountain": "The Broken Pass: a snowy mountain pass split open.",
+	"th_tents": "The Clan's Last Camp: the last red tents standing.",
+	"th_forge": "The Nightmare Forge: a cave of chains and smoke around a giant glowing crucible.",
+	# The Last Stretch
+	"ls_plains": "The Open Road: green rolling plains and a dirt road, the Storm's wall of cloud behind you.",
+	"ls_farms": "The Farmlands: golden fields, a windmill, a farmhouse and a scarecrow, the Storm on the horizon.",
+	"ls_gate": "Outside Halcyon: towers of glass and copper with lightning rods, the Storm's spiral over the gate.",
+	"ls_soul": "The Architect's Soul: a violet void, blueprint lines and slow floating gears.",
+	"ls_soul_dark": "The Deeper Soul: chains, broken cage bars and pale faces in the dark.",
+	"ls_soul_core": "The Core: a huge glowing blue core, rings of light and mirror shards.",
+	"ls_throne": "Halcyon in Flames: the king's hall burning, pillars and burning Storm banners.",
+	# The Mechanists
+	"mech_cells": "The Cell Block: two floors of barred cells, red lamps, the Storm's black mass seeping through the cracks.",
+	"mech_yard": "The Yard: high prison walls, a watchtower and floodlights under the Storm's dark sky.",
+	"mech_pit": "The Pit: a sunken concrete ring, crowds of inmates behind a fence.",
 }
+
+## [map key, the map it goes after, backdrop (or "" = its own), name (or "" = its zone)]
+const EXTRA := [
+	["ord_forest", "ord_meadow", "", ""],
+	["ord_town", "ord_forest", "", ""],
+	["ord_jungle", "ord_town", "", ""],
+	["ord_desert", "ord_jungle", "", ""],
+	["ord_snow", "ord_desert", "", ""],
+	["nightmare_cave", "town", "", ""],
+	["sun_peak", "sun_peak", "sun_collapse", "The Collapsing Peak"],
+]
 
 static var _cache: Array = []
 
@@ -111,7 +159,61 @@ static func entries() -> Array:
 				src = "Story Mode - %s Extension (%s)" % [String(StoryLevels.EXTENSIONS[ek]["name"]).capitalize(), ek]
 			_cache.append({"id": "story_" + k, "name": String(m.get("zone", k)).capitalize(), "scene": STORY_SCENE, "map": k,
 				"source": src, "desc": String(DESC.get(k, ""))})
+	_add_extras()
 	return _cache
+
+
+## The EXTRA places, each slotted in after the map it belongs to (same Story part).
+static func _add_extras() -> void:
+	for x: Array in EXTRA:
+		var key := String(x[0])
+		var bg := String(x[2])
+		var id := "story_" + (bg if bg != "" else key)
+		if not StoryLevels.MAPS.has(key) or _index_of(id) >= 0:
+			continue
+		var at := _index_of("story_" + String(x[1]))
+		if at < 0:
+			continue
+		var m: Dictionary = StoryLevels.MAPS[key]
+		var e := {"id": id, "name": String(x[3]) if String(x[3]) != "" else String(m.get("zone", key)).capitalize(),
+			"scene": STORY_SCENE, "map": key, "source": String(_cache[at]["source"]),
+			"desc": String(DESC.get(bg if bg != "" else key, ""))}
+		if bg != "":
+			e["bg"] = bg
+		_cache.insert(at + 1, e)
+
+
+static func _index_of(id: String) -> int:
+	for i in _cache.size():
+		if _cache[i]["id"] == id:
+			return i
+	return -1
+
+
+## The backdrop of an entry: its own "bg" if it has one, else its Story map's.
+static func backdrop_of(e: Dictionary) -> String:
+	if e.has("bg"):
+		return String(e["bg"])
+	return String(StoryLevels.MAPS.get(String(e.get("map", "")), {}).get("bg", "surface"))
+
+
+## The part of the game a map comes from, for the catalogue's filter row ("VERSUS", "COLOSSEUM 1",
+## "BOSS EXTENSIONS", "THE TRUE HUNT"...).
+static func group_of(e: Dictionary) -> String:
+	var src := String(e.get("source", ""))
+	if src.contains("Extension"):
+		return "BOSS EXTENSIONS"
+	return src.trim_prefix("Story Mode - ").to_upper()
+
+
+## Every group, in catalogue order.
+static func groups() -> Array:
+	var out: Array = []
+	for e in entries():
+		var g := group_of(e)
+		if not out.has(g):
+			out.append(g)
+	return out
 
 
 static func entry(id: String) -> Dictionary:
@@ -215,7 +317,7 @@ static func _fill(vp: SubViewport, e: Dictionary, size: Vector2i) -> void:
 	else:
 		var m: Dictionary = StoryLevels.MAPS.get(key, {})
 		var hb := HellBackground.new()
-		hb.theme = String(m.get("bg", "surface"))
+		hb.theme = backdrop_of(e)
 		vp.add_child(hb)
 		theme = int(m.get("ground", 2))
 	var g := ArenaGround.new()

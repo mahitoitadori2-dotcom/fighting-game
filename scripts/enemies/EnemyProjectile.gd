@@ -341,6 +341,9 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
 			var spin := _age * 13.0 * dir
 			HuntArt.weapon(self, art_id if art_id != "" else "dagger", -Vector2.from_angle(spin) * 30.0, spin, 1.0, _age, burning)
+		"arrow":                                          # A bow pickup's arrow (Versus weapons), flying straight
+			draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
+			HuntArt.weapon(self, "arrow", Vector2(-23.0 * dir, 0.0), 0.0 if dir > 0.0 else PI, 1.0, _age)
 		"boulder":                                        # Sisyphus' Boulder Throw (spins in flight)
 			draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
 			Sisyphus.draw_boulder(self, Vector2.ZERO, 34.0, _age * 8.0 * dir)

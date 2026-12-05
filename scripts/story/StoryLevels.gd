@@ -40,7 +40,7 @@ extends RefCounted
 
 const PLAYER_CHARACTER := "warrior"      # Story Mode is Warrior only (Colosseums 1-3)
 ## Levels per Colosseum. Colosseums past this list (not made yet) use DEFAULT_SIZE.
-const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10, 10] # 18th = THE NEED FOR FREEDOM (149-158) - 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
+const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10, 10, 12] # 19th = THE MECHANISTS (159-170) - 18th = THE NEED FOR FREEDOM (149-158) - 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
 const DEFAULT_SIZE := 6
 
 ## Weapon variants of the soldier enemies (ArmedSoldier kit): id -> [base id, weapon].
@@ -68,7 +68,7 @@ static var LEVELS: Dictionary = _all_levels()
 
 static func _all_levels() -> Dictionary:
 	var all := {}
-	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS, LevelsFreedom.LEVELS]:
+	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS, LevelsFreedom.LEVELS, LevelsMechanists.LEVELS]:
 		all.merge(part)
 	return all
 
@@ -111,6 +111,9 @@ const LAST_PART := 17
 ## THE NEED FOR FREEDOM: the part after The Last Stretch (149-158): 3D STEALTH inside the Storm
 ## (StealthLand.tscn, scripts/story/tnff/, LevelsFreedom.gd). 158 = OPERATION: TAKEDOWN.
 const FREEDOM_PART := 18
+## THE MECHANISTS: the part after The Need For Freedom (159-170): the Architect's torture (RHYTHM,
+## RhythmLevel.tscn), the Warrior's inmate fights, the Nightmare Lord's sewers (3D, SewerLand.tscn), the escape slide.
+const MECH_PART := 19
 ## Level 80: THE STORM ATTACKS (after all the lessons) - one level in five phases (OrbisTalk / CaveSlide /
 ## StoryArena chained by OrbisTalk.storm_phase): the table, the breaking bridge, the dead town, the cave
 ## slide with the Storm behind you, then possessed corpses + THE STORM HAND.
@@ -120,6 +123,8 @@ const STORM_LEVEL := 80
 static func part_name(c: int) -> String:
 	if c == Madness.PART:
 		return "MADNESS"
+	if c == MECH_PART:
+		return "THE MECHANISTS"
 	if c == FREEDOM_PART:
 		return "THE NEED FOR FREEDOM"
 	if c == LAST_PART:
@@ -182,6 +187,16 @@ static func is_lesson(n: int) -> bool:
 ## Is level n a 3D STEALTH level (The Need For Freedom: StealthLand.tscn)?
 static func is_stealth(n: int) -> bool:
 	return bool(get_level(n).get("stealth", false))
+
+
+## THE MECHANISTS: a torture SONG (rhythm) level? (its song id, "" if not)
+static func rhythm_of(n: int) -> String:
+	return String(get_level(n).get("rhythm", ""))
+
+
+## THE MECHANISTS: a 3D SEWER level of the Nightmare Lord? ("gather" / "plant", "" if not)
+static func sewer_of(n: int) -> String:
+	return String(get_level(n).get("sewer", ""))
 
 
 ## Is level n THE ABANDONED TOWN (level 81: TownLand.tscn)?
@@ -360,6 +375,8 @@ static func weapon_of(id: String) -> String:
 
 ## Art script of an enemy id (static draw_portrait), used by the board tiles.
 static func enemy_script(id: String) -> Script:
+	if id.begins_with("inmate"):
+		return Inmate
 	match base_id(id):
 		"brute":
 			return DemonBrute
@@ -596,6 +613,10 @@ static func tile_enemy(n: int) -> String:
 
 ## Enemy factory (all are BaseEnemy / SimpleEnemy: same system as Rotor & co).
 static func make_enemy(id: String) -> BaseEnemy:
+	if id.begins_with("inmate"):                       # THE MECHANISTS: the Warrior's fellow inmates
+		var im := Inmate.new()
+		im.kind = {"inmate": "fists", "inmate_shiv": "shiv", "inmate_chain": "chain", "inmate_brute": "brute"}.get(id, "fists")
+		return im
 	if VARIANTS.has(id):
 		var soldier := make_enemy(base_id(id)) as ArmedSoldier
 		soldier.weapon = weapon_of(id)

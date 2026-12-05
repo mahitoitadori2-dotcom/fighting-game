@@ -213,6 +213,9 @@ func _build() -> void:
 		_build_controls_section(rows)
 		rows.add_child(HSeparator.new())
 		_build_audio_section(rows)
+		if WebSaves.available():                        # WEB: the saves live in the browser - keep a copy
+			rows.add_child(HSeparator.new())
+			_build_saves_section(rows)
 	else:
 		# MATCH SETTINGS (pre-fight screen): rules of the next fight
 		_build_match_section(rows)
@@ -486,6 +489,73 @@ func _build_sandbox_section(rows: VBoxContainer) -> void:
 
 
 # ----- Widgets -----
+# ============================================================
+# SAVES (web build only - WebSaves.gd)
+# ============================================================
+var _saves_status: Label
+var _saves_confirm: HBoxContainer
+var _saves_copy := {}
+
+
+func _build_saves_section(rows: VBoxContainer) -> void:
+	rows.add_child(_section_title("SAVES"))
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override("separation", 14)
+	rows.add_child(line)
+	var down := UiStyle.make_button("DOWNLOAD A COPY", Vector2(260, 50), 18)
+	down.pressed.connect(_saves_download)
+	line.add_child(down)
+	var up := UiStyle.make_button("LOAD A COPY", Vector2(220, 50), 18)
+	up.pressed.connect(func() -> void: WebSaves.pick(_saves_picked))
+	line.add_child(up)
+	_saves_status = UiStyle.label("", 16, UiStyle.TEXT_DIM, 4)
+	_saves_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_saves_status)
+	_saves_confirm = HBoxContainer.new()
+	_saves_confirm.alignment = BoxContainer.ALIGNMENT_CENTER
+	_saves_confirm.add_theme_constant_override("separation", 14)
+	_saves_confirm.visible = false
+	rows.add_child(_saves_confirm)
+	var yes := UiStyle.make_button("YES, REPLACE", Vector2(220, 50), 18)
+	yes.pressed.connect(_saves_restore)
+	_saves_confirm.add_child(yes)
+	var no := UiStyle.make_button("NO", Vector2(140, 50), 18)
+	no.pressed.connect(func() -> void:
+		_saves_copy = {}
+		_saves_confirm.visible = false
+		_saves_status.text = "")
+	_saves_confirm.add_child(no)
+
+
+func _saves_download() -> void:
+	var n := WebSaves.download()
+	_saves_status.text = ("DOWNLOADED  -  %d SAVE FILES" % n) if n > 0 else "NOTHING SAVED YET"
+	SoundManager.play_sfx("ui_confirm")
+
+
+## The browser's file picker answered (unpacked copy, {} = not a save copy).
+func _saves_picked(copy: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	if copy.is_empty():
+		_saves_status.text = "THAT FILE IS NOT A UNIVERSAL BEATDOWN SAVE COPY"
+		_saves_confirm.visible = false
+		SoundManager.play_sfx("ui_back")
+		return
+	_saves_copy = copy
+	_saves_status.text = "COPY FROM %s  -  %d FILES.\nREPLACE THE SAVES IN THIS BROWSER WITH IT?" % [WebSaves.pretty_date(String(copy.get("made", ""))), (copy["files"] as Dictionary).size()]
+	_saves_confirm.visible = true
+	SoundManager.play_sfx("ui_select")
+
+
+func _saves_restore() -> void:
+	if WebSaves.restore(_saves_copy):
+		_saves_confirm.visible = false
+		_saves_status.text = "LOADED  -  RESTARTING..."
+		SoundManager.play_sfx("ui_confirm")
+
+
 func _section_title(text: String) -> Label:
 	var l := UiStyle.label(text, 24, UiStyle.ACCENT_GREEN, 8)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

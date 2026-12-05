@@ -27,5 +27,6 @@ Never translated in the game; players are not told what it means. Known lines:
 | **SHOK ISTU ENUL?** | "Are you alone?" | A Storm Guard, at the decontamination room |
 | **DIS, UHT SIN ILLERI** | "Yes, now let me be" | The Nightmare Lord |
 | **HUNH OP U ESRU GUIBE?** | "Mind if I look around?" | The second Storm Guard |
+| **TYUI** | "ID" | The guards who capture them (next part) |
 
 In the game the guards use the first and the third line (`StealthData.STORM_LINES`). Don't invent new words: ask the user.

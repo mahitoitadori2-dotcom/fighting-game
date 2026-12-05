@@ -24,6 +24,8 @@ func _collect(dir: String, out: Array[String]) -> void:
 	for d in DirAccess.get_directories_at(dir):
 		if d.begins_with(".") or d in ["addons", "build", "web", "web_shell", "vault"]:
 			continue
+		if FileAccess.file_exists(dir.path_join(d).path_join("project.godot")):
+			continue                                     # Another program (tools/rhythm_maker): not the game
 		_collect(dir.path_join(d), out)
 	for f in DirAccess.get_files_at(dir):
 		if f.ends_with(".gd"):

@@ -243,3 +243,16 @@ Versus fights unchanged (~470-540). Checked by phone screenshot (True Hunt 113: 
 fix would be recording each model into a MeshCanvas every frame: ~120 `draw_model_on(c: CanvasItem)` scripts +
 art helpers would need to accept a MeshCanvas, and the per-frame GDScript cost must be measured first. A
 project of its own, not a /nolags round.
+
+## The Mechanists' torture songs: detail + idle bop at 60 FPS on phones (2026-12-04)
+More detail on the Storm Guards / the Architect / the rooms, FNF idle bop, a bopping background crowd, singing voices.
+Web build, emulated iPhone 13 (`?soak=perfrhythm`, new): drawn straight, 22-26 FPS (750-900 draw calls, ~41 ms game
+code). Now on web / phones each layer is recorded into one `MeshCanvas` mesh (the still room once; its moving parts,
+the guard and the Architect every frame): **57-60 FPS, 112-148 draw calls, 13-17 ms game code** (levels 159, 161,
+164). Desktop draws straight (smoother edges): ~1-1.4 ms per frame. The voices are built behind the title card (a
+few per frame, 1.3-2.3 s on the emulated phone) and freed when the level closes.
+
+## 2026-12-05 web check (emulated iPhone, `?soak=perfweb` + `?soak=perfextras`)
+- New `?soak=perfweb` mode: web SAVES copy -> restore -> page restart -> files still there (PASS); wake lock held; Red Console on ` (F12 is the browser's dev tools); every catalogue filter; Versus on the new maps.
+- Map Catalogue ALL: 40 fps while the 88 thumbnails render (one at a time); Versus on the new maps 47-57 fps (spikes = SwiftShader render, not game code).
+- Extras tabs ~60 fps, visualizer hears the real music on web. Phone touch regression (`?soak=mobile`): all steps OK, 0 exceptions.

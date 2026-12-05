@@ -189,13 +189,37 @@ const WEAPONS := {
 }
 
 
+## MORE WEAPONS from the user's list (2026-12-05) - VERSUS PICKUPS ONLY (WeaponDrops), so the Story's
+## Head Guards keep their own set. New families that fight differently: BOWS shoot arrows, WHIPS pull,
+## TORCHES burn, STAFFS launch, TWINNED SWORDS hit twice. (Plain types only - no named weapons.)
+const MORE_WEAPONS := {
+	"BOW": "bow", "GREATBOW": "bow", "CROSSBOW": "bow",
+	"WHIP": "whip", "URUMI": "whip",
+	"TORCH": "torch", "TORCHPOLE": "torch", "STEEL WIRE TORCH": "torch",
+	"STAFF": "staff", "CROZIER": "staff",
+	"TWINNED SWORDS": "twinned",
+	"NEEDLE": "thrust", "SLENDER SWORD": "sword", "SWORD": "sword", "BLADE": "sword", "WARPED AXE": "axe",
+	"SCEPTER": "mace", "GREAT STARS": "mace", "CURVED GREAT CLUB": "club", "HARPOON": "spear", "POLEBLADE": "glaive",
+}
+
+
 static func weapon_names() -> Array:
 	return WEAPONS.keys()
 
 
+## Every weapon that can drop into a Versus arena (the Hunt's set + MORE_WEAPONS).
+static func pickup_names() -> Array:
+	return WEAPONS.keys() + MORE_WEAPONS.keys()
+
+
+## A weapon's shape family ("sword", "bow"...) from its name (or a family name as it is).
+static func family_of(name_or_family: String) -> String:
+	return String(WEAPONS.get(name_or_family, MORE_WEAPONS.get(name_or_family, name_or_family)))
+
+
 ## Draws a weapon from its grip along angle `ang` (0 = pointing right). burning = on fire.
 static func weapon(c: CanvasItem, name_or_family: String, grip: Vector2, ang: float, k: float, t: float, burning: bool = false) -> void:
-	var fam: String = String(WEAPONS.get(name_or_family, name_or_family))
+	var fam := family_of(name_or_family)
 	var d := Vector2.from_angle(ang)
 	var nv := d.orthogonal()
 	var tip := grip
@@ -288,10 +312,80 @@ static func weapon(c: CanvasItem, name_or_family: String, grip: Vector2, ang: fl
 						arc.append(tip + (nv * 44.0 * a3 - d * 18.0 * a3 * a3 + d * 7.0 * (1.0 - a3)) * k)
 					c.draw_colored_polygon(arc, STEEL)
 					FighterArt.outline(c, arc, 2.0)
+		"whip":                                               # Leather (Urumi: a flexible steel blade)
+			_haft(c, grip - d * 6.0 * k, grip + d * 12.0 * k, k)
+			var lash := PackedVector2Array()
+			for i in 13:
+				var f2 := float(i) / 12.0
+				lash.append(grip + d * (12.0 + f2 * 96.0) * k + nv * sin(f2 * 5.0 + t * 7.0) * 9.0 * k * f2)
+			var steel := name_or_family == "URUMI"
+			c.draw_polyline(lash, BLACK, 5.5 * k + 1.0)
+			c.draw_polyline(lash, STEEL if steel else Color(0.36, 0.2, 0.1), 3.5 * k)
+			tip = lash[lash.size() - 1]
+		"bow":
+			if name_or_family == "CROSSBOW":                      # A stock along the aim, a small bow at its front
+				var front := grip + d * 34.0 * k
+				_haft(c, grip - d * 10.0 * k, front, k)
+				_bow_arc(c, front, d, nv, k * 0.7)
+				tip = front + d * 10.0 * k
+			else:
+				var big := 1.4 if name_or_family == "GREATBOW" else 1.0
+				_bow_arc(c, grip, d, nv, k * big)
+				tip = grip + d * 14.0 * k * big
+		"arrow":
+			var tail := grip
+			tip = grip + d * 46.0 * k
+			c.draw_line(tail, tip, BLACK, 4.0 * k + 1.0)
+			c.draw_line(tail, tip, WOOD.lightened(0.15), 2.5 * k)
+			var head := PackedVector2Array([tip + nv * 5.0 * k, tip + d * 11.0 * k, tip - nv * 5.0 * k])
+			c.draw_colored_polygon(head, STEEL)
+			FighterArt.outline(c, head, 1.5)
+			for sgn in [-1.0, 1.0]:
+				c.draw_line(tail + d * 8.0 * k, tail - d * 2.0 * k + nv * 6.0 * k * sgn, Color(0.9, 0.9, 0.85), 2.0 * k)
+		"torch":
+			var tl := 82.0 if name_or_family == "TORCHPOLE" else 44.0
+			tip = grip + d * tl * k
+			_haft(c, grip - d * 8.0 * k, tip, k)
+			if name_or_family == "STEEL WIRE TORCH":
+				for i in 4:
+					c.draw_arc(tip - d * float(i) * 4.0 * k, 7.0 * k, 0.0, TAU, 10, STEEL_DARK, 1.6)
+			else:
+				c.draw_circle(tip, 8.0 * k, Color(0.25, 0.18, 0.12))
+				c.draw_arc(tip, 8.0 * k, 0.0, TAU, 12, BLACK, 2.0)
+			flames(c, tip + d * 6.0 * k, 10.0 * k, t, 3)          # Always lit
+		"staff":
+			var top := grip + d * 66.0 * k
+			_haft(c, grip - d * 44.0 * k, top, k)
+			if name_or_family == "CROZIER":                        # The crook
+				var crook := PackedVector2Array()
+				for i in 11:
+					var a4 := PI * float(i) / 10.0
+					crook.append(top + d * sin(a4) * 12.0 * k + nv * (1.0 - cos(a4)) * 10.0 * k)
+				c.draw_polyline(crook, BLACK, 7.0 * k + 3.0)
+				c.draw_polyline(crook, GOLD, 7.0 * k)
+				tip = top + d * 12.0 * k
+			else:
+				c.draw_circle(top, 7.0 * k, WOOD.lightened(0.1))
+				c.draw_arc(top, 7.0 * k, 0.0, TAU, 12, BLACK, 2.0)
+				tip = top
+		"twinned":                                            # Two swords, one in front of the other
+			_blade(c, grip - nv * 7.0 * k, d.rotated(-0.18), nv.rotated(-0.18), k, 12.0, 54.0, 6.0, false)
+			tip = _blade(c, grip + nv * 5.0 * k, d, nv, k, 12.0, 58.0, 6.0, false)
 	if burning:
 		var steps := 4
 		for i in steps:
 			flames(c, grip.lerp(tip, (float(i) + 1.0) / float(steps)), 9.0 * k, t + float(i), 3)
+
+
+## A bow held across the aim `d`: a curved wooden limb and its string.
+static func _bow_arc(c: CanvasItem, grip: Vector2, d: Vector2, nv: Vector2, k: float) -> void:
+	var limb := PackedVector2Array()
+	for i in 13:
+		var f := float(i) / 12.0 * 2.0 - 1.0                        # -1 .. 1 along the bow
+		limb.append(grip + nv * f * 36.0 * k + d * (1.0 - f * f) * 14.0 * k)
+	c.draw_line(limb[0], limb[limb.size() - 1], Color(0.92, 0.9, 0.82), 1.6)
+	c.draw_polyline(limb, BLACK, 6.0 * k + 2.5)
+	c.draw_polyline(limb, WOOD.lightened(0.08), 6.0 * k)
 
 
 static func _haft(c: CanvasItem, a: Vector2, b: Vector2, k: float) -> void:

@@ -40,6 +40,7 @@ Play Colosseum 5, the Enlightened Chase, DemiLand, The Caves and Terra Craterum 
 - [To-do list](Todo.md): small open tasks.
 - [Recap](Recap.md): what the last 10 requests changed.
 - [Future lore](FutureLore.md): the user's lore for later story parts (Orbis Terrarum, Terra Craterum, Terra Ordinariorum, the Learners). Terra Craterum is built (2026-11-15); the rest is not built yet.
+- [Rhythm Maker](RhythmMaker.md): the SEPARATE program for the torture songs (bars, blips, effects) - tools/rhythm_maker/RhythmMaker.bat.
 - [Storm lore](StormLore.md): inside the Storm (Storm Guards, the Liver) and the STORM LANGUAGE (3 known lines and what they mean - never shown to players).
 - [Architect lore](ArchitectLore.md): the Architect's MODES (001-009 strongest, 010-019 hormone, 020-023 ancient, the rest unknown; APHA, MELACHION, AMBER, D.M.O.T.A.G, CHAMPION, EXTENSION MODE 5), his safeguards, the Warrior's BONDINGS.
 - [Handoff](Handoff.md): the state of the last session: work in progress, problems, decisions and the next steps. Read it at the start of a session.

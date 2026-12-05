@@ -49,6 +49,7 @@ func _ready() -> void:
 	_painter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_painter)
 	_painter.draw.connect(_paint)
+	_painter.material = MapDetail.backdrop()              # Paint texture, light, vignette, glow (MapDetail.gd)
 	_painter.resized.connect(_painter.queue_redraw)
 	_embers = Node2D.new()
 	add_child(_embers)
@@ -109,6 +110,9 @@ func _paint_into(sz: Vector2) -> void:
 		return
 	if HuntBackdrops.handles(theme):                       # The Hunt of a Nightmare (HuntBackdrops.gd)
 		HuntBackdrops.paint(_p, theme, sz)
+		return
+	if MechBackdrops.handles(theme):                       # The Mechanists (MechBackdrops.gd)
+		MechBackdrops.paint(_p, theme, sz)
 		return
 	if LastBackdrops.handles(theme):                       # The Last Stretch (LastBackdrops.gd)
 		LastBackdrops.paint(_p, theme, sz)

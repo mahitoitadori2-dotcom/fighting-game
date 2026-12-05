@@ -65,6 +65,8 @@ func _ready() -> void:
 	_mount.bg = self
 	_mount.kind = "mountains"
 	add_child(_mount)
+	_sky.material = MapDetail.backdrop()
+	_mount.material = MapDetail.backdrop(MOUNTAIN_PERIOD)
 	_painter = Painter.new()
 	_painter.bg = self
 	add_child(_painter)

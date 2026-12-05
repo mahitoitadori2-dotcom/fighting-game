@@ -35,6 +35,7 @@ const C5_WALLS := {
 
 func _ready() -> void:
 	z_index = -1                                  # Behind fighters (climbing Kharlemings stay visible)
+	material = MapDetail.ground(0.0)              # Rock grain + cracks (MapDetail.gd)
 	collision_layer = CombatManager.WORLD_LAYER
 	collision_mask = 0
 	var shape := RectangleShape2D.new()

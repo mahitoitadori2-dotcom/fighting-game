@@ -66,7 +66,9 @@ const VIDEO := {"ls_timestop": ["res://art/cutscenes/ls_timestop.ogv", 32.6],
 	"tnff_door": ["res://art/cutscenes/tnff_door.ogv", 28.5],
 	"tnff_hideout": ["res://art/cutscenes/tnff_hideout.ogv", 14.0],
 	"tnff_keys": ["res://art/cutscenes/tnff_keys.ogv", 11.0],
-	"tnff_storm": ["res://art/cutscenes/tnff_storm.ogv", 14.0]}
+	"tnff_storm": ["res://art/cutscenes/tnff_storm.ogv", 14.0],
+	"mech_capture": ["res://art/cutscenes/mech_capture.ogv", 20.0],
+	"mech_escape": ["res://art/cutscenes/mech_escape.ogv", 22.0]}
 ## Captions over a video (its own timing; the film itself carries the story, so only a few).
 const VIDEO_CAPTIONS := {
 	"ls_capture": [[0.8, 3.2, "HALCYON", "A town at last.  Glass, copper... and a spiral over every door."],
@@ -84,6 +86,11 @@ const VIDEO_CAPTIONS := {
 	"tnff_hideout": [[0.8, 3.6, "THE SEWERS", "Under the Storm's own floor."]],
 	"tnff_keys": [[0.6, 2.8, "THE LIVER", "Three keys.  IMMEDIATE SHUTDOWN."]],
 	"tnff_storm": [[10.4, 13.6, "THE LIVER ROTS", "Under its skin: every material in the world, squished together."]],
+	# THE MECHANISTS (lore by the user)
+	"mech_capture": [[0.6, 3.0, "THE MECHANISTS", "Out of that part of the Storm, before anyone calls them suspects."], [8.0, 10.0, "TYUI", ""],
+		[17.6, 19.8, "A SMALL CELL FOR ONE", "The machines for the other."]],
+	"mech_escape": [[0.6, 2.8, "THE RIPPING ROOM", "The winches are off.  The guards walk away."], [7.6, 9.4, "THE WARRIOR", "About thirty inmates didn't make it."],
+		[19.2, 21.6, "INTO THE SEWERS", "RUN."]],
 	"ls_timestop": [[14.8, 17.0, "TIME STOPS", "It feeds on what they know."], [29.6, 32.0, "HALCYON BURNS", "Peace and freedom for the good.  Pain and enclosure for the evil."]],
 }
 
@@ -271,6 +278,13 @@ const FILM_CUES := {
 		[11.0, "geyser", -6.0], [12.7, "stone", -10.0], [13.0, "stone", -10.0], [13.3, "stone", -8.0], [16.2, "chain", -2.0],
 		[22.0, "stone", -10.0], [24.2, "imp_grab_1", 0.0], [24.45, "imp_punch_2", 0.0], [25.4, "stone", -2.0], [26.0, "whoosh", -2.0]],
 	"tnff_hideout": [[0.2, "splash", -10.0], [4.5, "whoosh", -6.0], [11.0, "slam", -6.0]],
+	"mech_capture": [[0.3, "rumble", -8.0], [1.0, "spark", -6.0], [3.4, "spark", -6.0], [6.0, "slam", -2.0], [6.1, "telegraph", 0.0],
+		[9.2, "spark", -8.0], [10.2, "chain", -4.0], [14.0, "whoosh", -6.0], [15.4, "imp_punch_1", 0.0], [16.2, "slam", 0.0],
+		[16.25, "chain", -2.0], [18.0, "spark", -2.0], [18.6, "spark", -4.0], [19.2, "spark", -2.0]],
+	"mech_escape": [[0.2, "rumble", -10.0], [3.1, "chain", -6.0], [6.0, "slam", -6.0], [7.0, "chain", -6.0], [9.0, "rumble", -2.0],
+		[9.6, "explosion", 0.0], [9.7, "stone", 0.0], [10.0, "telegraph", 0.0], [11.0, "telegraph", -2.0], [12.0, "telegraph", -2.0],
+		[13.0, "imp_metal_1", 0.0], [13.6, "imp_metal_2", 0.0], [14.0, "chain", -2.0], [15.4, "dash", -4.0], [16.4, "jump", 0.0],
+		[17.0, "jump", 0.0], [18.0, "telegraph", -4.0], [19.0, "telegraph", -6.0]],
 	"tnff_keys": [[0.4, "rumble", -6.0], [3.9, "imp_metal_1", 0.0], [5.5, "imp_metal_2", 0.0], [7.1, "imp_metal_3", 0.0], [7.6, "telegraph", 0.0]],
 	"tnff_storm": [[1.2, "rumble", -4.0], [4.0, "explosion", -2.0], [5.2, "void_goo", 0.0], [6.6, "roar", -2.0], [7.5, "void_goo", 0.0],
 		[9.1, "explosion", -2.0], [9.6, "rumble", 0.0]],
@@ -334,7 +348,7 @@ func _paint() -> void:
 				if String(cap[3]) != "":
 					FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.84 + 36.0), String(cap[3]), 20, Color(1, 1, 1, 0.85 * va))
 		if _t > 0.8 and not StoryManager.autoplay:
-			FighterArt.label(_painter, Vector2(sz.x - 120.0, sz.y - 18.0), "any key = skip", 13, Color(1, 1, 1, 0.35))
+			FighterArt.label(_painter, Vector2(sz.x - 120.0, sz.y - 18.0), "tap = skip" if MatchSettings.touch_enabled() else "any key = skip", 13, Color(1, 1, 1, 0.35))
 		return
 	var k := _t * float(DURATION.get(kind, _len)) / _len          # Story time (tests run it faster)
 	if _stage == null:                                            # 2D version (3D off / POTATO)
@@ -348,7 +362,7 @@ func _paint() -> void:
 		if String(cap[3]) != "":
 			FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.16 + 40.0), String(cap[3]), 22, Color(1, 1, 1, 0.85 * a))
 	if _t > 0.8 and not StoryManager.autoplay:
-		FighterArt.label(_painter, Vector2(sz.x - 120.0, sz.y - 18.0), "any key = skip", 13, Color(1, 1, 1, 0.35))
+		FighterArt.label(_painter, Vector2(sz.x - 120.0, sz.y - 18.0), "tap = skip" if MatchSettings.touch_enabled() else "any key = skip", 13, Color(1, 1, 1, 0.35))
 	# Fade in / out
 	var total := float(DURATION.get(kind, _len))
 	var fade := maxf(1.0 - clampf(k / 0.4, 0.0, 1.0), clampf((k - (total - 0.6)) / 0.6, 0.0, 1.0))

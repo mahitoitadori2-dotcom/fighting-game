@@ -5,7 +5,8 @@ extends RefCounted
 ##   * Every unlocked achievement is worth 10 MARKS (also the ones you already had).
 ##   * The SHOP sells PALETTES for your Versus fighter (a colour over the whole fighter); equip one or none.
 ## Progress comes from hooks: MatchManager (Versus wins), StoryManager (Story clears), BossRush (bosses),
-## WeaponDrops (weapon hits), PhotoMode (pictures).
+## WeaponDrops (weapon hits), PhotoMode (pictures), RhythmLevel (torture songs: only offered once THE
+## MECHANISTS' first song is open - see LATE_POOL).
 
 const SAVE_PATH := "user://daily.cfg"
 const PER_CHALLENGE := 30
@@ -20,7 +21,11 @@ const POOL := {
 	"weapon_hits": ["Land %d hits with weapon pickups", 10],
 	"rush_boss": ["Beat %d bosses in Boss Rush", 3],
 	"photo": ["Save a picture in Photo Mode", 1],
+	"rhythm_songs": ["Survive %d torture songs", 2],
+	"rhythm_s": ["Get an S rank on a torture song", 1],
 }
+## Challenges that need a part of the story first: id -> the RhythmScores song that must be open.
+const LATE_POOL := {"rhythm_songs": "chair_1", "rhythm_s": "chair_1"}
 ## Palettes: id -> [name, colour, price]
 const PALETTES := {
 	"crimson": ["CRIMSON", Color(1.0, 0.55, 0.55), 60],
@@ -85,7 +90,7 @@ static func challenges() -> Array:
 	_roll_day()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("ub_challenges_" + _date)
-	var ids: Array = POOL.keys()
+	var ids: Array = POOL.keys().filter(func(k: String) -> bool: return not LATE_POOL.has(k) or RhythmScores.unlocked(String(LATE_POOL[k])))
 	for i in range(ids.size() - 1, 0, -1):
 		var j := rng.randi() % (i + 1)
 		var tmp: Variant = ids[i]

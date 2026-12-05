@@ -81,6 +81,12 @@ var _target_pitch := 1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS          # Keeps working during pause / hitstop
+	var rec := Timer.new()                           # PLAY RECORDS' clock (Extras > RECORDS)
+	rec.wait_time = PlayRecords.TICK
+	rec.process_mode = Node.PROCESS_MODE_ALWAYS
+	rec.timeout.connect(func() -> void: PlayRecords.tick(PlayRecords.TICK, DisplayServer.window_is_focused()))
+	add_child(rec)
+	rec.start()
 	_music_bus = _ensure_bus("Music")
 	_sfx_bus = _ensure_bus("SFX")
 	for i in SFX_VOICES:
@@ -104,6 +110,20 @@ func _ready() -> void:
 # ============================================================
 # SFX
 # ============================================================
+## A sound effect at a set pitch (Extras > SOUNDS): 0.5 = an octave down, 2.0 = an octave up.
+func play_sfx_pitched(sfx_name: String, pitch: float) -> void:
+	var stream := _load(SFX_DIR, String(ALIASES.get(sfx_name, sfx_name)), SFX_EXTS)
+	if stream == null:
+		return
+	var p := _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % _voices.size()
+	p.stop()
+	p.stream = stream
+	p.volume_db = 0.0
+	p.pitch_scale = pitch
+	p.play()
+
+
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch_jitter: float = 0.06) -> void:
 	sfx_name = ALIASES.get(sfx_name, sfx_name)
 	if sfx_name == "":
@@ -200,6 +220,7 @@ func play_music(music_name: String) -> void:
 	_fade_out(old)
 	if stream == null:
 		return                                          # Missing track: just fade out the old one
+	MusicLog.heard(music_name)                          # (opens it in the Extras' MUSIC ROOM)
 	_set_loop(stream)
 	if _fades.has(nxt):
 		(_fades[nxt] as Tween).kill()                   # Don't let an old fade-out stop / free the new track
@@ -272,6 +293,14 @@ func _current_music() -> AudioStreamPlayer:
 	return _active_music if _active_music != null else _music_a
 
 
+## The music's clock for the Extras' Music Room: x = seconds into the track, y = its length (0 = unknown).
+func music_clock() -> Vector2:
+	var p := _current_music()
+	if p == null or not p.playing or p.stream == null:
+		return Vector2.ZERO
+	return Vector2(p.get_playback_position(), p.stream.get_length())
+
+
 func _make_music_player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.bus = "Music"
@@ -312,6 +341,11 @@ func _check_low_hp() -> void:
 				low = float(f.hp) / maxf(float(f.data.max_hp), 1.0) <= LOW_HP_RATIO
 		_target_pitch = (LOW_HP_PITCH if low else 1.0) * _mad_music_pitch()
 	set_process(not is_equal_approx(_current_music().pitch_scale, _target_pitch))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		PlayRecords.flush()
 
 
 func _process(delta: float) -> void:

@@ -12,7 +12,7 @@ static func wanted() -> bool:
 	if not OS.has_feature("web"):
 		return false
 	var q: Variant = JavaScriptBridge.eval("window.location.search", true)
-	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew"))
+	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew") or String(q).contains("soak=phonefree") or String(q).contains("soak=art") or String(q).contains("soak=maps"))
 
 
 func _ready() -> void:
@@ -188,6 +188,213 @@ func _draw_avg(secs: float) -> Vector2:
 		p += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		n += 1
 	return Vector2(d, p) / float(maxi(n, 1))
+
+
+## ?soak=perfrhythm: THE MECHANISTS' torture songs (the detailed sprites, the bopping crowd, the voices).
+func _run_perf_rhythm() -> void:
+	await _w(3.0)
+	StoryManager.autoplay = true
+	var Stage: GDScript = load("res://scripts/rhythm/RhythmStage.gd")
+	for lv: int in [159, 161, 164]:
+		RhythmLevel.test_level = lv
+		var t0 := Time.get_ticks_msec()
+		get_tree().change_scene_to_file("res://scenes/RhythmLevel.tscn")
+		await _w(0.5)
+		while not (get_tree().current_scene != null and bool(get_tree().current_scene.get("_started"))):
+			await _w(0.1)
+		print("PERF torture song %d: voices built in %.1f s (title card 1.6 s)" % [lv, (Time.get_ticks_msec() - t0) / 1000.0 - 0.5])
+		await _w(1.0)
+		if String(JavaScriptBridge.eval("window.location.search", true)).contains("shots"):
+			for k in 3:                                       # Screenshots for the driver (phone_ui.js)
+				print("MOBILE shot rhythm_%d_%d" % [lv, k])
+				await _w(2.3)
+		_frames.clear()
+		_proc = 0.0
+		_phys = 0.0
+		_draws = 0.0
+		_prims = 0.0
+		_last_us = 0
+		_spikes.clear()
+		_rec = true
+		var dsum := 0
+		var dn := 0
+		var gn := 0                                           # Frames with the Flu glitch on screen
+		var st: Variant = get_tree().current_scene.get("stage")
+		var tend := Time.get_ticks_msec() + 12000
+		while Time.get_ticks_msec() < tend:
+			await get_tree().process_frame
+			dsum += int(Stage.get("draw_us"))
+			dn += 1
+			if st != null and is_instance_valid(st) and float(st.get("glitch_now")) > 0.02:
+				gn += 1
+		_rec = false
+		_perf_report("torture song %d" % lv)
+		print("PERF    stage drawing (game code) avg %.2f ms per frame" % (dsum / 1000.0 / maxf(1.0, dn)))
+		print("PERF    Flu glitch on screen in %d of %d frames" % [gn, dn])
+	RhythmLevel.test_level = 0
+	StoryManager.autoplay = false
+
+
+## ?soak=perfextras: EXTRAS - every tab, the Music Room's visualizer (all 3 looks, a track playing), the
+## THEATRE's player, the CALIBRATE screen, and a torture song with the player options on (arrows, 120%
+## notes, error bar, hit sound).
+func _run_perf_extras() -> void:
+	await _w(3.0)
+	get_tree().change_scene_to_file("res://scenes/ExtrasMenu.tscn")
+	await _w(1.0)
+	var m: Node = get_tree().current_scene
+	for t in 5:
+		m.call("_show", t)
+		await _perf_here(4.0, "extras tab %s" % String(m.get_script().get_script_constant_map()["TABS"][t]))
+	m.call("_show", 1)
+	MusicLog.heard("menu")
+	m.call("_play_now", "menu")
+	await _w(1.0)
+	for s in 3:
+		MusicVisualizer.style = s
+		await _perf_here(5.0, "music room visualizer %s" % String(MusicVisualizer.STYLES[s]))
+	var vis: MusicVisualizer = null
+	for c in (m.get("_list") as Node).get_children():
+		if c is MusicVisualizer:
+			vis = c
+	if vis != null:
+		print("PERF    visualizer listens to the real music: %s" % str(not bool(vis.get("_fake"))))
+	m.call("_watch", "mech_capture", 0)
+	await _w(1.0)
+	await _perf_here(8.0, "theatre: mech_capture")
+	var film: Variant = m.get("_film")
+	if film != null and is_instance_valid(film):
+		(film as TheatrePlayer).close()
+	await _w(0.5)
+	m.call("_calibrate")
+	await _w(0.5)
+	await _perf_here(4.0, "calibrate")
+	var cal: Variant = m.get("_film")
+	if cal != null and is_instance_valid(cal):
+		(cal as RhythmCalibrate).close()
+	StoryManager.autoplay = false
+	RhythmSettings.load_settings()
+	var keep := [RhythmSettings.skin_i, RhythmSettings.size_i, RhythmSettings.clap, RhythmSettings.error_bar]
+	RhythmSettings.skin_i = 1
+	RhythmSettings.size_i = 2
+	RhythmSettings.clap = true
+	RhythmSettings.error_bar = true
+	RhythmSettings.apply()
+	StoryManager.autoplay = true
+	RhythmLevel.free_play = {"id": "rip_3", "mode": "normal", "rate": 1.0, "from": 0.0}
+	get_tree().change_scene_to_file("res://scenes/RhythmLevel.tscn")
+	await _w(0.5)
+	while not (get_tree().current_scene != null and bool(get_tree().current_scene.get("_started"))):
+		await _w(0.1)
+	RhythmSettings.apply()                                         # (autoplay reset them: put the options back)
+	await _perf_here(10.0, "torture song with ARROWS at 120%")
+	RhythmLevel.free_play = {}
+	RhythmSettings.skin_i = int(keep[0])
+	RhythmSettings.size_i = int(keep[1])
+	RhythmSettings.clap = bool(keep[2])
+	RhythmSettings.error_bar = bool(keep[3])
+	StoryManager.autoplay = false
+
+
+## ?soak=perfweb: the WEB-ONLY parts, for real in the browser:
+##   * SAVES: a copy made from this browser's saves goes through the browser's file-picker callback
+##     (window.ubSavePicked, as if a file was picked), is LOADED, the page restarts by itself, and the
+##     next start checks the files really survived in the browser's storage (a marker file).
+##   * the page: persistent storage asked, the screen wake lock held.
+##   * the Red Console on ` (F12 is the browser's) in a Versus fight.
+##   * the MAP CATALOGUE (every part's filter, the big preview of an extra map) and Versus on 3 extra maps.
+## Prints "PERF WEB ..." lines; ends with "SOAK DONE".
+func _run_perf_web() -> void:
+	await _w(3.0)
+	const MARK := "user://ub_web_restore_test.txt"
+	if FileAccess.file_exists(MARK):
+		var txt := FileAccess.get_file_as_string(MARK)
+		print("PERF WEB saves after the restart: marker=%s  files=%d  %s" % [txt, WebSaves.collect().size(), "PASS" if txt == "restored" else "FAIL"])
+		DirAccess.remove_absolute(MARK)
+		JavaScriptBridge.eval("navigator.storage && navigator.storage.persisted && navigator.storage.persisted().then(function (v) { window._ubPersist = String(v); });", true)
+		await _w(1.0)
+		print("PERF WEB storage persistent: %s   wake lock held: %s" % [str(JavaScriptBridge.eval("window._ubPersist || 'unknown'", true)), str(JavaScriptBridge.eval("window.ubAwake ? window.ubAwake() : 'no api'", true))])
+		await _web_console()
+		await _web_catalogue()
+		print("SOAK DONE")
+		return
+	# 1) Settings: the SAVES section is there on the web
+	MatchSettings.screen_mode = "general"
+	get_tree().change_scene_to_file(CharacterRoster.MATCH_SETTINGS)
+	await _w(1.5)
+	var ms: Node = get_tree().current_scene
+	print("PERF WEB settings SAVES section: %s" % str(ms.get("_saves_status") != null))
+	# 2) A copy of this browser's saves (+ the marker) through the JS file-picker callback
+	var files := WebSaves.collect()
+	files[MARK.trim_prefix("user://")] = "restored".to_utf8_buffer()
+	var text := WebSaves.pack(files).get_string_from_utf8()
+	var got := {}
+	WebSaves.pick(func(copy: Dictionary) -> void: got.merge(copy))
+	await _w(0.5)
+	JavaScriptBridge.eval("window.ubSavePicked(%s)" % JSON.stringify(text), true)
+	await _w(0.5)
+	print("PERF WEB file picker callback: %d files back (sent %d)" % [(got.get("files", {}) as Dictionary).size(), files.size()])
+	ms.call("_saves_picked", got)
+	print("PERF WEB confirm shown: %s" % str((ms.get("_saves_confirm") as Control).visible))
+	ms.call("_saves_restore")
+	print("PERF WEB restoring - the page restarts now")
+	MatchSettings.screen_mode = "match"
+
+
+func _web_console() -> void:
+	ArenaManager.selected_arena = "test"
+	get_tree().change_scene_to_file("res://Main.tscn")
+	await _w(3.0)
+	for i in 2:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = KEY_QUOTELEFT
+		ev.keycode = KEY_QUOTELEFT
+		ev.pressed = true
+		Input.parse_input_event(ev)
+		await _w(0.3)
+		var up := ev.duplicate() as InputEventKey
+		up.pressed = false
+		Input.parse_input_event(up)
+		await _w(0.5)
+		print("PERF WEB red console after ` press %d: %s" % [i + 1, "OPEN" if get_tree().root.get_node_or_null("RedConsole") != null else "closed"])
+	get_tree().paused = false
+
+
+func _web_catalogue() -> void:
+	get_tree().change_scene_to_file(CharacterRoster.MAP_CATALOGUE)
+	await _w(1.5)
+	var cat: Node = get_tree().current_scene
+	await _perf_here(4.0, "map catalogue ALL")
+	for g in MapCatalog.groups():
+		cat.call("_set_filter", g)
+		await _w(0.6)
+		print("PERF WEB catalogue %s: %s" % [g, (cat.get("_count") as Label).text])
+	cat.call("_set_filter", "")
+	cat.call("_show_map", MapCatalog.entry("story_sun_collapse"))
+	await _perf_here(3.0, "map catalogue big preview (collapsing peak)")
+	for id in ["story_sun_collapse", "story_ord_snow", "story_nightmare_cave"]:
+		ArenaManager.selected_arena = id
+		get_tree().change_scene_to_file(MapCatalog.STORY_SCENE)
+		await _w(1.5)
+		var bg := get_tree().current_scene.get_node_or_null("Background") as HellBackground
+		print("PERF WEB versus %s: backdrop %s" % [id, bg.theme if bg != null else "?"])
+		await _perf_here(4.0, "versus on %s" % id)
+	ArenaManager.selected_arena = "test"
+
+
+## Measures the CURRENT scene for `secs` (like _perf, without changing scene).
+func _perf_here(secs: float, label: String) -> void:
+	_frames.clear()
+	_proc = 0.0
+	_phys = 0.0
+	_draws = 0.0
+	_prims = 0.0
+	_last_us = 0
+	_spikes.clear()
+	_rec = true
+	await _w(secs)
+	_rec = false
+	_perf_report(label)
 
 
 func _run_perf_th() -> void:
@@ -555,6 +762,249 @@ func _run_phone_new() -> void:
 		await _w(2.0)
 		print("MOBILE ledge: after stick DOWN on the floor=%s (y=%d)" % [m.player.global_position.y > m._ground_y - 10.0, m.player.global_position.y])
 		print("MOBILE shot ledge_dropped")
+	print("MOBILE done")
+
+
+## ?soak=phonefree (2026-12-05): the 0e1d7bf / 47d4e5a / a86ff60 features BY TOUCH - a NEED FOR FREEDOM stealth
+## level (loadout START, joystick, camera drag, SNEAK, pause II + RESUME), 158's SWITCH, an animated film
+## (.ogv) really playing in the browser, the Melachion acquirement screen closed by a tap, and a LAST STRETCH
+## level with the Nightmare Lord on your side.
+func _run_phone_free() -> void:
+	await _w(2.0)
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = maxi(StoryProgress.unlocked_level, 158)
+	StoryManager.autoplay = false
+	# ---- 1. Stealth level 149 ----
+	StoryProgress.current_level = 149
+	get_tree().change_scene_to_file("res://scenes/StealthLand.tscn")
+	await _w(4.0)
+	var land := get_tree().current_scene as StealthLand
+	if land == null:
+		print("MOBILE stealth: no StealthLand")
+	else:
+		print("MOBILE shot tnff_loadout")
+		var go := _find_button(land, "START THE MISSION")
+		print("MOBILE stealth loadout: START button=%s" % (go != null))
+		if go != null:
+			_ctl_target("START", go)
+		await _wait_for(func() -> bool: return land.phase == "play", 10.0)
+		print("MOBILE stealth after START tap: phase=%s  agents=%d  people=%d" % [land.phase, land.agents.size(), land.npcs.size()])
+		await _w(3.5)
+		print("MOBILE shot tnff_play")
+		if land.phase == "play":
+			for n in land.npcs:
+				n.set_process(false)                              # (Nobody spots us while we test the controls)
+			var sz := land.hud.get("_painter").size as Vector2
+			var p0 := land.active.position
+			_target("STICKRIGHT", Vector2(140, sz.y - 140))
+			await _w(1.5)
+			var let_go := await _wait_for(func() -> bool: return int((land.hud.get("_stick") as Dictionary)["finger"]) == -99, 20.0)
+			print("MOBILE stealth joystick let go: %s" % let_go)
+			print("MOBILE stealth joystick: moved %.2f m (from %s to %s)  stick finger after=%s cam finger=%s" % [land.active.position.distance_to(p0), p0, land.active.position, (land.hud.get("_stick") as Dictionary)["finger"], land.hud.get("_cam_finger")])
+			var yaw0 := land.cam_yaw
+			_target("CAMDRAG", Vector2(sz.x * 0.75, sz.y * 0.35))
+			await _w(2.5)
+			print("MOBILE stealth camera drag: yaw %.2f -> %.2f  turned=%s  stick finger=%s cam finger=%s  moved since=%.2f m" % [yaw0, land.cam_yaw, absf(land.cam_yaw - yaw0) > 0.3, (land.hud.get("_stick") as Dictionary)["finger"], land.hud.get("_cam_finger"), land.active.position.distance_to(p0)])
+			print("MOBILE shot tnff_camera")
+			await _wait_for(func() -> bool: return int(land.hud.get("_cam_finger")) == -99, 20.0)
+			var btns := {}
+			for b: Array in land.hud.call("_touch_buttons", sz):
+				btns[String(b[0])] = b[2]
+			var sn0 := land.active.sneaking
+			_target("SNEAKBTN", btns["sneak"])
+			await _w(1.5)
+			print("MOBILE stealth SNEAK tap: sneaking %s -> %s" % [sn0, land.active.sneaking])
+			print("MOBILE shot tnff_sneak")
+			_target("PAUSEBTN", btns["pause"])
+			await _w(1.5)
+			var panel_on: bool = land.hud.get("_panel") != null
+			print("MOBILE stealth pause II tap: panel=%s  paused=%s" % [panel_on, get_tree().paused])
+			print("MOBILE shot tnff_pause")
+			var res := _find_button(land.hud, "RESUME")
+			if res != null:
+				_ctl_target("RESUME", res)
+				await _w(1.5)
+			print("MOBILE stealth RESUME tap: panel=%s  paused=%s" % [land.hud.get("_panel") != null, get_tree().paused])
+	# ---- 2. 158 Operation: Takedown - the SWITCH button ----
+	StoryProgress.current_level = 158
+	get_tree().change_scene_to_file("res://scenes/StealthLand.tscn")
+	await _w(4.0)
+	land = get_tree().current_scene as StealthLand
+	if land != null:
+		var go2 := _find_button(land, "START THE MISSION")
+		if go2 != null:
+			_ctl_target("START", go2)
+		await _wait_for(func() -> bool: return land.phase == "play", 10.0)
+		await _w(3.5)
+		var sz2 := land.hud.get("_painter").size as Vector2
+		var sw := Vector2.ZERO
+		for b: Array in land.hud.call("_touch_buttons", sz2):
+			if String(b[0]) == "switch":
+				sw = b[2]
+		print("MOBILE 158: phase=%s  agents=%d  SWITCH button=%s" % [land.phase, land.agents.size(), sw != Vector2.ZERO])
+		var i0 := land.active_i
+		if sw != Vector2.ZERO:
+			_target("SWITCHBTN", sw)
+			await _w(2.0)
+		print("MOBILE 158 SWITCH tap: active %d -> %d  switched=%s" % [i0, land.active_i, land.active_i != i0])
+		print("MOBILE shot tnff_158")
+	# ---- 3. An animated film in the browser (tnff_storm, 14 s) ----
+	get_tree().change_scene_to_file(CharacterRoster.MAIN_MENU)
+	await _w(2.5)
+	var cs := StoryCutscene.new()
+	cs.kind = "tnff_storm"
+	cs.level = 158
+	cs.hero_art = ArchitectArt
+	cs.standalone = true
+	cs.restore_pause = false
+	get_tree().paused = true
+	get_tree().root.add_child(cs)
+	await _w(1.0)
+	var vp := cs.get("_video") as VideoStreamPlayer
+	var t0 := vp.stream_position if vp != null else -1.0
+	var fps0 := Engine.get_frames_drawn()
+	await _w(3.0)
+	var tex := vp.get_video_texture() if vp != null else null
+	print("MOBILE film tnff_storm: video player=%s  playing=%s  position %.1f -> %.1f s  frame=%s  fps=%.0f" % [vp != null, vp != null and vp.is_playing(), t0, vp.stream_position if vp != null else -1.0, str(tex.get_size()) if tex != null else "none", (Engine.get_frames_drawn() - fps0) / 3.0])
+	print("MOBILE shot film_storm")
+	for k in 3:
+		await _w(2.5)
+		print("MOBILE film at %.1f s" % (vp.stream_position if is_instance_valid(vp) else -1.0))
+		print("MOBILE shot film_storm_%d" % k)
+	var cs_ref: WeakRef = weakref(cs)
+	cs = null
+	await _wait_for(func() -> bool: return cs_ref.get_ref() == null, 20.0)
+	print("MOBILE film ended by itself: gone=%s  game unpaused=%s" % [cs_ref.get_ref() == null, not get_tree().paused])
+	# ---- 4. The Melachion acquirement screen, closed by a tap ----
+	var acq := AcquireScreen.new()
+	acq.mode_num = "015"
+	acq.standalone = true
+	acq.restore_pause = false
+	get_tree().paused = true
+	get_tree().root.add_child(acq)
+	await _w(3.0)
+	print("MOBILE shot melachion")
+	_target("ANYWHERE", Vector2(640, 360))
+	await _w(2.5)
+	print("MOBILE melachion after a tap: gone=%s  game unpaused=%s" % [not is_instance_valid(acq), not get_tree().paused])
+	get_tree().paused = false
+	# ---- 5. A Last Stretch level (139) with the partner + the Nightmare Lord ----
+	StoryProgress.current_level = 139
+	StoryManager.boss_retry = 0
+	get_tree().change_scene_to_file(StoryManager.ARENA_SCENE)
+	await _w(1.0)
+	var ok := false
+	for i in 30:                                                   # (Story talk first: tap through it like a player)
+		await _w(1.5)
+		if CombatManager.fight_active and not get_tree().paused:
+			ok = true
+			break
+		if i == 3:
+			print("MOBILE shot ls_139_start")
+		if i >= 3:
+			_target("ANYWHERE", Vector2(640, 360))
+	print("MOBILE last stretch 139: waited %s  paused=%s fight_active=%s" % [ok, get_tree().paused, CombatManager.fight_active])
+	var m := get_tree().get_first_node_in_group("story_manager") as StoryManager
+	var friends: Array = []
+	for f in get_tree().get_nodes_in_group("fighters"):
+		if f is Fighter and not (f is BaseEnemy):
+			friends.append(String(f.name))
+	print("MOBILE last stretch 139: fight=%s  manager=%s  friendly fighters=%s" % [ok, m != null, friends])
+	await _w(2.0)
+	print("MOBILE shot ls_139")
+	print("MOBILE done")
+
+
+## ?soak=maps (2026-12-05): still frames of maps for comparing the MAP SURFACE DETAIL (MapDetail.gd; add
+## &nomapdetail for the plain look): the Versus Test Arena, then Story maps built bare (backdrop + floor +
+## left wall, no fighters). Prints "MOBILE shot map_<id>".
+func _run_maps() -> void:
+	await _w(2.0)
+	ArenaManager.p1_cpu = true
+	ArenaManager.selected_arena = "test"
+	CharacterRoster.selected_id = "warrior"
+	CharacterRoster.opponent_id = "architect"
+	get_tree().change_scene_to_file("res://Main.tscn")
+	await _w(4.0)
+	get_tree().paused = true
+	await _w(0.5)
+	print("MOBILE shot map_versus")
+	await _w(1.5)
+	get_tree().paused = false
+	get_tree().unload_current_scene()
+	await _w(0.5)
+	for key in ["wastes", "geode", "enlightened", "sewers", "throne", "spider_lair", "thornwood", "ruins"]:
+		var m: Dictionary = StoryLevels.MAPS.get(key, {})
+		var root := Node2D.new()
+		get_tree().root.add_child(root)
+		var hb := HellBackground.new()
+		hb.theme = String(m.get("bg", "surface"))
+		root.add_child(hb)
+		var g := ArenaGround.new()
+		g.width = 2400.0
+		g.solid = bool(m.get("solid", false))
+		g.ground_theme = int(m.get("ground", 2))
+		root.add_child(g)
+		var hw := float(m.get("half_width", 800.0))
+		var wl := CaveWall.new()
+		wl.side = -1
+		wl.style = String(m.get("walls", "lava"))
+		wl.position = Vector2(-hw, 0)
+		root.add_child(wl)
+		var cam := Camera2D.new()
+		cam.position = Vector2(-hw + 520.0, -220.0)
+		root.add_child(cam)
+		cam.make_current()
+		await _w(1.5)
+		print("MOBILE shot map_" + key)
+		await _w(1.5)
+		root.queue_free()
+		await _w(0.3)
+	print("MOBILE done")
+
+
+## ?soak=art (2026-12-05): the SAME still frame for comparing character art (add &nodetail for the
+## pixel shader without its SURFACE DETAIL): the Warrior and the Architect, then rows of enemies, frozen
+## and zoomed in. Prints "MOBILE shot art_<n>" for the screenshot driver.
+func _run_art() -> void:
+	await _w(2.0)
+	ArenaManager.p1_cpu = false
+	ArenaManager.selected_arena = "test"
+	CharacterRoster.selected_id = "warrior"
+	CharacterRoster.opponent_id = "architect"
+	get_tree().change_scene_to_file("res://Main.tscn")
+	await _w(4.0)
+	var am := get_tree().get_first_node_in_group("arena_manager") as ArenaManager
+	var rows := [["stray", "tribe_hunter", "guard_shield", "husk"], ["masker", "saint_warrior", "forge_worker", "lava_goblin"],
+		["pelt_cultist", "counselor", "tiger_cub", "warrior_a_spear"]]
+	for r in rows.size():
+		var made: Array = []
+		var base := am.p1.global_position
+		for i in (rows[r] as Array).size():
+			var e := StoryLevels.make_enemy(String(rows[r][i]))
+			if e == null:
+				continue
+			get_tree().current_scene.add_child(e)
+			e.global_position = base + Vector2(170.0 + 115.0 * i, 0)
+			e.process_mode = Node.PROCESS_MODE_DISABLED            # Frozen at once: the same frame every run
+			made.append(e)
+		am.p2.global_position = base + Vector2(-110, 0)
+		await _w(1.2)
+		for e in made:
+			(e as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		var cam := get_viewport().get_camera_2d()
+		get_tree().paused = true
+		await _w(0.3)
+		if cam != null:
+			cam.global_position = base + Vector2(200, -70)
+			cam.zoom = Vector2(2.4, 2.4)
+		await _w(0.8)
+		print("MOBILE shot art_%d" % r)
+		await _w(1.5)
+		get_tree().paused = false
+		for e in made:
+			(e as Node).queue_free()
+		await _w(0.5)
 	print("MOBILE done")
 
 
@@ -1004,11 +1454,25 @@ func _run_mobile_inner() -> void:
 
 func _run() -> void:
 	var q: Variant = JavaScriptBridge.eval("window.location.search", true)
+	if q is String and String(q).contains("nomapdetail"):
+		MapDetail.on = false
+		MapDetail.refresh()
+	if q is String and String(q).contains("nodetail"):
+		PixelArt.detail_on = false                             # (Compare the art with / without SURFACE DETAIL)
+	if q is String and String(q).contains("soak=maps"):
+		await _run_maps()
+		return
+	if q is String and String(q).contains("soak=art"):
+		await _run_art()
+		return
 	if q is String and String(q).contains("soak=looks"):
 		await _run_looks()
 		return
 	if q is String and String(q).contains("soak=truehunt"):
 		await _run_truehunt()
+		return
+	if q is String and String(q).contains("soak=phonefree"):
+		await _run_phone_free()
 		return
 	if q is String and String(q).contains("soak=phonenew"):
 		await _run_phone_new()
@@ -1030,6 +1494,15 @@ func _run() -> void:
 		return
 	if q is String and String(q).contains("soak=perfsplit"):
 		await _run_perf_split()
+		return
+	if q is String and String(q).contains("soak=perfrhythm"):
+		await _run_perf_rhythm()
+		return
+	if q is String and String(q).contains("soak=perfweb"):
+		await _run_perf_web()
+		return
+	if q is String and String(q).contains("soak=perfextras"):
+		await _run_perf_extras()
 		return
 	if q is String and String(q).contains("soak=perfth"):
 		await _run_perf_th()

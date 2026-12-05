@@ -20,6 +20,8 @@ The Architect is a **machine overloaded with human memories**. Unlike the Warrio
 
 The details are in [Future lore](FutureLore.md). Extermination Point develops its attack from his **Modes**. **ERROR 030: LACK OF MODES, DEPLETING SANITY** means he has no Modes to draw on, so his sanity becomes the fuel.
 
+**Architectian Flu:** a state where machines slowly forget their own coding. During the last Ripping Machine song (rip_3, The Mechanists) the Architect has it and is extremely close to Extermination Point (user, 2026-12-03).
+
 ## MODES
 
 The number says where a Mode comes from:
@@ -44,6 +46,8 @@ Known Modes:
 | **The Knowing Architect** | ? | Mentioned with Extermination Point; number not given yet |
 
 In the game: the list is `scripts/story/last/ArchitectModes.gd`. When he acquires a Mode, the **acquirement screen** (`AcquireScreen.gd`, Hollow Knight style) shows "THE ARCHITECT ACQUIRED THE POWER OF / MELACHION / MODE 015 - HORMONE MODE". It appears after the time-stop film in level 147. Red Console: `cutscene melachion`. Achievement: **Melachion**.
+
+**Playable Modes (2026-12-05, user's choice: not in Versus):** once the Story has given a Mode, the Architect can use it in **Story levels and Boss Rush** (key 4, controller R3, the "4" touch button; HUD line `[4] MELACHION`). Code: `scripts/story/last/ModePower.gd` (`POWERS` - a new Mode only becomes playable when it gets an entry there AND the Story acquires it). MELACHION's effect is my design, not lore: 10 s calm/drowsy - slow heal (2%/s), 20% less damage taken, 15% slower; every 3rd hit on the same enemy puts it to SLEEP (1.6 s, bosses 0.7 s); 55 s cooldown. Achievements: Lullaby, Sandman, Well Rested.
 
 ## The Warrior is not the weaker one
 

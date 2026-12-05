@@ -1,0 +1,23 @@
+; THE RHYTHM MAKER - its own program, NOT part of Universal Beatdown (the game never loads this folder:
+; tools/ is excluded from every export and Godot skips folders with their own project.godot).
+; It edits the game's rhythm songs in ../../data/rhythm/*.json and uses the game's shared scripts in
+; ../../scripts/rhythm/ (format, blips, art, player). Start it with RhythmMaker.bat.
+
+config_version=5
+
+[application]
+
+config/name="Rhythm Maker"
+config/description="Charts, blips and effects for Universal Beatdown's torture songs."
+run/main_scene="res://Maker.tscn"
+config/features=PackedStringArray("4.7")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="disabled"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

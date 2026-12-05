@@ -1,7 +1,10 @@
 extends Control
 ## BOSS RUSH menu: pick the hero, see the bosses in the run, your last run and the TOP 10.
+## The RUN button cycles FULL RUN -> each LADDER that is open (BossRush.LADDERS); the TOP 10 follows it.
 
 var _hero := "warrior"
+var _ladder := ""
+var _run_btn: Button
 var _right: VBoxContainer
 var _start: Button
 
@@ -42,6 +45,10 @@ func _ready() -> void:
 		left.add_child(b)
 		if first == null:
 			first = b
+	_run_btn = UiStyle.make_button("", Vector2(340, 52), 19)              # FULL RUN / a LADDER (cycles)
+	_run_btn.add_theme_color_override("font_color", Color(1.0, 0.82, 0.45))
+	_run_btn.pressed.connect(_next_ladder)
+	left.add_child(_run_btn)
 	_start = UiStyle.make_button("START RUN", Vector2(340, 64), 28)
 	_start.add_theme_color_override("font_color", Color(1.0, 0.7, 0.35))
 	_start.pressed.connect(_on_start)
@@ -63,15 +70,34 @@ func _ready() -> void:
 		col.add_child(UiStyle.label("Beat a boss in Story Mode first.", 20, Color(1.0, 0.6, 0.5), 6))
 	if not BossRush.last_result.is_empty():
 		_hero = String(BossRush.last_result.get("hero", "warrior"))
+		_ladder = String(BossRush.last_result.get("ladder", ""))
+	_paint_run()
 	_refresh()
 	UiStyle.focus_later(_start if not _start.disabled else first)
+
+
+## FULL RUN -> the next open ladder -> ... -> FULL RUN.
+func _next_ladder() -> void:
+	var ids: Array = [""]
+	for l: Array in BossRush.LADDERS:
+		if BossRush.ladder_open(String(l[0])):
+			ids.append(String(l[0]))
+	_ladder = String(ids[(ids.find(_ladder) + 1) % ids.size()])
+	SoundManager.play_sfx("ui_select")
+	_paint_run()
+	_refresh()
+
+
+func _paint_run() -> void:
+	var n := BossRush.boss_levels().size() if _ladder == "" else BossRush.ladder_levels(_ladder).size()
+	_run_btn.text = "<  %s  (%d)  >" % [BossRush.ladder_name(_ladder), n]
 
 
 func _refresh() -> void:
 	for c in _right.get_children():
 		c.queue_free()
 	var r := BossRush.last_result
-	if not r.is_empty() and String(r.get("hero", "")) == _hero:
+	if not r.is_empty() and String(r.get("hero", "")) == _hero and String(r.get("ladder", "")) == _ladder:
 		var done: bool = r.get("completed", false)
 		var txt := "%s  %s   %d / %d bosses   %s" % [("DAILY (" + String(r.get("mod", "")) + "):") if r.get("daily", false) else "LAST RUN:",
 			"COMPLETE" if done else "FELL", int(r["beaten"]), int(r["total"]), StoryManager.time_text(float(r["time"]))]
@@ -96,8 +122,9 @@ func _refresh() -> void:
 		nl.custom_minimum_size = Vector2(440, 0)
 		_right.add_child(nl)
 		_right.add_child(UiStyle.label("TODAY'S BEST:  " + (StoryManager.time_text(best) if best > 0.0 else "-"), 18, Color(1.0, 0.82, 0.3), 5))
-	_right.add_child(UiStyle.label("TOP %d  -  %s" % [BossRush.TOP_N, "WARRIOR" if _hero == "warrior" else "ARCHITECT"], 22, Color(1.0, 0.82, 0.3), 6))
-	var list := BossRush.top(_hero)
+	_right.add_child(UiStyle.label("TOP %d  -  %s%s" % [BossRush.TOP_N, "WARRIOR" if _hero == "warrior" else "ARCHITECT",
+		"" if _ladder == "" else "  -  " + BossRush.ladder_name(_ladder)], 22, Color(1.0, 0.82, 0.3), 6))
+	var list := BossRush.top(_hero, _ladder)
 	if list.is_empty():
 		_right.add_child(UiStyle.label("No finished runs yet.", 18, UiStyle.TEXT_DIM, 5))
 	for i in list.size():
@@ -111,8 +138,9 @@ func _on_daily() -> void:
 
 
 func _on_start() -> void:
-	if BossRush.start(_hero):
-		LoadingScreen.goto(get_tree(), StoryManager.ARENA_SCENE, "BOSS RUSH", BossRush.progress_text())
+	var ok := BossRush.start(_hero) if _ladder == "" else BossRush.start_ladder(_hero, _ladder)
+	if ok:
+		LoadingScreen.goto(get_tree(), StoryManager.ARENA_SCENE, "BOSS RUSH" if _ladder == "" else BossRush.ladder_name(_ladder), BossRush.progress_text())
 
 
 func _back() -> void:

@@ -23,6 +23,7 @@ func _ready() -> void:
 	collision_layer = CombatManager.WORLD_LAYER
 	collision_mask = 0
 	z_index = -1
+	material = MapDetail.ground(0.0)
 	_seed = int(absf(position.x) * 7.0 + width)
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(width, 18.0)

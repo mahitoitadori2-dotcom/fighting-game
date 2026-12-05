@@ -149,7 +149,8 @@ func _paint() -> void:
 		c.draw_colored_polygon(PackedVector2Array([ap + f, ap + Vector2(-f.y, f.x) * 0.55 - f * 0.4, ap - Vector2(-f.y, f.x) * 0.55 - f * 0.4]), pc)
 	var sy := mo.y + mh + 26.0
 	var ag2 := land.active
-	FighterArt.label(c, Vector2(mo.x + mw, sy), StealthData.role_name(ag2.disguise), 15, Color(0.85, 0.8, 1.0), false)
+	var role := StealthData.role_name(ag2.disguise)                # (Right-aligned under the map: it used to start AT its right edge, off the screen)
+	FighterArt.label(c, Vector2(mo.x + mw - ThemeDB.fallback_font.get_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, sy), role, 15, Color(0.85, 0.8, 1.0), false)
 	var st := _status()
 	FighterArt.label(c, Vector2(mo.x, sy + 22.0), String(st[0]), 16, st[1], false)
 	# ---- Bottom left: health + kit
