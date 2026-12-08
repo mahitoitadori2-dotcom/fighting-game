@@ -407,6 +407,21 @@ static func _build() -> void:
 	_add("mech_escape", "Through the Ceiling", "Escape into the sewers (Level 170).", "story", {"big": "crown", "frame": "silver", "bg": Color(0.06, 0.14, 0.06)})
 	_add("mech_escape_clean", "Clean Getaway", "Level 170 without a crash and without being caught.", "challenge", {"big": "crown", "frame": "gold", "bg": Color(0.06, 0.14, 0.06)})
 	_add("col_%d" % StoryLevels.MECH_PART, "The Mechanists Conquered", "Get all three of you out of the Storm's prison (Level 170).", "story", {"big": "crown", "frame": "gold", "bg": mech_bg})
+	# ---------------- BELLY OF THE MONSTROSITY (171-178) ----------------
+	var belly_bg := Color(0.30, 0.07, 0.08)
+	_add("belly_sense", "Out of Sense", "Put out THE SENSE, the yellow aura of the stomach (Level 172).", "story", {"enemy": "the_sense", "frame": "silver", "bg": belly_bg})
+	_add("belly_sense_shapes", "Shape Shifter Shifted", "Beat THE SENSE after it reshaped the stomach 5 times or more.", "challenge", {"enemy": "the_sense", "frame": "gold", "bg": belly_bg})
+	_add("belly_escape", "Seventy Seconds", "Get out of the stomach before it closes (Level 173).", "story", {"big": "crown", "frame": "silver", "bg": belly_bg})
+	_add("belly_escape_clean", "Not a Drop", "Level 173 without a crash and without the acid catching you.", "challenge", {"big": "crown", "frame": "gold", "bg": belly_bg})
+	_add("belly_escape_spare", "Time to Spare", "Level 173 with 10 or more seconds left on the clock.", "challenge", {"big": "crown", "frame": "gold", "bg": belly_bg})
+	_add("spar_jester", "Beat the Jester", "Win the spar with JESTER by the fire (Level 174).", "story", {"enemy": "spar_jester", "frame": "gold", "emblem": "trophy", "bg": Color(0.10, 0.22, 0.10)})
+	_add("spar_joker", "Beat the Joker", "Win the spar with JOKER by the fire (Level 174).", "story", {"enemy": "spar_joker", "frame": "gold", "emblem": "trophy", "bg": Color(0.08, 0.12, 0.26)})
+	_add("jj_storm_talk", "Only Brute Force", "Ask Jester and Joker about the Storm.", "story", {"big": "crown", "frame": "bronze", "bg": Color(0.06, 0.05, 0.10)})
+	_add("jj_spin_two", "Spin Cycle", "As Jester or Joker, catch 2 foes in one Bomb Spin.", "versus", {"big": "crown", "frame": "silver", "bg": Color(0.25, 0.18, 0.05)})
+	_add("jj_sticky", "Stuck With It", "As Joker, land a Sticky Bomb.", "versus", {"big": "crown", "frame": "bronze", "bg": Color(0.08, 0.12, 0.26)})
+	_add("jj_big_laugh", "The Big Laugh", "As Joker, throw THE BIG LAUGH.", "versus", {"big": "crown", "frame": "silver", "bg": Color(0.08, 0.12, 0.26)})
+	_add("jj_finale", "The Grand Finale", "As Jester, set off THE GRAND FINALE.", "versus", {"big": "crown", "frame": "silver", "bg": Color(0.10, 0.22, 0.10)})
+	_add("col_%d" % StoryLevels.BELLY_PART, "Belly of the Monstrosity Conquered", "Take the fight to the Storm's guards with Jester or Joker (Level 178).", "story", {"big": "crown", "frame": "gold", "bg": belly_bg})
 	# ---------------- MADNESS (secret: XANXXE 1NT3GR1T13S) ----------------
 	_add("madness_unlocked", "Integrity Compromised", "Extract Reality. Ready Infection. Engage Madness.", "secret",
 		{"script": WeirdCreature, "frame": "red", "emblem": "skull", "bg": Color(0.20, 0.0, 0.0)})

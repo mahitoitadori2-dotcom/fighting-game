@@ -33,7 +33,7 @@ extends StaticBody2D
 @export_enum("Stone", "Void", "Hell", "Geode", "Scrap", "Lab", "Elevator", "Marble", "Sewer", "Blasphemy",
 	"Burnt", "Cobble", "Foundry", "DarkRock", "Bones",
 	"Loom", "Mirror", "Den", "Gallows", "Garden", "Hellrock", "SunStone", "Thorn", "Ruin", "Snow", "Cathedral",
-	"Sand", "Ash") var ground_theme := 0:
+	"Sand", "Ash", "Flesh", "StormTile") var ground_theme := 0:
 	set(v):
 		ground_theme = v
 		_apply_theme()
@@ -202,6 +202,11 @@ const C2_THEMES := {
 	# ----- DemiLand -----
 	27: [Color(0.30, 0.26, 0.24), 1.5, Color(0.17, 0.15, 0.15), Color(0.26, 0.23, 0.22), Color(0.10, 0.09, 0.09), Color(0.11, 0.10, 0.10),     # Ash: dead grey-black soil
 		Color(0.08, 0.07, 0.07), Color(0.06, 0.05, 0.06), Color(0.22, 0.20, 0.19), Color(0.55, 0.50, 0.62), Color(0.80, 0.78, 0.86), Color(0.30, 0.26, 0.36)],
+	# ----- Belly of the Monstrosity -----
+	28: [Color(0.75, 1.0, 0.25), 2.5, Color(0.58, 0.20, 0.22), Color(0.80, 0.38, 0.38), Color(0.40, 0.12, 0.14), Color(0.42, 0.12, 0.14),     # Flesh: wet stomach lining, acid seams
+		Color(0.30, 0.08, 0.10), Color(0.22, 0.05, 0.07), Color(0.70, 0.32, 0.32), Color(0.75, 1.0, 0.25), Color(0.95, 1.0, 0.7), Color(0.4, 0.6, 0.1)],
+	29: [Color(0.45, 0.62, 1.0), 1.5, Color(0.16, 0.16, 0.19), Color(0.30, 0.30, 0.35), Color(0.09, 0.09, 0.11), Color(0.10, 0.10, 0.12),     # StormTile: black tiles, pale-blue seams
+		Color(0.07, 0.07, 0.09), Color(0.05, 0.05, 0.07), Color(0.24, 0.24, 0.28), Color(0.45, 0.62, 1.0), Color(0.85, 0.92, 1.0), Color(0.2, 0.3, 0.6)],
 }
 
 

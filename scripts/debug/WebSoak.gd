@@ -12,10 +12,11 @@ static func wanted() -> bool:
 	if not OS.has_feature("web"):
 		return false
 	var q: Variant = JavaScriptBridge.eval("window.location.search", true)
-	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew") or String(q).contains("soak=phonefree") or String(q).contains("soak=art") or String(q).contains("soak=maps"))
+	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew") or String(q).contains("soak=phonebelly") or String(q).contains("soak=phoneall") or String(q).contains("soak=films") or String(q).contains("soak=backup") or String(q).contains("soak=phonefree") or String(q).contains("soak=art") or String(q).contains("soak=maps"))
 
 
 func _ready() -> void:
+	Unlocks.ignore_locks = true                         # Soak: every map + character open
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_run.call_deferred()
 
@@ -188,6 +189,137 @@ func _draw_avg(secs: float) -> Vector2:
 		p += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		n += 1
 	return Vector2(d, p) / float(maxi(n, 1))
+
+
+## ?soak=perfbellysplit (2026-12-06): WHAT costs the time in the Belly levels 171 / 174? Hides AND stops one
+## kind of thing at a time (the game keeps running) and prints frame time, game-code time, draw calls.
+func _run_perf_belly_split() -> void:
+	await _w(3.0)
+	GraphicsSettings.set_level(GraphicsSettings.FAST, get_tree())
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = 178
+	StoryManager.autoplay = true
+	for lv in [171, 174, 175]:
+		StoryProgress.current_level = lv
+		StoryManager.boss_retry = 0
+		get_tree().change_scene_to_file(StoryManager.ARENA_SCENE)
+		await _w(1.0)
+		if lv == 174:
+			await _wait_for(func() -> bool: return not get_tree().get_nodes_in_group("story_manager").is_empty() 				and get_tree().current_scene.find_children("*", "Node2D", true, false).any(func(n: Node) -> bool: return n is NightmareOffer.Actor), 60.0)
+		else:
+			await _wait_for(func() -> bool: return CombatManager.fight_active and not get_tree().paused, 30.0)
+		await _w(1.0)
+		var sc := get_tree().current_scene
+		var m := get_tree().get_first_node_in_group("story_manager") as StoryManager
+		var sets := {
+			"player": func(n: Node) -> bool: return m != null and n == m.player,
+			"player art": func(n: Node) -> bool: return m != null and m.player != null and n == m.player.visuals,
+			"partner": func(n: Node) -> bool: return m != null and n == m.partner,
+			"partner art": func(n: Node) -> bool: return m != null and m.partner != null and n == m.partner.visuals,
+			"nl ally": func(n: Node) -> bool: return m != null and n == m.nl_ally,
+			"nl ally art": func(n: Node) -> bool: return m != null and m.nl_ally != null and n == m.nl_ally.visuals,
+			"actors": func(n: Node) -> bool: return n is NightmareOffer.Actor,
+			"campfire": func(n: Node) -> bool: return n is BellyFire.Campfire,
+			"ground": func(n: Node) -> bool: return n is ArenaGround,
+			"backdrop": func(n: Node) -> bool: return n is HellBackground,
+			"walls": func(n: Node) -> bool: return n is CaveWall,
+			"hud layers": func(n: Node) -> bool: return n is CanvasLayer,
+			"enemies": func(n: Node) -> bool: return n is BaseEnemy,
+		}
+		# Exact cost of drawing each fighter's art once (GDScript time, timed inside a _draw)
+		var bench := Node2D.new()
+		bench.position = Vector2(-99999, -99999)
+		sc.add_child(bench)
+		var who: Array = []
+		for f in sc.find_children("*", "", true, false):
+			if (f is Fighter and f.has_method("draw_model_on")) or f is NightmareOffer.Actor:
+				who.append(f)
+		var res := {}
+		bench.draw.connect(func() -> void:
+			for f in who:
+				if not is_instance_valid(f):
+					continue
+				var t0 := Time.get_ticks_usec()
+				for i in 10:
+					if f is NightmareOffer.Actor:
+						StoryDialogue.draw_portrait(bench, f.id, 0.0)
+					else:
+						f.draw_model_on(bench)
+				res[f.name + " (" + (String(f.get("id")) if f is NightmareOffer.Actor else String(f.get_script().get_global_name())) + ")"] = float(Time.get_ticks_usec() - t0) / 10000.0)
+		bench.queue_redraw()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		for k2: String in res:
+			print("PERF bsplit lv %d  art %-40s %.2f ms per draw" % [lv, k2, res[k2]])
+		bench.queue_free()
+		# Which canvas items redraw how often (2 s), and how many nodes run _process / _physics_process
+		var cnt := {}
+		var conns: Array = []
+		for ci in get_tree().root.find_children("*", "CanvasItem", true, false):
+			var key := String(sc.get_path_to(ci)).right(44) + " " + (String(ci.get_script().get_global_name()) if ci.get_script() != null else ci.get_class())
+			var cb := func() -> void: cnt[key] = int(cnt.get(key, 0)) + 1
+			ci.draw.connect(cb)
+			conns.append([ci, cb])
+		var f0 := Engine.get_process_frames()
+		await _w(2.0)
+		var frames := Engine.get_process_frames() - f0
+		for c2: Array in conns:
+			if is_instance_valid(c2[0]):
+				(c2[0] as CanvasItem).draw.disconnect(c2[1])
+		var keys := cnt.keys()
+		keys.sort_custom(func(a: String, b: String) -> bool: return int(cnt[a]) > int(cnt[b]))
+		print("PERF bsplit lv %d  %d frames; canvas items redrawn: %d" % [lv, frames, keys.size()])
+		for k3: String in keys.slice(0, 30):
+			print("PERF bsplit lv %d  redraw %3d x  %s" % [lv, cnt[k3], k3])
+		var np := 0
+		var nphys := 0
+		for nd in get_tree().root.find_children("*", "", true, false):
+			np += 1 if nd.is_processing() else 0
+			nphys += 1 if nd.is_physics_processing() else 0
+		print("PERF bsplit lv %d  nodes processing: %d, physics: %d" % [lv, np, nphys])
+		var base := await _time_avg(2.5)
+		print("PERF bsplit lv %d  all          frame=%5.1fms proc=%5.2fms draws=%5.0f" % [lv, base.x, base.y, base.z])
+		for k: String in sets:
+			var hidden: Array = []
+			for n in sc.find_children("*", "", true, false):
+				if not (sets[k] as Callable).call(n):
+					continue
+				if (n is CanvasItem or n is CanvasLayer) and bool(n.get("visible")):
+					n.set("visible", false)
+					hidden.append([n, n.process_mode])
+					if not k.ends_with(" art"):
+						n.process_mode = Node.PROCESS_MODE_DISABLED
+			if hidden.is_empty():
+				continue
+			var a := await _time_avg(2.5)
+			for h: Array in hidden:
+				if is_instance_valid(h[0]):
+					h[0].set("visible", true)
+					h[0].process_mode = h[1]
+			await _w(0.5)
+			print("PERF bsplit lv %d  -%-11s frame=%5.1fms proc=%5.2fms draws=%5.0f  (saves %4.1f ms frame, %4.1f ms code, %4.0f draws; %d nodes)" % [lv, k,
+				a.x, a.y, a.z, base.x - a.x, base.y - a.y, base.z - a.z, hidden.size()])
+	StoryManager.autoplay = false
+	print("PERF done")
+
+
+func _time_avg(secs: float) -> Vector3:
+	await get_tree().process_frame
+	var f := 0.0
+	var p := 0.0
+	var d := 0.0
+	var n := 0
+	var last := Time.get_ticks_usec()
+	var end := Time.get_ticks_msec() + int(secs * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		f += float(now - last) / 1000.0
+		last = now
+		p += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		d += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		n += 1
+	return Vector3(f, p, d) / float(maxi(n, 1))
 
 
 ## ?soak=perfrhythm: THE MECHANISTS' torture songs (the detailed sprites, the bopping crowd, the voices).
@@ -395,6 +527,38 @@ func _perf_here(secs: float, label: String) -> void:
 	await _w(secs)
 	_rec = false
 	_perf_report(label)
+
+
+## ?soak=perfbelly: BELLY OF THE MONSTROSITY on FAST graphics (the phone setting; the target is 30 fps+):
+## the figures, the stomach waves, The Sense reshaping the stomach, the 70-second slide, the fire, the guards.
+func _run_perf_belly() -> void:
+	await _w(3.0)
+	GraphicsSettings.set_level(GraphicsSettings.FAST, get_tree())
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = 178
+	StoryManager.autoplay = true
+	for lv in [171, 172, 175, 176, 178]:
+		StoryProgress.current_level = lv
+		StoryManager.boss_retry = 0
+		await _perf(StoryManager.ARENA_SCENE, 14.0, "belly %d" % lv)
+	StoryProgress.current_level = 172
+	StoryManager.boss_retry = 172
+	await _perf(StoryManager.ARENA_SCENE, 22.0, "belly 172 THE SENSE")
+	StoryManager.boss_retry = 0
+	StoryProgress.current_level = 173
+	await _perf("res://scenes/CaveSlide.tscn", 14.0, "belly 173 slide")
+	StoryProgress.current_level = 174
+	await _perf(StoryManager.ARENA_SCENE, 20.0, "belly 174 fire")
+	if String(JavaScriptBridge.eval("window.location.search", true)).contains("ab"):
+		for lap in 2:                                   # A/B under the same machine load: old redraw vs once per frame
+			for once in [false, true]:
+				Fighter.redraw_once = once
+				for lv in [171, 175]:
+					StoryProgress.current_level = lv
+					StoryManager.boss_retry = 0
+					await _perf(StoryManager.ARENA_SCENE, 12.0, "AB %d %s" % [lv, "once " if once else "old  "])
+		Fighter.redraw_once = true
+	print("PERF done")
 
 
 func _run_perf_th() -> void:
@@ -763,6 +927,480 @@ func _run_phone_new() -> void:
 		print("MOBILE ledge: after stick DOWN on the floor=%s (y=%d)" % [m.player.global_position.y > m._ground_y - 10.0, m.player.global_position.y])
 		print("MOBILE shot ledge_dropped")
 	print("MOBILE done")
+
+
+## ?soak=backup (2026-12-08): the automatic save backup in localStorage (WebSaves): save, back up,
+## lose the main saves, and see the backup put them back.
+func _run_backup() -> void:
+	await _w(2.0)
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = 42
+	StoryProgress.save_progress()
+	WebSaves.backup_now()
+	var n: Variant = JavaScriptBridge.eval("(localStorage.getItem('%s') || '').length" % WebSaves.BACKUP_KEY, true)
+	print("MOBILE BACKUP saved: %s characters in localStorage, %d small save files" % [str(n), WebSaves.backup_files().size()])
+	var before := str(JavaScriptBridge.eval("localStorage.getItem('%s') || ''" % WebSaves.BACKUP_KEY, true))
+	await _w(1.2)                                                 # (A rewrite would carry a new time stamp)
+	WebSaves.backup_now()
+	var after := str(JavaScriptBridge.eval("localStorage.getItem('%s') || ''" % WebSaves.BACKUP_KEY, true))
+	print("MOBILE BACKUP nothing changed -> not written again: %s" % ("PASS" if before == after else "FAIL"))
+	print("MOBILE BACKUP restore while the saves are here: %s (should be false)" % WebSaves.restore_backup_if_lost())
+	for k: String in WebSaves.KEY_SAVES:
+		DirAccess.remove_absolute("user://" + k)
+	print("MOBILE BACKUP main saves deleted: story.cfg there=%s" % FileAccess.file_exists("user://story.cfg"))
+	var ok := WebSaves.restore_backup_if_lost()
+	var cfg := ConfigFile.new()
+	var lv := -1
+	if cfg.load("user://story.cfg") == OK:
+		lv = int(cfg.get_value("story", "unlocked_level", -1))
+	print("MOBILE BACKUP restored=%s  story.cfg there=%s  unlocked level=%d  %s" % [ok, FileAccess.file_exists("user://story.cfg"), lv, "PASS" if ok and lv == 42 else "FAIL"])
+	# The reward-ad hook: off by default; with a fake ad network the result comes back
+	print("MOBILE ADS available with no ad network: %s (should be false)" % WebAds.available())
+	JavaScriptBridge.eval("window.ubAds = { ready: true, show: function (done) { setTimeout(function () { done(true); }, 300); } };", true)
+	var res := {"got": null}
+	WebAds.show_reward(func(w: bool) -> void: res["got"] = w)
+	await _w(1.0)
+	print("MOBILE ADS fake ad: available=%s watched=%s  %s" % [WebAds.available(), str(res["got"]), "PASS" if res["got"] == true else "FAIL"])
+	print("MOBILE done")
+
+
+## ?soak=films (2026-12-08): the web films come from the server (not the game download): prefetch, a
+## cutscene that has to wait for its film, the Theatre, and the memory freed afterwards.
+func _run_films() -> void:
+	await _w(2.0)
+	print("MOBILE FILMS web_films=%s  in the pack=%s" % [StoryCutscene.web_films(), ResourceLoader.exists("res://art/cutscenes/tnff_storm.ogv")])
+	# 1. Prefetch
+	var t0 := Time.get_ticks_msec()
+	StoryCutscene.prefetch(get_tree().root, ["tnff_storm"])
+	for i in 60:
+		if StoryCutscene.film_path("tnff_storm") != "":
+			break
+		var rq = StoryCutscene._fetching_now.get("tnff_storm")
+		if i % 5 == 0:
+			print("MOBILE FILMS  %d s: request=%s status=%s bytes=%s/%s" % [i, rq != null, rq.get_http_client_status() if is_instance_valid(rq) else -1, rq.get_downloaded_bytes() if is_instance_valid(rq) else -1, rq.get_body_size() if is_instance_valid(rq) else -1])
+		await _w(1.0)
+	print("MOBILE FILMS last error: '%s'  files in the film folder: %s" % [StoryCutscene.last_fetch_error, DirAccess.get_files_at(StoryCutscene.WEB_FILM_DIR)])
+	print("MOBILE FILMS prefetch tnff_storm: ready=%s after %.1f s  path=%s" % [StoryCutscene.film_path("tnff_storm") != "", (Time.get_ticks_msec() - t0) / 1000.0, StoryCutscene.film_path("tnff_storm")])
+	# 2. A cutscene whose film is NOT here yet (waits, then plays)
+	get_tree().change_scene_to_file(CharacterRoster.MAIN_MENU)
+	await _w(2.0)
+	var cs := StoryCutscene.new()
+	cs.kind = "mech_escape"
+	cs.level = 170
+	cs.hero_art = ArchitectArt
+	cs.standalone = true
+	cs.restore_pause = false
+	t0 = Time.get_ticks_msec()
+	get_tree().root.add_child(cs)
+	var cs_ref: WeakRef = weakref(cs)                                     # (A freed capture would spam errors)
+	await _wait_for(func() -> bool: return cs_ref.get_ref() == null or cs_ref.get_ref().get("_video") != null, 60.0)
+	if not is_instance_valid(cs):
+		print("MOBILE FILMS cutscene closed before its film arrived")
+		print("MOBILE done")
+		return
+	print("MOBILE FILMS cutscene mech_escape: waited %.1f s for the download" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	await _w(3.0)
+	var vp := cs.get("_video") as VideoStreamPlayer if is_instance_valid(cs) else null
+	print("MOBILE FILMS cutscene playing=%s position=%.1f s" % [vp != null and vp.is_playing(), vp.stream_position if vp != null else -1.0])
+	print("MOBILE shot films_cut")
+	await _w(3.0)                                                 # (The phone driver takes the picture a moment later)
+	var f := String(cs.get("_web_file"))
+	cs.call("_finish")
+	await _w(1.5)
+	print("MOBILE FILMS after the cutscene: file %s deleted=%s" % [f, not FileAccess.file_exists(f)])
+	# 3. The Theatre
+	var tp := TheatrePlayer.new()
+	tp.kind = "tnff_keys"
+	get_tree().root.add_child(tp)
+	await _wait_for(func() -> bool: return tp.get("_video") != null, 60.0)
+	await _w(2.0)
+	var v2 := tp.get("_video") as VideoStreamPlayer
+	print("MOBILE FILMS theatre tnff_keys: playing=%s position=%.1f s" % [v2 != null and v2.is_playing(), v2.stream_position if v2 != null else -1.0])
+	print("MOBILE shot films_theatre")
+	await _w(3.0)
+	tp.queue_free()
+	await _w(1.0)
+	print("MOBILE done")
+
+
+## ?soak=phoneall (2026-12-08): EVERY special kind of Story level, played by REAL touches on a phone - the
+## open worlds, the town, Orbis, the Storm level, stealth, both sewer levels, slides, a torture song. For each:
+## are the touch controls there, does the joystick move the hero (or a tap jump / talk), any errors.
+func _run_phone_all() -> void:
+	await _w(2.0)
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = maxi(StoryProgress.unlocked_level, 178)
+	StoryProgress.save_progress()
+	StoryManager.autoplay = false
+	var picks := {}
+	for n in range(1, 179):
+		var k := ""
+		if StoryLevels.is_storm(n):
+			k = "storm"
+		elif StoryLevels.is_orbis(n):
+			k = "orbis"
+		elif StoryLevels.is_town(n):
+			k = "town"
+		elif StoryLevels.is_stealth(n):
+			k = "stealth"
+		elif StoryLevels.rhythm_of(n) != "":
+			k = "rhythm"
+		elif StoryLevels.sewer_of(n) != "":
+			k = "sewer_" + StoryLevels.sewer_of(n)
+		elif StoryLevels.is_slide(n):
+			k = "slide"
+		elif StoryLevels.is_open_world(n):
+			k = "ord" if StoryLevels.is_ord(n) else ("crater" if StoryLevels.is_crater(n) else "demi")
+		if k != "" and not picks.has(k):
+			picks[k] = n
+	picks["slide_173"] = 173
+	print("MOBILE phoneall: levels to test %s" % str(picks))
+	var only := str(JavaScriptBridge.eval("(new URLSearchParams(window.location.search)).get('only') || ''", true))
+	for k: String in picks:
+		if only != "" and k != only:                            # (&only=slide_173: just that one)
+			continue
+		var n: int = picks[k]
+		await _phone_check(k, n)
+	print("MOBILE done")
+
+
+func _phone_scene(k: String, n: int) -> String:
+	if k == "storm":
+		OrbisTalk.storm_phase = 0
+		return StoryBoard.ORBIS_SCENE
+	if k == "orbis":
+		return StoryBoard.ORBIS_SCENE
+	if k == "town":
+		return StoryBoard.TOWN_SCENE
+	if k == "stealth":
+		return StoryBoard.STEALTH_SCENE
+	if k == "rhythm":
+		return StoryBoard.RHYTHM_SCENE
+	if k.begins_with("sewer"):
+		return StoryBoard.SEWER_SCENE
+	if k.begins_with("slide"):
+		return StoryBoard.SLIDE_SCENE
+	if k == "ord":
+		return StoryBoard.ORD_SCENE
+	if k == "crater":
+		return StoryBoard.CRATER_SCENE
+	return StoryBoard.DEMI_SCENE
+
+
+## Where the hero is (2D x / 3D position), or null.
+func _phone_hero_pos(sc: Node) -> Variant:
+	if sc is StealthLand:
+		var a: Node3D = (sc as StealthLand).active
+		return a.global_position if a != null and is_instance_valid(a) else null
+	if sc is SewerLand:
+		var a2: Node3D = (sc as SewerLand).ag
+		return a2.global_position if a2 != null and is_instance_valid(a2) else null
+	var m := get_tree().get_first_node_in_group("story_manager") as StoryManager
+	if m != null and m.player != null and is_instance_valid(m.player):
+		return m.player.global_position
+	return null
+
+
+func _phone_check(k: String, n: int) -> void:
+	print("MOBILE ---- %s (level %d) ----" % [k, n])
+	StoryProgress.current_level = n
+	StoryManager.boss_retry = 0
+	get_tree().change_scene_to_file(_phone_scene(k, n))
+	await _w(3.0)
+	var vp := get_viewport().get_visible_rect().size
+	# Get past intros: films, dialogue, the stealth loadout
+	var t := 0.0
+	var ready := false
+	while t < 40.0 and not ready:
+		var sc := get_tree().current_scene
+		if sc == null:
+			await _w(0.5)
+			t += 0.5
+			continue
+		if sc is StealthLand and (sc as StealthLand).phase == "loadout":
+			var go := _find_button(sc, "START THE MISSION")
+			if go != null:
+				_ctl_target("START", go)
+				await _w(2.0)
+				t += 2.0
+				continue
+		var talking := false
+		for nd in get_tree().root.find_children("*", "", true, false):
+			if nd is DialogueBox or nd is StoryCutscene or nd is AcquireScreen:
+				talking = true
+				break
+		if k in ["orbis", "storm", "rhythm"] or k.begins_with("slide"):
+			ready = t >= 4.0 and not talking
+		elif sc is StealthLand:
+			ready = (sc as StealthLand).phase == "play" and not talking
+		elif sc is SewerLand:
+			ready = (sc as SewerLand).phase == "play" and not talking
+		else:
+			ready = CombatManager.fight_active and not get_tree().paused and not talking
+		if not ready:
+			if talking:
+				_target("SCREEN", Vector2(vp.x * 0.5, 130.0))
+			await _w(1.5)
+			t += 1.5
+	var sc2 := get_tree().current_scene
+	print("MOBILE %s: ready to play after %.0f s = %s  (scene %s)" % [k, t, ready, sc2.name if sc2 != null else "none"])
+	print("MOBILE shot all_%s_start" % k)
+	await _w(1.0)
+	# The controls on screen
+	var ctl := "?"
+	var stick_home := Vector2(140.0, vp.y - 140.0)
+	if sc2 is StealthLand:
+		ctl = "stealth hud touch=%s" % sc2.get("hud").call("_touch_on")
+	elif sc2 is SewerLand:
+		ctl = "sewer touch=%s panel=%s" % [MatchSettings.touch_enabled(), sc2.get("_panel") != null]
+	elif sc2 is CaveSlide:
+		ctl = "slide: tap halves (right jump, left duck, top smash)"
+	elif sc2 is OrbisTalk:
+		ctl = "orbis: tap to talk"
+	elif k == "rhythm":
+		ctl = "rhythm: tap lanes"
+	else:
+		var tc := get_tree().current_scene.find_child("TouchControls", true, false)
+		if tc == null:
+			ctl = "NO TouchControls"
+		else:
+			var ui: CanvasItem = tc.get("_ui")
+			var names: PackedStringArray = []
+			for b in tc.get("_buttons"):
+				names.append(String(b["label"]))
+			ctl = "TouchControls visible=%s buttons=%s" % [ui.visible if ui != null else false, " ".join(names)]
+			stick_home = (tc.get("_stick") as Dictionary)["home"]
+	print("MOBILE %s controls: %s" % [k, ctl])
+	# Move / act by touch
+	if sc2 is CaveSlide:
+		var h0 := float(sc2.get("h"))
+		var maxh := h0
+		var taps := 0
+		while taps < 3 and maxh <= 20.0:                          # (A tap during a crash does nothing: try again)
+			taps += 1
+			_target("SLIDEJUMP", Vector2(vp.x * 0.8, vp.y * 0.6))
+			var tt := 0.0
+			while tt < 2.0:
+				await _w(0.05)
+				tt += 0.05
+				maxh = maxf(maxh, float(sc2.get("h")))
+		print("MOBILE %s: tap right half -> jump height %.0f after %d tap(s)  %s" % [k, maxh, taps, "PASS" if maxh > 20.0 else "FAIL"])
+	elif sc2 is OrbisTalk or k == "rhythm":
+		for i in 4:
+			_target("SCREEN", Vector2(vp.x * 0.5, 130.0))
+			await _w(1.4)
+		print("MOBILE %s: tapped 4 times, scene still %s" % [k, get_tree().current_scene.name if get_tree().current_scene != null else "none"])
+	else:
+		var p0: Variant = _phone_hero_pos(sc2)
+		_target("STICKRIGHT", stick_home)
+		await _w(3.0)
+		var p1: Variant = _phone_hero_pos(get_tree().current_scene)
+		var moved := 0.0
+		if p0 != null and p1 != null:
+			moved = (p1 as Vector3).distance_to(p0) if p0 is Vector3 else absf((p1 as Vector2).x - (p0 as Vector2).x)
+		var need := 0.5 if p0 is Vector3 else 30.0
+		print("MOBILE %s: joystick moved the hero %.1f %s  %s" % [k, moved, "m" if p0 is Vector3 else "px", "PASS" if moved > need else "FAIL"])
+	print("MOBILE shot all_%s_play" % k)
+	await _w(1.5)
+
+
+## ?soak=phonebelly (2026-12-08): BELLY OF THE MONSTROSITY by touch - every button of JESTER and JOKER
+## (ATK, 1, 2, 3, G) really fires its move, their Character Select card after level 174, the fireplace
+## menu in 174 (4 options, tapped), a spar fought with the touch buttons, LEAVE + the pick, the 70 s slide.
+func _run_phone_belly() -> void:
+	await _w(2.0)
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = maxi(StoryProgress.unlocked_level, 178)
+	StoryProgress.save_progress()
+	# ---- 1. Jester + Joker in Versus: tap every button ----
+	for kind in ["jester", "joker"]:
+		ArenaManager.p1_cpu = false
+		ArenaManager.selected_arena = "test"
+		CharacterRoster.selected_id = kind
+		CharacterRoster.opponent_id = ""
+		get_tree().change_scene_to_file("res://Main.tscn")
+		await _w(4.0)
+		var am := get_tree().get_first_node_in_group("arena_manager") as ArenaManager
+		var tc := get_tree().current_scene.find_child("TouchControls", true, false)
+		if am == null or tc == null or am.p1 == null or am.p2 == null:
+			print("MOBILE %s: no fight / no touch controls" % kind)
+			continue
+		var p1 := am.p1 as ControlledFighter
+		var btns := {}
+		var labels: PackedStringArray = []
+		for b in tc.get("_buttons"):
+			btns[String(b["action"])] = b["center"]
+			labels.append(String(b["label"]) if b.has("label") else String(b["id"]))
+		print("MOBILE %s buttons on screen: %s   moves: %s" % [kind, " ".join(labels), " ".join(p1.move_ids)])
+		print("MOBILE shot jj_%s_buttons" % kind)
+		# ATK
+		am.p2.global_position = p1.global_position + Vector2(float(p1.facing) * 70.0, 0.0)
+		var hp0: int = am.p2.hp
+		_target("ATTACKBTN", btns.get("punch", Vector2.ZERO))
+		await _w(1.2)
+		print("MOBILE %s ATK tap: dummy hp %d -> %d  %s" % [kind, hp0, am.p2.hp, "PASS" if am.p2.hp < hp0 else "FAIL"])
+		# 1, 2, 3
+		var acts := ["move_rocket", "move_hnct", "move_drill"]
+		for i in 3:
+			await _wait_for(func() -> bool: return int(p1.get("state")) == 0, 4.0)
+			await _w(0.6)
+			p1.global_position.x = am.p2.global_position.x - float(p1.facing) * 160.0
+			am.p2.global_position = p1.global_position + Vector2(float(p1.facing) * 160.0, 0.0)
+			var id: String = p1.move_ids[i]
+			p1.cooldowns[id] = 0.0
+			var fired := [false]
+			_target("MOVE%dBTN" % (i + 1), btns.get(acts[i], Vector2.ZERO))
+			var t := 0.0
+			while t < 2.0 and not fired[0]:
+				await _w(0.1)
+				t += 0.1
+				if float(p1.cooldowns.get(id, 0.0)) > 0.0:
+					fired[0] = true
+			print("MOBILE %s button %d (%s): %s" % [kind, i + 1, id, "PASS fired" if fired[0] else "FAIL nothing happened"])
+			print("MOBILE shot jj_%s_move%d" % [kind, i + 1])
+		# G (gauge full)
+		await _wait_for(func() -> bool: return int(p1.get("state")) == 0, 5.0)
+		await _w(0.8)
+		if p1.gauge != null:
+			p1.gauge.add_raw(p1.gauge.max_value())
+			var seg0: int = p1.gauge.segments()
+			_target("GBTN", btns.get("ultimate", Vector2.ZERO))
+			var ok := false
+			var t2 := 0.0
+			while t2 < 2.0 and not ok:
+				await _w(0.1)
+				t2 += 0.1
+				ok = p1.gauge.segments() < seg0
+			print("MOBILE %s G button (bomb spin, %d segments): %s" % [kind, seg0, "PASS fired" if ok else "FAIL nothing happened"])
+			await _w(1.0)
+			print("MOBILE shot jj_%s_g" % kind)
+		else:
+			print("MOBILE %s G button: no gauge in this mode" % kind)
+	# ---- 2. Character Select: the Jester card is open after 174 (locks ON for this step) ----
+	Unlocks.ignore_locks = false
+	get_tree().change_scene_to_file(CharacterRoster.CHARACTER_SELECT)
+	await _w(3.0)
+	var jcard: Control = null
+	for n in get_tree().current_scene.find_children("*", "", true, false):
+		if n is CharacterCard and String((n.get("_entry") as Dictionary).get("id", "")) == "jester":
+			jcard = n
+	if jcard != null:
+		var sc2 := jcard.get_parent()
+		while sc2 != null and not (sc2 is ScrollContainer):
+			sc2 = sc2.get_parent()
+		if sc2 != null:
+			(sc2 as ScrollContainer).ensure_control_visible(jcard)       # (A player scrolls down to it)
+			await _w(0.6)
+		print("MOBILE shot jj_card")
+		_ctl_target("JESTERCARD", jcard)
+		await _w(1.5)
+	print("MOBILE jester card: found=%s selectable=%s picked by a tap=%s" % [jcard != null, jcard.get("_selectable") if jcard != null else false, CharacterRoster.selected_id == "jester"])
+	Unlocks.ignore_locks = true
+	# ---- 3. Level 174: the film, the fireplace menu, a spar by touch, LEAVE + pick Joker ----
+	StoryManager.autoplay = false
+	StoryManager.boss_retry = 0
+	StoryProgress.current_level = 174
+	StoryProgress.jj_hero = ""
+	get_tree().change_scene_to_file(StoryManager.ARENA_SCENE)
+	await _w(2.0)
+	var box: DialogueBox = await _belly_to_choice(60.0)
+	if box == null:
+		print("MOBILE fire: never reached the menu")
+		print("MOBILE done")
+		return
+	var opts: Array = box._options()
+	print("MOBILE fire menu: %d options: %s" % [opts.size(), " / ".join(opts)])
+	var rects: Array = box._option_rects(opts.size())
+	var vp := get_viewport().get_visible_rect().size
+	var inside := true
+	for r: Rect2 in rects:
+		inside = inside and r.position.x >= 0.0 and r.end.x <= vp.x
+	print("MOBILE fire menu fits the screen (%d px wide): %s" % [int(vp.x), inside])
+	print("MOBILE shot fire_menu")
+	_target("OPTSPAR", (rects[0] as Rect2).get_center())
+	var m := get_tree().get_first_node_in_group("story_manager") as StoryManager
+	var sparring := await _wait_for(func() -> bool: return m != null and m.wave_text.begins_with("SPAR"), 25.0)
+	if not sparring:
+		# Still talking (SPAR_START line): tap through it
+		for k in 6:
+			_target("SCREEN", Vector2(vp.x * 0.5, 120.0))
+			await _w(1.0)
+			if m.wave_text.begins_with("SPAR"):
+				break
+	var tcs := get_tree().current_scene.find_child("TouchControls", true, false)
+	var foe: Fighter = null
+	for f in get_tree().get_nodes_in_group("fighters"):
+		if f is BaseEnemy and not (f as Fighter).is_dead:
+			foe = f
+	print("MOBILE spar: started=%s  touch buttons visible=%s  foe=%s" % [m.wave_text.begins_with("SPAR"), tcs != null and bool(tcs.get("visible")), foe != null])
+	await _w(1.0)
+	print("MOBILE shot fire_spar")
+	if foe != null and tcs != null:
+		var atk := Vector2.ZERO
+		for b in tcs.get("_buttons"):
+			if String(b["action"]) == "punch":
+				atk = b["center"]
+		var landed := false
+		for k in 4:
+			(foe as BaseEnemy).set("damage_mult", 0.0)
+			foe.global_position = m.player.global_position + Vector2(float(m.player.facing) * 70.0, 0.0)
+			var h0: int = foe.hp
+			_target("ATTACKBTN", atk)
+			await _w(0.9)
+			landed = landed or foe.hp < h0
+		print("MOBILE spar: ATK by touch hurts Jester=%s" % landed)
+		foe.take_damage(9999)                               # Win it quickly
+	box = await _belly_to_choice(30.0)
+	if box == null:
+		print("MOBILE fire: no menu after the spar")
+		print("MOBILE done")
+		return
+	rects = box._option_rects(box._options().size())
+	_target("OPTLEAVE", (rects[3] as Rect2).get_center())
+	box = await _belly_to_choice(30.0)
+	if box != null:
+		print("MOBILE leave pick: %s" % " / ".join(box._options()))
+		print("MOBILE shot fire_pick")
+		rects = box._option_rects(box._options().size())
+		_target("OPTJOKER", (rects[1] as Rect2).get_center())
+	await _wait_for(func() -> bool: return StoryProgress.jj_hero != "", 20.0)
+	print("MOBILE leave: picked by touch = %s  %s" % [StoryProgress.jj_hero, "PASS" if StoryProgress.jj_hero == "joker" else "FAIL"])
+	# ---- 4. Level 173: the 70 s slide (right half = jump) ----
+	StoryProgress.current_level = 173
+	get_tree().change_scene_to_file("res://scenes/CaveSlide.tscn")
+	await _w(4.0)
+	var sl := get_tree().current_scene
+	var c0: float = float(sl.get("clock")) if sl != null else -1.0
+	_target("SLIDEJUMP", Vector2(vp.x * 0.8, vp.y * 0.6))
+	await _w(0.3)
+	print("MOBILE shot slide_jump")
+	await _w(2.0)
+	print("MOBILE slide 173: clock %.1f -> %.1f (ticking=%s)" % [c0, float(sl.get("clock")), float(sl.get("clock")) < c0])
+	print("MOBILE done")
+
+
+## Taps through the dialogue (and skips a film) until a choice menu is showing. Returns the box or null.
+var _used_boxes: Array = []
+
+
+func _belly_to_choice(secs: float) -> DialogueBox:
+	var vp := get_viewport().get_visible_rect().size
+	var t := 0.0
+	while t < secs:
+		var box: DialogueBox = null
+		for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if n is DialogueBox and is_instance_valid(n) and not bool(n.get("_closed")) and not _used_boxes.has(n.get_instance_id()):
+				box = n
+		if box != null and not box._options().is_empty() and box._typed():
+			await _w(0.4)
+			_used_boxes.append(box.get_instance_id())
+			return box
+		var film := get_tree().root.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is StoryCutscene)
+		if box != null or film:
+			_target("SCREEN", Vector2(vp.x * 0.5, 120.0))
+		await _w(1.0)
+		t += 1.0
+	return null
 
 
 ## ?soak=phonefree (2026-12-05): the 0e1d7bf / 47d4e5a / a86ff60 features BY TOUCH - a NEED FOR FREEDOM stealth
@@ -1474,6 +2112,18 @@ func _run() -> void:
 	if q is String and String(q).contains("soak=phonefree"):
 		await _run_phone_free()
 		return
+	if q is String and String(q).contains("soak=films"):
+		await _run_films()
+		return
+	if q is String and String(q).contains("soak=backup"):
+		await _run_backup()
+		return
+	if q is String and String(q).contains("soak=phoneall"):
+		await _run_phone_all()
+		return
+	if q is String and String(q).contains("soak=phonebelly"):
+		await _run_phone_belly()
+		return
 	if q is String and String(q).contains("soak=phonenew"):
 		await _run_phone_new()
 		return
@@ -1492,6 +2142,9 @@ func _run() -> void:
 	if q is String and String(q).contains("soak=hunt"):
 		await _run_hunt()
 		return
+	if q is String and String(q).contains("soak=perfbellysplit"):
+		await _run_perf_belly_split()
+		return
 	if q is String and String(q).contains("soak=perfsplit"):
 		await _run_perf_split()
 		return
@@ -1503,6 +2156,9 @@ func _run() -> void:
 		return
 	if q is String and String(q).contains("soak=perfextras"):
 		await _run_perf_extras()
+		return
+	if q is String and String(q).contains("soak=perfbelly"):
+		await _run_perf_belly()
 		return
 	if q is String and String(q).contains("soak=perfth"):
 		await _run_perf_th()

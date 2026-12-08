@@ -113,6 +113,11 @@ const DESC := {
 	"mech_cells": "The Cell Block: two floors of barred cells, red lamps, the Storm's black mass seeping through the cracks.",
 	"mech_yard": "The Yard: high prison walls, a watchtower and floodlights under the Storm's dark sky.",
 	"mech_pit": "The Pit: a sunken concrete ring, crowds of inmates behind a fence.",
+	"belly_sewer_end": "The Sewers' End: a brick tunnel stops at a great round grate. Black water, one small fire, two shapes in the dark.",
+	"belly_stomach": "The Stomach: wet red folds, ribs of muscle, pools of glowing acid. The ledges are flesh.",
+	"belly_fire": "Jester and Joker's camp: crates of explosives, fuses, little green-gold and silver-blue flags around a fire.",
+	"belly_halls": "The Storm's Halls: rows of tall black pillars and pale lamps, the black mass in the walls.",
+	"belly_post": "The Guard Post: a checkpoint gate with warning stripes, a lit booth, floodlights.",
 }
 
 ## [map key, the map it goes after, backdrop (or "" = its own), name (or "" = its zone)]
@@ -158,7 +163,7 @@ static func entries() -> Array:
 				var ek := StoryLevels.ext_of(n)
 				src = "Story Mode - %s Extension (%s)" % [String(StoryLevels.EXTENSIONS[ek]["name"]).capitalize(), ek]
 			_cache.append({"id": "story_" + k, "name": String(m.get("zone", k)).capitalize(), "scene": STORY_SCENE, "map": k,
-				"source": src, "desc": String(DESC.get(k, ""))})
+				"source": src, "desc": String(DESC.get(k, "")), "level": 0 if StoryLevels.is_ext(n) else n})
 	_add_extras()
 	return _cache
 
@@ -177,7 +182,7 @@ static func _add_extras() -> void:
 		var m: Dictionary = StoryLevels.MAPS[key]
 		var e := {"id": id, "name": String(x[3]) if String(x[3]) != "" else String(m.get("zone", key)).capitalize(),
 			"scene": STORY_SCENE, "map": key, "source": String(_cache[at]["source"]),
-			"desc": String(DESC.get(bg if bg != "" else key, ""))}
+			"desc": String(DESC.get(bg if bg != "" else key, "")), "level": int(_cache[at].get("level", 0))}
 		if bg != "":
 			e["bg"] = bg
 		_cache.insert(at + 1, e)

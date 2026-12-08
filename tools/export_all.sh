@@ -41,7 +41,10 @@ export_one() {
 
 for p in "${PLATFORMS[@]}"; do
   case "$p" in
-    web)     rm -rf web/play;      export_one "Web"             web/play/index.html ;;
+    web)     rm -rf web/play;      export_one "Web"             web/play/index.html
+             # The films are NOT in the web download (~85 MB less at start): served next to the game and
+             # fetched when one is about to play (StoryCutscene.fetch_film).
+             mkdir -p web/play/films && cp art/cutscenes/*.ogv web/play/films/ ;;
     windows) rm -rf build/windows; export_one "Windows Desktop" build/windows/UniversalBeatdown.exe ;;
     linux)   rm -rf build/linux;   export_one "Linux"           build/linux/UniversalBeatdown.x86_64 ;;
     macos)   rm -rf build/macos;   export_one "macOS"           build/macos/UniversalBeatdown.zip ;;

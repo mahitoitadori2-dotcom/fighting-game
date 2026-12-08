@@ -29,7 +29,7 @@ const REFUSALS := ["XANXXE> no.", "XANXXE> I don't take orders.", "XANXXE> acces
 const COMMANDS := {
 	"help": ["_cmd_help", "list the commands"],
 	"cutscene": ["_cmd_cutscene", "cutscene <capture|timestop|free|bridge|sun|enlightened|caeser|forge|melachion>  -  watch a cutscene"],
-	"level": ["_cmd_level", "level <139-170>  -  jump into a Last Stretch / Need For Freedom / Mechanists level"],
+	"level": ["_cmd_level", "level <139-178>  -  jump into a Last Stretch / Need For Freedom / Mechanists / Belly of the Monstrosity level"],
 	"#s001": ["_cmd_s001", "BLACK GHOST: every move with an Onslaught goes off as its Onslaught"],
 	"#s002": ["_cmd_s002", "a CPU clone of you joins the fight"],
 	"#s003": ["_cmd_s003", "CORRUPTED + IMMORTAL... but blind"],
@@ -248,7 +248,7 @@ func _cmd_status(_args: PackedStringArray) -> void:
 ## THE LAST STRETCH: watch one of its cutscenes now, on top of whatever is running (nothing is saved).
 func _cmd_cutscene(args: PackedStringArray) -> void:
 	var which := args[0].to_lower() if args.size() > 0 else ""
-	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148, "sun": 50, "enlightened": 62, "caeser": 15, "forge": 50, "door": 149, "hideout": 158, "keys": 158, "storm": 158, "tyui": 159, "escape": 170}
+	var lv := {"capture": 142, "timestop": 147, "free": 148, "bridge": 148, "sun": 50, "enlightened": 62, "caeser": 15, "forge": 50, "door": 149, "hideout": 158, "keys": 158, "storm": 158, "tyui": 159, "escape": 170, "reveal": 174}
 	if which == "melachion":                                  # The acquirement screen (MODE 015)
 		say("  MODE 015...")
 		close()
@@ -260,9 +260,9 @@ func _cmd_cutscene(args: PackedStringArray) -> void:
 		get_tree().root.add_child(acq)
 		return
 	if not lv.has(which):
-		say("  cutscene capture | timestop | free | bridge | sun | enlightened | caeser | forge | door | hideout | keys | storm | tyui | escape | melachion")
+		say("  cutscene capture | timestop | free | bridge | sun | enlightened | caeser | forge | door | hideout | keys | storm | tyui | escape | reveal | melachion")
 		return
-	var kind := {"sun": "tf_the_sun", "enlightened": "tf_enlightened_one", "caeser": "tf_blasphemy_caeser", "forge": "tf_forge_father", "door": "tnff_door", "hideout": "tnff_hideout", "keys": "tnff_keys", "storm": "tnff_storm", "tyui": "mech_capture", "escape": "mech_escape"}.get(which, "ls_" + which) as String
+	var kind := {"sun": "tf_the_sun", "enlightened": "tf_enlightened_one", "caeser": "tf_blasphemy_caeser", "forge": "tf_forge_father", "door": "tnff_door", "hideout": "tnff_hideout", "keys": "tnff_keys", "storm": "tnff_storm", "tyui": "mech_capture", "escape": "mech_escape", "reveal": "belly_reveal"}.get(which, "ls_" + which) as String
 	say("  playing %s..." % kind)
 	close()
 	var cs := StoryCutscene.new()
@@ -278,8 +278,8 @@ func _cmd_cutscene(args: PackedStringArray) -> void:
 ## THE LAST STRETCH: start one of its levels directly (no unlocking; clearing it saves like any level).
 func _cmd_level(args: PackedStringArray) -> void:
 	var n := int(args[0]) if args.size() > 0 else 0
-	if n < LevelsLastStretch.FIRST or n > LevelsMechanists.LAST:
-		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsMechanists.LAST])
+	if n < LevelsLastStretch.FIRST or n > LevelsBelly.LAST:
+		say("  level %d-%d" % [LevelsLastStretch.FIRST, LevelsBelly.LAST])
 		return
 	say("  to level %d..." % n)
 	close()

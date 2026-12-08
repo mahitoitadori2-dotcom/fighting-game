@@ -48,6 +48,33 @@ html, body {
 .error h2 { color: var(--hot); margin: 0; font-size: clamp(20px, 4.5vw, 30px); }
 a { color: var(--accent); }
 
+/* START PAGE details (2026-12-08): what the game is, no story spoilers */
+.tagline { color: var(--ink); font-size: clamp(14px, 2.2vw, 19px); font-weight: 700; max-width: 640px; margin-top: -8px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 700px; }
+.chips span { font-size: 13px; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+.chips span b { color: var(--accent); }
+.dl { width: min(320px, 70vw); display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.dl .thin { width: 100%; height: 5px; border-radius: 4px; background: #1b1830; overflow: hidden; }
+.dl .thin > i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
+.dl small { color: var(--dim); font-size: 12px; }
+.small { font-size: 12.5px; }
+.tip { color: var(--dim); font-size: 14px; font-style: italic; min-height: 1.4em; }
+/* A phone on its side is only ~390 px tall: the same page, packed tighter */
+@media (max-height: 520px) {
+	.overlay { gap: 9px; }
+	.logo { font-size: clamp(24px, 5.2vh, 34px); }
+	.logo br { display: none; }
+	.logo span { margin-left: .3em; }
+	.tagline { font-size: 13px; margin-top: 0; }
+	.chips { gap: 5px; max-width: 760px; }
+	.chips span { font-size: 11px; padding: 2px 9px; }
+	#tap { font-size: 22px; padding: 10px 34px; }
+	.note { font-size: 12px; max-width: 700px; }
+	.small { font-size: 11px; }
+	.tip { font-size: 12px; }
+}
+@media (max-height: 330px) { .chips, .small { display: none; } }
+
 /* Phone held upright: ask to rotate (the game is 16:9) */
 #rotate { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
@@ -68,14 +95,24 @@ $GODOT_HEAD_INCLUDE
 	<div class="logo">Universal<br><span>Beatdown</span></div>
 	<div class="bar"><i id="progress"></i></div>
 	<div class="note" id="loading-text">Loading...</div>
+	<div class="tip" id="loading-tip"></div>
 </div>
 
 <!-- 1) Tap to Start - FIRST (unlocks audio on iPhone / Safari, enters fullscreen on Android). The download
      already runs quietly in the background, so the loading bar after the tap is short. -->
 <div id="start" class="overlay">
 	<div class="logo">Universal<br><span>Beatdown</span></div>
+	<div class="tagline">A hand-made 2D fighting game with a long Story to fight through.</div>
+	<div class="chips">
+		<span><b>Story</b> mode</span><span><b>Versus</b> the CPU</span><span><b>Online</b> with a friend</span>
+		<span><b>Boss Rush</b></span><span><b>Daily</b> challenge</span><span><b>450</b> achievements</span>
+		<span>Replays &amp; photo mode</span><span>Keyboard, controller or touch</span>
+	</div>
 	<button id="tap" type="button">TAP TO START</button>
+	<div class="dl" id="dl"><div class="thin"><i id="dl-bar"></i></div><small id="dl-text">Getting the game ready...</small></div>
 	<div class="note" id="start-hint"></div>
+	<div class="note small">Free to play, no account needed. Your progress is saved in this browser on this device
+		(Settings &gt; SAVES makes a copy to take to another device).</div>
 </div>
 
 <!-- 3) Errors / unsupported browser -->
@@ -205,6 +242,7 @@ $GODOT_HEAD_INCLUDE
 	// loading. The bar reaches 100 % and the game appears when the GAME says it is ready
 	// (MainMenu calls window.ubReady()), never before.
 	let dlPct = 0;                      // Download 0..100
+	let dlNow = 0, dlTotal = 0;         // Bytes (for the "12 / 90 MB" on the start page)
 	let downloaded = false;
 	let bootPct = 0;                    // Engine start 0..95 (eased while we wait)
 	let tapped = false;
@@ -214,10 +252,17 @@ $GODOT_HEAD_INCLUDE
 		$('progress').style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
 		$('loading-text').textContent = text;
 	}
+	const mb = function (b) { return (b / 1048576).toFixed(0); };
 	function drawBar() {
-		if (!tapped || ready) { return; }
+		if (!tapped) {                  // Start page: the quiet background download
+			$('dl-bar').style.width = (downloaded ? 100 : dlPct).toFixed(1) + '%';
+			$('dl-text').textContent = downloaded ? 'Downloaded - ready when you are.'
+				: (dlTotal > 0 ? 'Downloading in the background: ' + mb(dlNow) + ' / ' + mb(dlTotal) + ' MB' : 'Getting the game ready...');
+			return;
+		}
+		if (ready) { return; }
 		if (!downloaded) {
-			setBar(dlPct * 0.7, 'Downloading the game... ' + Math.round(dlPct * 0.7) + '%');
+			setBar(dlPct * 0.7, 'Downloading the game... ' + (dlTotal > 0 ? mb(dlNow) + ' / ' + mb(dlTotal) + ' MB' : Math.round(dlPct * 0.7) + '%'));
 		} else {
 			setBar(70 + bootPct * 0.3, 'Starting the game... ' + Math.round(70 + bootPct * 0.3) + '%');
 		}
@@ -226,6 +271,7 @@ $GODOT_HEAD_INCLUDE
 		onProgress: function (current, total) {
 			if (total > 0) {
 				dlPct = Math.min(100, current / total * 100);
+				dlNow = current; dlTotal = total;
 				drawBar();
 			}
 		},
@@ -236,6 +282,18 @@ $GODOT_HEAD_INCLUDE
 		? 'Touch controls: <b>left thumb</b> = move, <b>right buttons</b> = attack / jump / block / moves.'
 		: '<b>A / D</b> or <b>Arrows</b> move &middot; <b>W</b> / <b>Up</b> jump &middot; <b>S</b> / <b>Down</b> crouch &middot; <b>F</b> block &middot; <b>Left Click</b> / <b>Space</b> attack &middot; <b>1 2 3</b> moves &middot; <b>G</b> ultimate';
 	$('tap').focus();
+	const TIPS = isTouch ? [
+		'Tip: the II button pauses - the pause menu also lists every move.',
+		'Tip: Settings > GRAPHICS > FAST or POTATO keeps older phones smooth.',
+		'Tip: the CODE button on the main menu takes secret codes.',
+		'Tip: Settings > SAVES downloads a copy of your progress.',
+	] : [
+		'Tip: Esc pauses - the pause menu also lists every move.',
+		'Tip: a controller works everywhere, menus included.',
+		'Tip: F9 in a fight opens photo mode.',
+		'Tip: Settings > GRAPHICS > FAST helps on older computers.',
+	];
+	$('loading-tip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 
 	const downloadDone = Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]).then(function () {
 		downloaded = true;
@@ -259,6 +317,18 @@ $GODOT_HEAD_INCLUDE
 		}, 250);
 		keepSaves();
 		keepAwake();
+	};
+
+	// ---------- OPTIONAL REWARD ADS (2026-12-08): OFF until there is an ad account ----------
+	// Web only, never forced: the player presses a "watch an ad" button and gets a COSMETIC reward
+	// (nothing that helps win). The game asks window.ubAds.ready, then calls window.ubAds.show(done):
+	// done(true) = the ad was watched to the end -> reward, done(false) = skipped / no ad -> nothing.
+	// To switch it on: add the ad network's script (e.g. Google H5 Games Ads: adsbygoogle.js with the
+	// publisher id, data-ad-frequency-hint) to this page and make show() call its rewarded ad
+	// (adBreak({type: 'reward', beforeReward: ..., adViewed: () => done(true), adDismissed: () => done(false)})).
+	window.ubAds = {
+		ready: false,                                   // No ad network yet: the game shows no ad button
+		show: function (done) { done(false); },
 	};
 
 	// ---------- Saves: ask the browser to keep them ----------

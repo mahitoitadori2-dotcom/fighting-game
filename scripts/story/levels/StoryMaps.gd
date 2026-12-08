@@ -161,6 +161,13 @@ const MAPS := {
 	"mech_cells":   {"bg": "mech_cells", "ground": 11, "walls": "lab", "half_width": 820.0, "music": "story_mechanists", "solid": true, "zone": "THE CELL BLOCK"},
 	"mech_yard":    {"bg": "mech_yard", "ground": 11, "walls": "lab", "half_width": 860.0, "music": "story_mechanists", "zone": "THE YARD"},
 	"mech_pit":     {"bg": "mech_pit", "ground": 25, "walls": "hellrock", "half_width": 800.0, "music": "story_mechanists", "solid": true, "zone": "THE PIT"},
+	# ----- BELLY OF THE MONSTROSITY (171-178) -----
+	"belly_sewer_end": {"bg": "belly_sewer_end", "ground": 8, "walls": "sewer", "half_width": 820.0, "music": "story_belly_figures", "solid": true, "zone": "THE SEWERS' END"},
+	"belly_stomach":   {"bg": "belly_stomach", "ground": 28, "walls": "flesh", "half_width": 1100.0, "music": "story_belly_stomach", "solid": true, "zone": "THE STOMACH",
+		"platforms": [[-620.0, 130.0, 200.0], [620.0, 130.0, 200.0]]},
+	"belly_fire":      {"bg": "belly_fire", "ground": 8, "walls": "sewer", "half_width": 760.0, "music": "story_belly_fire", "solid": true, "zone": "JESTER AND JOKER'S CAMP"},
+	"belly_halls":     {"bg": "belly_halls", "ground": 29, "walls": "storm", "half_width": 880.0, "music": "story_belly_guards", "solid": true, "zone": "THE STORM'S HALLS"},
+	"belly_post":      {"bg": "belly_post", "ground": 29, "walls": "storm", "half_width": 860.0, "music": "story_belly_guards", "zone": "THE GUARD POST"},
 	"ls_throne":    {"bg": "ls_throne", "ground": 25, "walls": "hellrock", "half_width": 820.0, "music": "story_throne", "zone": "HALCYON IN FLAMES"},
 	"orbis":        {"bg": "ord_meadow", "ground": 19, "walls": "thorn", "half_width": 840.0, "music": "story_orbis", "zone": "ORBIS TERRARUM"},
 }

@@ -537,6 +537,21 @@ Lore by the user:
   4. The rest.
   5. The films last.
 
+## Belly of the Monstrosity (levels 171-178, built 2026-12-06)
+Lore by the user (no new Storm words added). Levels: `LevelsBelly.gd`; code in `scripts/story/belly/`.
+- **171 THE SEWERS' END:** two UNNAMED FIGURES, still black (shadowed Jester + Joker, each half as strong as a regular fighter). All three heroes are there (partner + Nightmare Lord ally).
+- **172 THE STOMACH:** a wide flesh map, acid grubs + bile leeches, boss **THE SENSE** (`TheSense.gd`): an easy yellow aura that flies to the spot farthest from you, reshapes the stomach (4 ledge layouts, every 9 s) and sends acid rain.
+- **173 SEVENTY SECONDS:** escape slide (CaveSlide tier 13) with a 70.0 s clock; out of time = "TOO LATE!" and a restart.
+- **174 BY THE FIRE:** film `belly_reveal` (the floor breaks, the heroes cling to the edge, "Not so strong now, huh?", pulled up, the explosion shows Jester green + gold and Joker silver + blue). Then the fireplace chat (`BellyFire.gd`): spar with Jester or Joker (they stop at 20% of your HP; win = achievement), ask about the Storm (only brute force breaks Storm material), leave (pick who comes along).
+- **175-178 the guards:** as the Architect, the Warrior, the Nightmare Lord, then Jester or Joker (whoever you picked).
+- **Unlocks:** Jester + Joker become playable after 174; the Enlightened One after 62; maps unlock with the Story level they belong to (locked cards show "???" + a hint). `scripts/unlocks/Unlocks.gd`.
+- **Music:** story_belly_figures, story_belly_stomach, boss_the_sense, story_belly_escape, story_belly_fire, story_belly_guards, boss_jj_spar.
+- **Voice line:** `audio/voice/figure_not_so_strong.wav` is Windows TTS (Hazel), pitched down with echo (`tools/shadow_voice.js`). Swap in an ElevenLabs file with the same name to replace it.
+- **Achievements:** belly_sense, belly_sense_shapes, belly_escape, belly_escape_clean, belly_escape_spare, spar_jester, spar_joker, jj_storm_talk, jj_spin_two, jj_sticky, jj_big_laugh, jj_finale, col_20.
+- **Tested:** headless autoplay cleared all of 171-178 (the CPU won the Jester spar and took Jester along). Not seen on screen, film not watched, voice line not heard in the game.
+- **Phone touch test (2026-12-08, `?soak=phonebelly`, emulated iPhone, real taps): all PASS.** Jester + Joker: ATK, 1, 2, 3 and G each fire their move; Jester's card picks by a tap after 174; the fireplace menu (4 options) fits and is tappable; the spar shows the touch buttons and ATK hurts; LEAVE + "Joker, come with us." picked by touch; the 173 clock ticks. Fixed on the way: choice menus with 4 options ran off a 16:9 screen (options now shrink to fit the box); a beaten spar opponent's body stayed lying by the fire (the talk froze its fade).
+- **Phones:** 171 / 172 / 174 run about 17-21 fps on the emulated iPhone at FAST (below the 30 fps goal); 175-178 about 23-31; the slide 50+. See [Performance](Performance.md).
+
 ## EXTRAS (Main Menu, 2026-12-04)
 - **THEATRE:** every story film once reached, own player (pause, +-5 s, chapters, 0-9 jump, captions on/off and size, mute, auto-pause), WATCH ALL back to back.
 - **MUSIC ROOM:** every track heard (MusicLog), visualizer (BARS / RING / MIRROR, real spectrum also on web), PLAY ALL / SHUFFLE / FAVOURITES / RANDOM, play counts.

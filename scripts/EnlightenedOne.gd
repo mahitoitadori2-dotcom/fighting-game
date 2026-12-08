@@ -365,4 +365,4 @@ func _update_visuals(delta: float) -> void:
 	var sc := ed.gorilla_scale if is_gorilla() else 1.0
 	sc *= 1.0 if anim_legs else (0.88 if is_crouching else 1.0)   # Crouch: knees bend (shared animation)
 	visuals.scale = Vector2(facing * sc, sc)
-	visuals.queue_redraw()
+	redraw_visuals()

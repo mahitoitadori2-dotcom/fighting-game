@@ -733,4 +733,4 @@ func _update_visuals(delta: float) -> void:
 			punch_ext = 0.0
 	var cs := 0.88 if is_crouching else 1.0
 	visuals.scale = Vector2(facing * cs, cs)
-	visuals.queue_redraw()
+	redraw_visuals()

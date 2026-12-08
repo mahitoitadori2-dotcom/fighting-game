@@ -150,15 +150,32 @@ func _card(e: Dictionary) -> Button:
 	v.offset_bottom = -6
 	v.add_theme_constant_override("separation", 2)
 	b.add_child(v)
-	v.add_child(MapCatalog.make_preview(e, CARD))
-	var nm := UiStyle.label(String(e["name"]).to_upper() + ("   (SELECTED)" if picked else ""), 15, UiStyle.ACCENT_GREEN if picked else UiStyle.TEXT, 3)
+	var open := Unlocks.map_open(e)
+	if open:
+		v.add_child(MapCatalog.make_preview(e, CARD))
+	else:                                           # Not reached in Story Mode yet: a dark locked card
+		var dark := ColorRect.new()
+		dark.color = Color(0.05, 0.05, 0.07)
+		dark.custom_minimum_size = Vector2(CARD)
+		dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lk := UiStyle.label("?", 54, UiStyle.TEXT_DIM, 4)
+		lk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dark.add_child(lk)
+		v.add_child(dark)
+	var nm := UiStyle.label((String(e["name"]).to_upper() if open else "???") + ("   (SELECTED)" if picked else ""), 15, UiStyle.ACCENT_GREEN if picked else UiStyle.TEXT, 3)
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nm.clip_text = true
 	v.add_child(nm)
-	var src := UiStyle.label(String(e["source"]), 12, UiStyle.TEXT_DIM, 2)
+	var src := UiStyle.label(String(e["source"]) if open else Unlocks.map_hint(e), 12, UiStyle.TEXT_DIM, 2)
 	src.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(src)
-	b.pressed.connect(_show_map.bind(e))
+	if open:
+		b.pressed.connect(_show_map.bind(e))
+	else:
+		b.pressed.connect(func() -> void: SoundManager.play_sfx("ui_back", -6.0))
 	return b
 
 

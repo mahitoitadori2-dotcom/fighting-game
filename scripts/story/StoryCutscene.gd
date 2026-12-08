@@ -17,12 +17,14 @@ const DURATION := {"elevator": 6.5, "sewer_fall": 3.4, "corpse_climb": 8.0, "thr
 	"c5_intro": 6.5, "mountain_climb": 8.0, "reach_peak": 6.0, "fall_to_earth": 11.0,
 	"enl_chase": 7.5, "enl_end": 10.0,
 	"ls_capture": 13.0, "ls_timestop": 17.0, "ls_free": 8.0, "ls_bridge": 15.0,
+	"belly_reveal": 16.0,
 	"intro_walk": 4.2, "intro_fly": 4.4, "intro_fall": 3.8, "intro_gate": 4.6, "intro_boss": 4.8}
 const MUSIC := {"elevator": "story_ascent", "sewer_fall": "story_sewers", "corpse_climb": "story_ascent",
 	"throne_wake": "story_throne", "cave_roll": "story_darkcave", "void_fall": "story_void",
 	"c5_intro": "story_ascent", "mountain_climb": "story_cave", "reach_peak": "story_altar", "fall_to_earth": "menu",
 	"enl_chase": "story_chase", "enl_end": "story_altar",
-	"ls_capture": "story_last_stretch", "ls_timestop": "boss_hollow_architect", "tf_the_sun": "boss_consumer", "tf_enlightened_one": "boss_enlightened", "tf_blasphemy_caeser": "boss_caeser", "tf_forge_father": "boss_forge_father", "ls_free": "story_throne", "ls_bridge": "story_soul"}
+	"ls_capture": "story_last_stretch", "ls_timestop": "boss_hollow_architect", "tf_the_sun": "boss_consumer", "tf_enlightened_one": "boss_enlightened", "tf_blasphemy_caeser": "boss_caeser", "tf_forge_father": "boss_forge_father", "ls_free": "story_throne", "ls_bridge": "story_soul",
+	"belly_reveal": "story_belly_figures"}
 ## [start, end, title, subtitle]
 const CAPTIONS := {
 	"elevator": [[0.6, 3.2, "COLOSSEUM 2: THE ASCENT", ""], [3.4, 6.0, "THE ELEVATOR FROM HELL", "Up... out of the depths."]],
@@ -50,6 +52,8 @@ const CAPTIONS := {
 	"ls_free": [[0.5, 3.0, "THE CELLS", "He came back for them."], [4.6, 7.4, "FREE", ""]],
 	"ls_bridge": [[0.5, 3.6, "OUT OF THE FIRE", "Something builds itself, plank by plank of light."], [4.2, 7.6, "A BRIDGE INTO THE STORM", ""],
 		[8.4, 11.6, "THE LAST STRETCH", "Three of them.  One road left."], [12.0, 14.6, "TO BE CONTINUED...", ""]],
+	# Belly of the Monstrosity (BellyScenes)
+	"belly_reveal": [[0.4, 2.8, "THE SEWERS", "Almost out...  and the ground gives way."], [13.2, 15.6, "TWO STRANGERS", "Green and gold.  Silver and blue."]],
 }
 
 ## ANIMATED VIDEO versions (rendered in Blender, tools/blender/mappa_timestop.py - MAPPA-style anime):
@@ -143,7 +147,7 @@ func _ready() -> void:
 	add_child(_hint)
 	if level <= 0:
 		level = StoryProgress.current_level
-	if _video == null:
+	if _video == null and not _fetching:
 		_build_3d()
 	var m := String(MUSIC.get(kind, ""))
 	if kind.begins_with("intro_"):
@@ -199,6 +203,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _fetching:
+		_painter.queue_redraw()
+		return
 	_last_t = _t
 	_t += delta
 	if _video != null and _t > 1.0 and not _video.is_playing():
@@ -252,6 +259,19 @@ func _process(delta: float) -> void:
 		"ls_bridge":
 			if _cross(1.5):
 				SoundManager.play_sfx("holy")
+		"belly_reveal":
+			if _cross(0.5):
+				SoundManager.play_sfx("stone")
+				SoundManager.play_sfx("rumble", -2.0)
+			if _cross(1.5):
+				SoundManager.play_sfx("slam", -4.0)
+			if _cross(BellyScenes.LINE_AT):
+				SoundManager.say("figure_not_so_strong", "Not so strong now, huh?", 0.8, 0.9)
+			if _cross(10.0):
+				SoundManager.play_sfx("whoosh", -4.0)
+			if _cross(BellyScenes.BOOM_AT):
+				SoundManager.play_sfx("explosion")
+				SoundManager.play_sfx("flame", -4.0)
 	if _video != null and FILM_CUES.has(kind):
 		for c in FILM_CUES[kind]:
 			if _last_t < float(c[0]) and _t >= float(c[0]):
@@ -296,7 +316,113 @@ const FILM_CUES := {
 
 ## The film's own boss-transform version exists and may play now (not in tests).
 static func has_video(film: String) -> bool:
-	return VIDEO.has(film) and not StoryManager.autoplay and ResourceLoader.exists(String(VIDEO[film][0]))
+	return VIDEO.has(film) and not StoryManager.autoplay and (ResourceLoader.exists(String(VIDEO[film][0])) or web_films())
+
+
+# ============================================================
+# WEB FILMS (2026-12-08): the .ogv films are NOT in the web download (the pack was 133 MB, 85 MB of it
+# films, and the whole pack sits in the phone's memory). They are served next to the game in films/ and
+# fetched when one is about to play (StoryBoard starts it in the background when a level begins). Kept in
+# memory only (/tmp, not the save storage) and deleted after playing.
+# ============================================================
+const WEB_FILM_DIR := "/tmp/ubfilms/"
+static var _fetching_now := {}
+static var last_fetch_error := ""                                     # (For the web test)          # film -> HTTPRequest still running
+
+
+## True on the web build when the films come from the server.
+static func web_films() -> bool:
+	return OS.has_feature("web") and not ResourceLoader.exists(String(VIDEO["ls_timestop"][0]))
+
+
+## Where film can be played from right now: res:// (PC), the web cache, or "" (not here yet).
+static func film_path(film: String) -> String:
+	if not VIDEO.has(film):
+		return ""
+	var res := String(VIDEO[film][0])
+	if ResourceLoader.exists(res):
+		return res
+	var tmp := WEB_FILM_DIR + film + ".ogv"
+	if FileAccess.file_exists(tmp) and not _fetching_now.has(film):
+		return tmp
+	return ""
+
+
+## Every film Story level n can play (for the web prefetch).
+static func films_of_level(n: int) -> Array:
+	var lv := StoryLevels.get_level(n)
+	var out: Array = []
+	for k in ["cutscene_in", "cutscene_out"]:
+		if VIDEO.has(String(lv.get(k, ""))):
+			out.append(String(lv.get(k, "")))
+	if VIDEO.has("tf_" + String(lv.get("boss", ""))):
+		out.append("tf_" + String(lv.get("boss", "")))
+	if bool(lv.get("ls_end", false)):
+		out.append_array(["ls_free", "ls_bridge"])
+	if StoryLevels.is_stealth(n) and bool(lv.get("finale", false)) or n == 158:
+		out.append_array(["tnff_keys", "tnff_storm"])
+	return out
+
+
+## Downloads the films in the background (web only; nothing on PC). Others in the cache are dropped.
+static func prefetch(host: Node, films: Array) -> void:
+	if not web_films():
+		return
+	DirAccess.make_dir_recursive_absolute(WEB_FILM_DIR)
+	for f in DirAccess.get_files_at(WEB_FILM_DIR):
+		var name := f.get_basename()
+		if not films.has(name) and not _fetching_now.has(name):
+			DirAccess.remove_absolute(WEB_FILM_DIR + f)
+	for film in films:
+		if VIDEO.has(film) and film_path(String(film)) == "":
+			_start_fetch(host, String(film))
+
+
+static func _start_fetch(host: Node, film: String) -> HTTPRequest:
+	if _fetching_now.has(film):
+		return _fetching_now[film]
+	DirAccess.make_dir_recursive_absolute(WEB_FILM_DIR)
+	var req := HTTPRequest.new()
+	req.process_mode = Node.PROCESS_MODE_ALWAYS
+	req.download_chunk_size = 1 << 20                     # 1 MB a frame (the default 64 KB is slow on phones)
+	req.timeout = 90.0
+	host.get_tree().root.add_child(req)                     # (Survives the change to the level scene)
+	_fetching_now[film] = req
+	# (download_file does not land in the web build's file system: take the body, write it ourselves)
+	req.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_fetching_now.erase(film)
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200 and body.size() > 0:
+			var fa := FileAccess.open(WEB_FILM_DIR + film + ".ogv", FileAccess.WRITE)
+			if fa == null:
+				last_fetch_error = "FILM write failed: %s (error %d)" % [film, FileAccess.get_open_error()]
+				print(last_fetch_error)
+			else:
+				fa.store_buffer(body)
+				fa.close()
+		else:
+			last_fetch_error = "FILM fetch failed: %s (result %d, http %d, %d bytes)" % [film, result, code, body.size()]
+			print(last_fetch_error)
+		req.queue_free())
+	var base := String(JavaScriptBridge.eval("window.location.href.split('?')[0].split('#')[0].replace(/[^/]*$/, '')", true))
+	var err := req.request(base + "films/" + film + ".ogv")
+	if err != OK:
+		_fetching_now.erase(film)
+		req.queue_free()
+		return null
+	return req
+
+
+## Waits (up to secs) until film is here; starts the download if needed. Returns its path or "".
+static func fetch_film(host: Node, film: String, secs: float) -> String:
+	var p := film_path(film)
+	if p != "" or not web_films() or not VIDEO.has(film):
+		return p
+	_start_fetch(host, film)
+	var t := 0.0
+	while _fetching_now.has(film) and t < secs and is_instance_valid(host):
+		await host.get_tree().create_timer(0.1, true, false, true).timeout
+		t += 0.1
+	return film_path(film)
 
 
 ## Sounds of the animated ls_timestop film, on the film's own clock.
@@ -340,6 +466,11 @@ func _finish() -> void:
 
 func _paint() -> void:
 	var sz := _painter.size
+	if _fetching:
+		_painter.draw_rect(Rect2(Vector2.ZERO, sz), Color.BLACK)
+		var dots := ".".repeat(1 + int(Time.get_ticks_msec() / 400) % 3)
+		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.5), "LOADING" + dots, 26, Color(1, 1, 1, 0.75))
+		return
 	if _video != null:                                            # The animated film: only its few captions
 		for cap in VIDEO_CAPTIONS.get(kind, []):
 			var va := clampf((_t - float(cap[0])) / 0.4, 0.0, 1.0) * (1.0 - clampf((_t - float(cap[1]) + 0.4) / 0.4, 0.0, 1.0))
@@ -374,10 +505,21 @@ func _paint() -> void:
 func _start_video() -> void:
 	if not VIDEO.has(kind) or StoryManager.autoplay:
 		return
-	var path := String(VIDEO[kind][0])
-	if not ResourceLoader.exists(path):
+	var path := film_path(kind)
+	if path == "" and web_films():
+		_fetching = true                                          # Web: a black "loading" wait, the clock stands still
+		_wait_for_film()
 		return
-	var stream := load(path) as VideoStream
+	if path == "":
+		return
+	var stream: VideoStream = null
+	if path.begins_with("res://"):
+		stream = load(path) as VideoStream
+	else:
+		var th := VideoStreamTheora.new()
+		th.file = path
+		stream = th
+		_web_file = path
 	if stream == null:
 		return
 	var bg := ColorRect.new()                                     # Black bars if the window is not 16:9
@@ -394,6 +536,29 @@ func _start_video() -> void:
 	add_child(_video)
 	_video.play()
 	_len = float(VIDEO[kind][1]) + 1.0                            # (Ends when the film ends; this is a safety limit)
+
+
+var _fetching := false
+var _web_file := ""                                              # Web: the downloaded film, deleted afterwards
+
+
+func _wait_for_film() -> void:
+	var p := await fetch_film(self, kind, 25.0)
+	if not is_instance_valid(self) or _done:
+		return
+	_fetching = false
+	if p != "":
+		_start_video()
+		if _video != null:
+			move_child(_painter, -1)                                 # Captions over the film
+			move_child(_hint, -1)
+			return
+	_build_3d()                                                  # No film after all: the drawn version
+
+
+func _exit_tree() -> void:
+	if _web_file != "":
+		DirAccess.remove_absolute(_web_file)                     # Free the phone's memory
 
 
 ## The 3D version (Scenes3D) under the caption painter, when 3D is on.
@@ -439,6 +604,8 @@ func _paint_2d(sz: Vector2, k: float) -> void:
 			C6Cutscenes.paint(_painter, kind, sz, k, _t)
 		"ls_capture", "ls_timestop", "ls_free", "ls_bridge":
 			_paint_last(sz, k)
+		"belly_reveal":
+			BellyScenes.paint(_painter, kind, sz, k, _t)
 		"intro_walk", "intro_fly", "intro_fall", "intro_gate", "intro_boss":
 			_vgrad(Rect2(Vector2.ZERO, sz), Color(0.05, 0.04, 0.06), Color(0.2, 0.12, 0.08))   # (2D: just a backdrop)
 			_hero(Vector2(sz.x * 0.5, sz.y * 0.8), 1.8)

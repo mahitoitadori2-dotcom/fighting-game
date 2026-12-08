@@ -80,6 +80,8 @@ const STORY_ENEMIES := [
 	["s_follower_t", "Troupe Follower", "Troupe Follower", "TroupeFollower", Color(0.85, 0.15, 0.12), "story_hunt", "faith"],
 	["s_trader", "Nightmare Trader", "Trader", "NightmareTrader", Color(0.85, 0.55, 0.25), "story_hunt", "faith"],
 	["s_aristocrat", "Aristocratic Nightmare", "Aristocrat", "AristocraticNightmare", Color(1.0, 0.12, 0.10), "story_hunt", "faith"],
+	# ----- Belly of the Monstrosity (2026-12-06) -----
+	["s_stormguard", "Storm Guard", "Storm Guard", "StormGuard", Color(0.45, 0.62, 1.0), "story_belly_guards"],
 ]
 const STORY_BOSSES := [
 	["s_blinded", "The Blinded Lord", "Blinded Lord", "BlindedLord", Color(0.45, 1.0, 0.35), "boss"],
@@ -113,6 +115,8 @@ const STORY_BOSSES := [
 	["s_nlord", "The Nightmare Lord", "Nightmare Lord", "NightmareLordBoss", Color(1.0, 0.10, 0.08), "boss_nightmare_lord", "faith"],
 	["s_nslord", "The Nightmare's Lord", "Nightmare's Lord", "NightmaresLord", Color(1.0, 0.20, 0.12), "boss_nightmares_lord", "faith"],
 	["s_heart", "The Troupe's Heart", "Troupe's Heart", "TroupeHeart", Color(1.0, 0.15, 0.20), "boss_troupe_heart", "faith"],
+	# ----- Belly of the Monstrosity (2026-12-06) -----
+	["s_sense", "The Sense", "The Sense", "TheSense", Color(1.0, 0.86, 0.25), "boss_the_sense"],
 ]
 
 

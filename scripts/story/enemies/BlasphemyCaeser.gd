@@ -200,10 +200,10 @@ func finish_transform() -> void:
 func _process(delta: float) -> void:
 	if _transforming:
 		_tf_t += delta
-		visuals.queue_redraw()
+		redraw_visuals()
 	if _draw_t < DRAW_BLADE_TIME + 0.2:
 		_draw_t += delta
-		visuals.queue_redraw()
+		redraw_visuals()
 
 
 # ============================================================

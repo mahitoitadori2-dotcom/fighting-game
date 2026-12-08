@@ -2,7 +2,7 @@
 class: lore
 validity: current
 type: reference
-updated: 2026-12-02
+updated: 2026-12-06
 ---
 
 # The Storm: lore (inside the Storm, the Storm language)
@@ -18,6 +18,8 @@ All of this is the user's lore.
 - The people inside are **employees** of the Storm or **visitors**. There are high-ranking officers and **Grade Controllers** (they carry keycards).
 - The Storm has organs: **THE LIVER** (shaped like a liver, covered in places by the Storm's substance). Its control room has **IMMEDIATE SHUTDOWN** slots for three **Liver Keys**.
 - When the Liver rots, the Storm (seen from outside) loses some of its stormish substance, showing **a mix of every material squished together under its skin**.
+- **Storm material cannot be hurt by elemental or natural damage, only by BRUTE FORCE** (told by Jester and Joker by the fire, level 174, 2026-12-06). In the game it is only said, not a fight rule.
+- The guards **don't patrol the sewers**, because Jester and Joker live down there and like explosives.
 
 ## The Storm language
 Never translated in the game; players are not told what it means. Known lines:

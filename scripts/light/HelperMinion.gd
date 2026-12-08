@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	check_fall_death()
 	visuals.scale = Vector2(facing, 1.0)
-	visuals.queue_redraw()
+	redraw_visuals()
 	queue_redraw()
 
 

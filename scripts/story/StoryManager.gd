@@ -625,6 +625,10 @@ func _run() -> void:
 		await LastStretch.play(self)               # THE LAST STRETCH: the king, the rescue, the bridge into the Storm
 		if _over:
 			return
+	if bool(level.get("fireside", false)) and not _over and not BossRush.active:
+		await BellyFire.play(self)                 # BELLY OF THE MONSTROSITY: Jester + Joker by the fire
+		if _over:
+			return
 	await _level_clear()
 
 

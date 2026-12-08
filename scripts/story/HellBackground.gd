@@ -27,7 +27,8 @@ extends CanvasLayer
 	"throne", "architectium", "workshop", "golem_hall", "dark_cave", "void", "altar", "spider_lair",
 	"thornwood", "fallen_ruins", "foothills", "silk_loom", "mirror_hall", "beast_den", "gallows", "world_tree",
 	"satan_cave", "sun_peak", "sun_collapse", "ash_cathedral",
-	"demi_plains", "demi_village", "demi_ravine", "demi_grove", "demi_door") var theme := "surface":
+	"demi_plains", "demi_village", "demi_ravine", "demi_grove", "demi_door",
+	"belly_sewer_end", "belly_stomach", "belly_fire", "belly_halls", "belly_post") var theme := "surface":
 	set(v):
 		theme = v
 		if _painter != null:
@@ -110,6 +111,9 @@ func _paint_into(sz: Vector2) -> void:
 		return
 	if HuntBackdrops.handles(theme):                       # The Hunt of a Nightmare (HuntBackdrops.gd)
 		HuntBackdrops.paint(_p, theme, sz)
+		return
+	if BellyBackdrops.handles(theme):                      # Belly of the Monstrosity (BellyBackdrops.gd)
+		BellyBackdrops.paint(_p, theme, sz)
 		return
 	if MechBackdrops.handles(theme):                       # The Mechanists (MechBackdrops.gd)
 		MechBackdrops.paint(_p, theme, sz)

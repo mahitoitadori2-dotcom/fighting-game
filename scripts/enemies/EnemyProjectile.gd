@@ -241,6 +241,9 @@ func _update_drop() -> void:
 	elif look == "relic":                                  # Enlightened Chase: a falling relic shatters
 		Effects.hit_sparks(self, global_position + Vector2(0, -16), 9, 1.2)
 		SoundManager.play_sfx("stone", -6.0)
+	elif look == "acid_drop":                              # The Sense: an acid splash
+		Effects.hit_sparks(self, global_position + Vector2(0, -10), 6, 0.9)
+		SoundManager.play_sfx("splash", -8.0)
 	elif EnlightenedFx.EXPLOSIVE.has(look):                # Enlightened Chase: barrel / grenade goes BOOM
 		EnlightenedFx.blast(get_parent(), global_position, look == "holy_grenade" or (look == "relic_bomb" and _seed % 2 == 1))
 	else:
@@ -333,10 +336,21 @@ func _draw() -> void:
 			_draw_axe()
 		"hat":
 			_draw_hat()
-		"piano", "missile":
+		"piano", "missile", "acid_drop":
 			_draw_drop()
 		"chem_glob":
 			_draw_glob()
+		"bullet":                                         # BELLY OF THE MONSTROSITY: a Storm Guard's handgun round
+			draw_line(Vector2(-dir * 34.0, 0), Vector2.ZERO, Color(1.0, 0.85, 0.5, 0.45 * a), 3.0)
+			draw_rect(Rect2(Vector2(-4, -2.5), Vector2(8, 5)), Color(0, 0, 0, a))
+			draw_rect(Rect2(Vector2(-3, -1.5), Vector2(6, 3)), Color(0.95, 0.8, 0.45, a))
+		"acid":                                           # BELLY OF THE MONSTROSITY: a blob of stomach acid
+			var r := size.x * 0.5
+			draw_circle(Vector2.ZERO, r + 3.0, Color(0.10, 0.12, 0.02, a))
+			draw_circle(Vector2.ZERO, r, Color(0.75, 0.92, 0.15, a))
+			draw_circle(Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color(0.95, 1.0, 0.6, a))
+			for i in 3:
+				draw_circle(Vector2(sin(_age * 9.0 + float(i) * 2.0) * r * 0.6, r + 4.0 + float(i) * 5.0), 2.5 - float(i) * 0.6, Color(0.75, 0.92, 0.15, a * 0.7))
 		"nm_weapon":                                      # The Hunt: a thrown (burning) weapon, spinning
 			draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
 			var spin := _age * 13.0 * dir
@@ -589,6 +603,11 @@ func _draw_drop() -> void:
 		Sisyphus.draw_boulder(self, Vector2(0, y - 22.0), 22.0, _age * 5.0)
 	elif look in ["barrel", "holy_grenade", "relic", "relic_bomb"]:
 		EnlightenedFx.draw_object(self, look, Vector2(0, y - 22.0), _age * 4.0, _seed, _age)
+	elif look == "acid_drop":                              # The Sense: acid falling from the stomach's roof
+		draw_line(Vector2(0, y - 30.0), Vector2(0, y), Color(0.75, 0.92, 0.15, 0.4), 6.0)
+		draw_circle(Vector2(0, y), 15.0, Color(0.10, 0.12, 0.02))
+		draw_circle(Vector2(0, y), 12.0, Color(0.75, 0.92, 0.15))
+		draw_circle(Vector2(-4, y - 4), 4.0, Color(0.95, 1.0, 0.6))
 	else:
 		_draw_missile(Vector2(0, y))
 

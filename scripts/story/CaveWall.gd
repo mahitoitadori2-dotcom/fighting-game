@@ -30,6 +30,8 @@ const C5_WALLS := {
 	"hellrock": [Color(0.20, 0.06, 0.05), Color(0.06, 0.02, 0.02), Color(1.0, 0.45, 0.08), 3.0, Color(1.0, 0.45, 0.1)],
 	"peak": [Color(0.92, 0.88, 0.78), Color(0.62, 0.56, 0.44), Color(1.0, 0.85, 0.4), 3.0, Color(1.0, 0.9, 0.5)],
 	"cathedral": [Color(0.14, 0.10, 0.10), Color(0.04, 0.03, 0.03), Color(1.0, 0.35, 0.1), 2.5, Color(0.9, 0.3, 0.1)],
+	"flesh": [Color(0.50, 0.15, 0.18), Color(0.20, 0.04, 0.06), Color(0.30, 0.03, 0.12), 6.0, Color(0.75, 1.0, 0.25)],      # The stomach: veins, acid rim
+	"storm": [Color(0.12, 0.12, 0.15), Color(0.03, 0.03, 0.05), Color(0.02, 0.01, 0.04), 7.0, Color(0.45, 0.62, 1.0)],     # The Storm's halls: black mass seeping
 }
 
 

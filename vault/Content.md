@@ -142,6 +142,15 @@ The user chose "only buff the heroes" (the other fighters stay untouched).
 
 Achievement: "Colony Breaker, Personal Edition" (throw the Breaker). Not played by a human yet.
 
+### Jester and Joker (added 2026-12-06, Versus + Story level 178)
+- **Lore (Belly of the Monstrosity):** two humans living in the sewers under the Storm. Jester wears green + gold, Joker silver + blue; small armour fragments, regular human skin. Named for spreading havoc in the Storm. They like explosives, are agile and love flames.
+- **Unlock:** locked in Versus until you leave their fire (Story level 174). You pick one of them there; that one is your fighter in level 178.
+- **Code:** `scripts/prankster/` (Prankster.gd + Jester.gd / Joker.gd, PranksterArt.gd, PranksterGadgets.gd, PranksterFoe.gd for the Story versions), `scripts/ai/PranksterAI.gd`, numbers in `data/PranksterData.gd`. Every flame sets the target BURNING.
+- **Jester (92 HP), the trapper:** 1 Bomb Plant (up to 3, a foe near one sets it off), 2 Firecracker Hop (flips back, leaves firecrackers), 3 Flame Fan. G1 Bomb Spin, G2 Minefield (5 mines), G3 The Grand Finale (fireworks rain).
+- **Joker (95 HP), the thrower:** 1 Grenade Toss, 2 Smoke Roll (can't be hit, leaves fire), 3 Fire Wheel (2 hits, can't be stopped). G1 Sticky Bomb, G2 Bomb Spin (bigger), G3 The Big Laugh (grenades everywhere, then a blast).
+- **Achievements:** Spin Cycle (2 foes in one Bomb Spin), Stuck With It, The Big Laugh, The Grand Finale.
+- **Not balanced against the others yet** and not played by a human.
+
 ## Match extras
 
 - **Epic countdown** at the start of every Versus match: 3, 2, 1, GO!, with screen shake, flash and drum hits.
@@ -271,4 +280,4 @@ All platforms (Windows / macOS / Linux / web / phones). Checked by headless test
 - **Dialogue:** HOLD the confirm button / mouse / finger 0.8 s = skip to the next choice or the end (a "SKIPPING ||||" bar fills; a choice is never skipped or auto-picked). "Hold to skip" hint in the box.
 - **Cutscenes:** a "Press any button to skip" hint (skipping already worked, nobody knew).
 - **Pause menu > MOVES:** your character's move list with keys (Versus: your pick; Story: your hero, with a note that Story buffs it).
-- `UiStyle.focus_later` holds a weak reference (no "Lambda capture was freed" errors when a screen closes fast).
+- `UiStyle.focus_later` holds a weak reference (no "Lambda capture was freed" errors when a screen closes fast).- "Prankster" is only the internal code name for Jester + Joker's shared fighter; never show the word in the game (the user, 2026-12-06).

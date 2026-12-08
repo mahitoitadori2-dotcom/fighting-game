@@ -26,6 +26,9 @@ const PROFILES := {
 	"volcano_slave": {"f": 105.0, "wave": "saw", "dur": 0.07, "soft": 0.7, "noise": 0.2, "glide": -0.05, "sub": 0.3},    # Rough, tired, smoky
 	"kharleming_sacrifice": {"f": 620.0, "wave": "square", "dur": 0.03, "soft": 0.15, "noise": 0.35, "glide": 0.25, "sub": 0.0, "vib": 1.0},   # A metal screech
 	"stranger": {"f": 118.0, "wave": "tri", "dur": 0.075, "soft": 0.55, "noise": 0.12, "glide": 0.10, "sub": 0.3, "vib": 1.0},   # Hollow, wavering, old
+	"jester": {"f": 205.0, "wave": "tri", "dur": 0.045, "soft": 0.35, "noise": 0.04, "glide": 0.12, "sub": 0.05, "vib": 0.3},   # Quick, cheeky
+	"joker": {"f": 135.0, "wave": "pulse", "dur": 0.055, "soft": 0.5, "noise": 0.06, "glide": 0.05, "sub": 0.25},             # Dry, low, amused
+	"figure": {"f": 120.0, "wave": "sine", "dur": 0.08, "soft": 0.7, "noise": 0.15, "glide": -0.04, "sub": 0.4},               # A voice in the dark
 	"narrator": {"f": 210.0, "wave": "sine", "dur": 0.04, "soft": 0.3, "noise": 0.0, "glide": 0.0, "sub": 0.0},
 	# ----- Story bosses -----
 	"blinded_lord": {"f": 175.0, "wave": "saw", "dur": 0.06, "soft": 0.5, "noise": 0.25, "glide": 0.05, "sub": 0.0, "vib": 0.6},     # Raspy, unhinged

@@ -58,6 +58,9 @@ const MAP_TILE := {
 	"ls_plains": Color(0.36, 0.56, 0.28), "ls_farms": Color(0.70, 0.58, 0.26), "ls_gate": Color(0.36, 0.52, 0.58),
 	"ls_soul": Color(0.36, 0.24, 0.56), "ls_soul_dark": Color(0.18, 0.10, 0.26), "ls_soul_core": Color(0.52, 0.56, 0.86),
 	"ls_throne": Color(0.62, 0.22, 0.08),
+	# Belly of the Monstrosity
+	"belly_sewer_end": Color(0.16, 0.22, 0.14), "belly_stomach": Color(0.55, 0.16, 0.18), "belly_fire": Color(0.55, 0.32, 0.12),
+	"belly_halls": Color(0.16, 0.17, 0.24), "belly_post": Color(0.30, 0.30, 0.36),
 }
 ## Size of the mini enemy figure on each space (small enemies drawn bigger).
 const FIGURE_SCALE := {"nightmare_monstrosity": 0.22, "hollow_architect": 0.32, "king": 0.32, "parasite": 0.6, "kharleming": 0.75, "brute": 0.3, "hydra": 0.25, "golem": 0.36, "blinded_lord": 0.27,
@@ -67,7 +70,9 @@ const FIGURE_SCALE := {"nightmare_monstrosity": 0.22, "hollow_architect": 0.32, 
 	"ambusher": 0.45, "grin": 0.42, "pained": 0.3, "imp": 0.8, "needle": 0.36, "brothers": 0.3, "animal_lord": 0.13,
 	"executor": 0.14, "mother_nature": 0.15, "false_god": 0.12, "satan": 0.1, "the_sun": 0.11,
 	"counselor": 0.32, "camel": 0.2, "first_prime": 0.22, "enlightened_one": 0.26,
-	"tribe_master": 0.2, "last_tiger": 0.22, "tree_lord": 0.14}
+	"tribe_master": 0.2, "last_tiger": 0.22, "tree_lord": 0.14,
+	"figure_jester": 0.3, "figure_joker": 0.3, "spar_jester": 0.3, "spar_joker": 0.3, "sguard": 0.3, "sguard_rod": 0.3,
+	"sguard_blade": 0.3, "sguard_gun": 0.3, "sguard_heavy": 0.3, "acid_grub": 0.55, "bile_leech": 0.65, "the_sense": 0.36}
 ## Board page per Colosseum: title, board gradient, boss label colour. Tile colours and the
 ## zone labels come from each level's map (MAP_TILE / StoryLevels.MAPS "zone").
 const PAGES := {
@@ -103,6 +108,8 @@ const PAGES := {
 		"board": [Color(0.32, 0.12, 0.05), Color(0.10, 0.06, 0.10)], "boss_label": Color(1.0, 0.55, 0.3)},
 	17: {"title": "STORY MODE  -  THE LAST STRETCH",
 		"board": [Color(0.20, 0.30, 0.22), Color(0.14, 0.10, 0.24)], "boss_label": Color(0.75, 0.70, 1.0)},
+	20: {"title": "STORY MODE  -  BELLY OF THE MONSTROSITY",
+		"board": [Color(0.40, 0.08, 0.10), Color(0.10, 0.12, 0.08)], "boss_label": Color(1.0, 0.86, 0.25)},
 	14: {"title": "STORY MODE  -  THE ABANDONED TOWN",
 		"board": [Color(0.40, 0.26, 0.14), Color(0.16, 0.08, 0.06)], "boss_label": Color(1.0, 0.86, 0.55)},
 }
@@ -668,6 +675,7 @@ func _on_play() -> void:
 		await pick.chosen
 		_refresh_ui()
 	var cs := String(StoryLevels.get_level(_pawn_space).get("cutscene_in", ""))
+	StoryCutscene.prefetch(self, StoryCutscene.films_of_level(_pawn_space))    # Web: this level's films start downloading now
 	var art: Script = StoryLevels.hero_art(StoryLevels.hero_of(_pawn_space))
 	if cs != "":
 		# Level with its own intro cutscene (Elevator from Hell, falling into the Sewers)
@@ -1040,6 +1048,20 @@ func _draw_scenery_n(r: Rect2) -> void:
 		# Furnace glow (bottom right) + rune circle (top right)
 		c.draw_circle(r.position + Vector2(r.size.x * 0.6, r.size.y * 0.86), 40.0 + 4.0 * sin(_t * 3.0), Color(1.0, 0.5, 0.1, 0.3))
 		c.draw_arc(r.position + Vector2(r.size.x * 0.72, r.size.y * 0.42), 40.0, 0.0, TAU, 24, Color(0.4, 0.85, 1.0, 0.5 + 0.3 * sin(_t * 2.0)), 4.0, FighterArt.AA)
+	elif _page >= StoryLevels.BELLY_PART:
+		# Belly of the Monstrosity: ribs of flesh, a yellow aura drifting, a little fire with two flags
+		for k in 7:
+			var rx := r.position.x + r.size.x * (0.06 + 0.14 * float(k))
+			c.draw_arc(Vector2(rx, r.position.y + r.size.y * 0.95), r.size.y * 0.8, -PI * 0.62, -PI * 0.38, 12, Color(0.75, 0.25, 0.28, 0.35), 10.0)
+		var sp := r.position + Vector2(r.size.x * (0.62 + 0.06 * sin(_t * 0.7)), r.size.y * (0.30 + 0.04 * sin(_t * 1.3)))
+		c.draw_circle(sp, 34.0, Color(1.0, 0.86, 0.25, 0.18))
+		c.draw_circle(sp, 14.0, Color(1.0, 0.95, 0.6, 0.55))
+		var fp := r.position + Vector2(r.size.x * 0.84, r.size.y * 0.84)
+		c.draw_circle(fp, 26.0 + 3.0 * sin(_t * 9.0), Color(1.0, 0.5, 0.15, 0.30))
+		c.draw_colored_polygon(PackedVector2Array([fp + Vector2(-8, 0), fp + Vector2(0, -20), fp + Vector2(8, 0)]), Color(1.0, 0.7, 0.25, 0.8))
+		c.draw_rect(Rect2(fp + Vector2(-40, -36), Vector2(10, 8)), Color(0.2, 0.6, 0.25, 0.7))
+		c.draw_rect(Rect2(fp + Vector2(30, -36), Vector2(10, 8)), Color(0.25, 0.42, 0.9, 0.7))
+		c.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.88, r.size.x, r.size.y * 0.12), Color(0.55, 0.85, 0.12, 0.25))
 	elif _page >= StoryLevels.MECH_PART:
 		# The Mechanists: cell bars, a torture chair under a lamp, a green sewer glow below
 		for k in 12:

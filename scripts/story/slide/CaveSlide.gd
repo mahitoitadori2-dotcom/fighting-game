@@ -49,6 +49,10 @@ const TIERS := {
 	12: {"len": 52000.0, "speed": 770.0, "sky": [Color(0.03, 0.05, 0.03), Color(0.08, 0.14, 0.08)], "rock": Color(0.14, 0.16, 0.13),
 		"glow": Color(0.5, 1.0, 0.45), "music": "boss_storm_finger", "run": true, "storm": true, "sewer": true,
 		"pool": ["rock", "wall", "gap", "ceil", "wall_ceil", "gap_ceil", "rock_ceil", "long_ceil", "double", "wall", "spikes"]},
+	# BELLY OF THE MONSTROSITY, level 173: 70.0 SECONDS to get out of the stomach - the acid floods in behind you.
+	13: {"len": 44000.0, "speed": 740.0, "sky": [Color(0.10, 0.02, 0.03), Color(0.26, 0.06, 0.07)], "rock": Color(0.38, 0.12, 0.14),
+		"glow": Color(0.78, 1.0, 0.25), "music": "story_belly_escape", "run": true, "acid": true, "clock": 70.0,
+		"pool": ["rock", "wall", "gap", "ceil", "wall_ceil", "gap_ceil", "rock_ceil", "double", "wall", "spikes"]},
 	# Level 80, phase 3: sliding down through the mountain - THE STORM chases you (like the Magma Run).
 	11: {"len": 30000.0, "speed": 660.0, "sky": [Color(0.04, 0.05, 0.09), Color(0.10, 0.12, 0.20)], "rock": Color(0.16, 0.16, 0.20),
 		"glow": Color(0.6, 0.8, 1.0), "music": "boss_storm_finger", "run": true, "storm": true,
@@ -124,6 +128,7 @@ var _atk_cd := 0.0
 var _fight_x := -1.0                  # Level 70: the slide stops here for the waves
 var _resumed := false
 var _white := 0.0                     # The white wall: the screen fades to white
+var clock := -1.0                     # Level 173: seconds left to get out (-1 = no clock)
 
 var _ui: CanvasLayer
 var _hud: Control
@@ -138,6 +143,8 @@ func _ready() -> void:
 		tier = 11 if OrbisTalk.storm_phase >= 3 else 10
 	elif StoryLevels.colosseum_of(level_n) == StoryLevels.MECH_PART:
 		tier = 12
+	elif StoryLevels.colosseum_of(level_n) == StoryLevels.BELLY_PART:
+		tier = 13
 	elif StoryLevels.colosseum_of(level_n) == StoryLevels.ROAD_PART:
 		tier = clampi(level_n - StoryLevels.first_of(StoryLevels.ROAD_PART) + 7, 7, 9)
 	elif StoryLevels.colosseum_of(level_n) == StoryLevels.RUN_PART:
@@ -148,6 +155,7 @@ func _ready() -> void:
 	hero = StoryLevels.hero_of(level_n)
 	_cfg = ROAD_TIERS[tier] if ROAD_TIERS.has(tier) else TIERS[tier]
 	_len = float(_cfg["len"])
+	clock = float(_cfg.get("clock", -1.0))
 	run = bool(_cfg.get("run", false))
 	road = bool(_cfg.get("road", false))
 	_down = bool(_cfg.get("down", false))
@@ -325,6 +333,9 @@ func _intro() -> void:
 	if tier == 12:                                           # THE MECHANISTS: the escape into the sewers
 		title = String(StoryLevels.get_level(level_n).get("title", "THE ESCAPE"))
 		line = "The alarm is screaming. The Storm's guards pour in behind you.  RUN."
+	if tier == 13:                                           # BELLY OF THE MONSTROSITY: out of the stomach
+		title = String(StoryLevels.get_level(level_n).get("title", "SEVENTY SECONDS"))
+		line = "The Sense is dead and the stomach is closing.  70.0 seconds.  RUN."
 	_show("LEVEL %d:  %s" % [level_n, title], keys + "\n" + line)
 	await get_tree().create_timer(2.8).timeout
 	_hide()
@@ -371,6 +382,12 @@ func _finish() -> void:
 			Achievements.unlock("road_swordsman")
 		if level_n == StoryLevels.last_of(StoryLevels.ROAD_PART):
 			Achievements.unlock("col_%d" % StoryLevels.ROAD_PART)
+	elif tier == 13:                                       # BELLY OF THE MONSTROSITY: out of the stomach
+		Achievements.unlock("belly_escape")
+		if flawless and caught == 0:
+			Achievements.unlock("belly_escape_clean")
+		if clock >= 10.0:
+			Achievements.unlock("belly_escape_spare")
 	elif tier == 12:                                       # THE MECHANISTS: out of the prison
 		Achievements.unlock("mech_escape")
 		if flawless and caught == 0:
@@ -551,6 +568,21 @@ func _caught() -> void:
 		print("CAVES autoplay: CAUGHT at %d" % int(px))
 
 
+## Level 173: the 70 seconds are over - the stomach closes. The level starts again.
+func _out_of_time() -> void:
+	if StoryManager.autoplay:                              # Tests: note it, keep sliding
+		print("CAVES autoplay: level %d OUT OF TIME at %d / %d" % [level_n, int(px), int(_len)])
+		return
+	_done = true
+	_shake = 20.0
+	SoundManager.stop_music()
+	SoundManager.play_sfx("splash")
+	SoundManager.play_sfx("rumble")
+	_show("TOO LATE!", "The stomach closes around you.")
+	await get_tree().create_timer(2.4).timeout
+	get_tree().reload_current_scene()
+
+
 ## Level 70: the slide stops; the 3 waves are a normal Story fight (StoryArena).
 func _stop_for_fight() -> void:
 	_done = true
@@ -642,6 +674,10 @@ func _process(delta: float) -> void:
 			_run(delta)
 		if run and not _done:
 			_hunt(delta)
+		if clock > 0.0 and not _done:
+			clock = maxf(clock - delta, 0.0)
+			if clock <= 0.0:
+				_out_of_time()
 	var target := Vector2(px - get_viewport_rect().size.x * 0.32, floor_y(px) - get_viewport_rect().size.y * 0.60)
 	_cam = target if _t < 0.1 else _cam.lerp(target, minf(delta * 6.0, 1.0))
 	queue_redraw()
@@ -1067,8 +1103,9 @@ func _draw_hunters(x0: float) -> void:
 	if hx < x0 - 400.0:
 		return
 	var storm := bool(_cfg.get("storm", false))                 # Level 80: the STORM itself, not lava
-	var lava := Color(0.16, 0.17, 0.27) if storm else Color(1.0, 0.42, 0.08)
-	var hot := Color(0.75, 0.88, 1.0) if storm else Color(1.0, 0.85, 0.35)
+	var acid := bool(_cfg.get("acid", false))                   # Level 173: the stomach's acid
+	var lava := Color(0.16, 0.17, 0.27) if storm else (Color(0.55, 0.78, 0.10) if acid else Color(1.0, 0.42, 0.08))
+	var hot := Color(0.75, 0.88, 1.0) if storm else (Color(0.88, 1.0, 0.45) if acid else Color(1.0, 0.85, 0.35))
 	var front := PackedVector2Array()
 	var back := hx - 2600.0
 	front.append(Vector2(back, floor_y(back) + 200.0))
@@ -1081,6 +1118,12 @@ func _draw_hunters(x0: float) -> void:
 	var edge := front.slice(1, front.size() - 1)
 	draw_polyline(edge, hot, 6.0)
 	draw_circle(Vector2(hx, floor_y(hx) - TUNNEL_H * 0.5), 300.0, Color(0.6, 0.75, 1.0, 0.10) if storm else Color(1.0, 0.4, 0.1, 0.10))
+	if acid:                                                 # Bubbles in the acid
+		for k in 6:
+			var bx := hx - 60.0 - float(k) * 90.0
+			var by := floor_y(bx) - 30.0 - fmod(_t * 160.0 + float(k) * 70.0, TUNNEL_H * 0.8)
+			draw_circle(Vector2(bx + 12.0 * sin(_t * 4.0 + float(k)), by), 10.0 + float(k % 3) * 4.0, Color(0.85, 1.0, 0.4, 0.55))
+		return
 	if storm:                                                # Lightning inside the Storm's front
 		for k in 3:
 			if fmod(_t * 3.0 + float(k) * 0.7, 1.0) < 0.3:
@@ -1204,5 +1247,11 @@ func _draw_hud() -> void:
 		var warn := gap < 350.0 and fmod(_t, 0.4) < 0.2
 		FighterArt.label(c, br.position + Vector2(bw * 0.5, -12.0), "THE FLOOD IS RIGHT BEHIND YOU!" if warn else "THE HUNT: %d m behind" % int(gap / 10.0), 15,
 			Color(1.0, 0.4, 0.3) if gap < 350.0 else Color(1.0, 0.8, 0.6))
+	if clock >= 0.0:                                         # Level 173: THE CLOCK
+		var low := clock < 15.0
+		var col := Color(1.0, 0.3, 0.2) if low else Color(0.85, 1.0, 0.4)
+		if low and fmod(_t, 0.5) < 0.25:
+			col = Color(1, 1, 1)
+		FighterArt.label(c, Vector2(c.size.x - 110.0, 52.0), "%.1f" % clock, 40, col)
 	if _white > 0.0:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(1, 1, 1, _white))

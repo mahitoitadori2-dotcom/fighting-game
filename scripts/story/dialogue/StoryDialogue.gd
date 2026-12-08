@@ -121,6 +121,24 @@ const OPENING := {
 		["architect", "I freed them. That's what I told myself. Heaven or Hell, as long as they were out."],
 		["architect", "I never asked if they wanted to go."]],
 	147: [["narrator", "The bottom of his soul. A core of blue light. And in front of it, someone wearing his face."]],
+	# ----- BELLY OF THE MONSTROSITY (lore by the user, 2026-12-06) -----
+	171: [["narrator", "The sewers under the Storm's prison. Behind you the alarm fades. Ahead, the tunnel ends."],
+		["nightmare_lord", "Something is burning down there. Somebody made a fire."],
+		["P", "Guards?"],
+		["nightmare_lord", "Guards do not sit by fires in sewers."],
+		["figure", "..."]],
+	172: [["H", "Past that grate... the walls are soft. And warm."],
+		["P", "And they're MOVING."],
+		["nightmare_lord", "We are inside something. Keep your feet out of the green."]],
+	174: [["narrator", "A fire in the dark of the sewers. Crates all around it. Most of them say DANGER."]],
+	175: [["architect", "They strapped me to their chair. They tried to pull me apart."],
+		["architect", "My turn."]],
+	176: [["warrior", "A small cell. A yard full of inmates. A pit."],
+		["warrior", "I remember every guard who watched."]],
+	177: [["firelord", "Explosives, they say. I prefer fire."],
+		["firelord", "We will see which of the two the guards fear more."]],
+	178: [["H", "Havoc in the Storm. That's the name."],
+		["H", "Time to earn it."]],
 }
 ## THE LAST STRETCH: the Nightmare Lord LEFT at the end of The True Hunt -> he comes back at the start of 139.
 const NL_RETURN := [
@@ -131,6 +149,8 @@ const NL_RETURN := [
 
 ## After the boss is dead (after its death scene / before the finale cutscene).
 const AFTER := {
+	172: [["P", "It's closing! The whole thing is closing!"],
+		["nightmare_lord", "Then we RUN."]],
 	# The First Prime falls: he finally SHOWS that he is scared
 	56: [["enlightened", "No... no, no, NO. He was my strongest!"],
 		["enlightened", "Who is left?! Who stands between me and YOU?"],
@@ -168,6 +188,9 @@ const STORM := {
 }
 
 const BOSS := {
+	# ----- Belly of the Monstrosity -----
+	172: [["narrator", "A yellow light drifts out of the folds. Wherever it turns, the stomach moves."],
+		["the_sense", "*a hum, everywhere at once*"]],
 	# ----- Colosseum 1 -----
 	6: [["blinded_lord", "Who dares crawl into MY pit...?"],
 		["H", "Someone who has been crawling for too long."],
@@ -248,6 +271,7 @@ const NAMES := {
 	"judge": "THE OLDEST JUDGE", "shopkeeper": "THE SHOPKEEPER", "young_guard": "THE YOUNGEST GUARD",
 	"tw_woman": "A TOWNSWOMAN", "tw_farmer": "A FARMER", "tw_child": "A CHILD", "tw_baker": "THE SUN-BAKER",
 	"nightmare_lord": "THE NIGHTMARE LORD", "king": "THE KING OF HALCYON", "hollow_architect": "THE HOLLOW ARCHITECT",
+	"jester": "JESTER", "joker": "JOKER", "figure": "???", "the_sense": "THE SENSE",
 }
 ## Townsfolk: their look (OrdArt.villager) and voice.
 const TOWN_LOOK := {"baker": 0, "washerwoman": 1, "guard": 3, "elder": 4, "farmer": 2, "child": 5,
@@ -258,7 +282,8 @@ const TOWN_VOICE := {"baker": "town_m", "washerwoman": "town_f", "guard": "town_
 
 ## Portrait scale (portraits are drawn feet-at-origin; this makes them ~230 px tall).
 const SCALE := {"judge": 1.8, "shopkeeper": 1.8, "young_guard": 1.8, "tw_baker": 1.8, "tw_woman": 1.8, "tw_farmer": 1.8, "tw_child": 1.5, "nightmare_lord": 1.9, "king": 1.75, "hollow_architect": 1.9, "storm": 1.0, "trainer": 1.75, "baker": 1.8, "washerwoman": 1.8, "guard": 1.8, "elder": 1.8, "farmer": 1.8, "child": 1.5, "volcano_slave": 1.9, "kharleming_sacrifice": 3.4, "stranger": 1.85, "warrior": 1.9, "architect": 1.9, "enlightened": 1.9, "architect_chorus": 0.42, "blasphemy_caeser": 0.78,
-	"forge_mother": 0.74, "arch_golem": 0.7, "void_massacre": 0.56, "needle": 1.6, "brothers": 1.5, "first_prime": 1.15}
+	"forge_mother": 0.74, "arch_golem": 0.7, "void_massacre": 0.56, "needle": 1.6, "brothers": 1.5, "first_prime": 1.15,
+	"jester": 1.85, "joker": 1.85, "figure": 1.85, "firelord": 1.9}
 
 
 ## The lines for a level ("opening" / "boss"), speakers resolved to real ids. [] = no dialogue.
@@ -648,6 +673,8 @@ static func draw_stranger(c: CanvasItem, t: float) -> void:
 
 
 static func name_of(id: String) -> String:
+	if id == "firelord":
+		return "THE NIGHTMARE LORD"
 	if id == "warrior" or id == "architect":
 		return StoryLevels.hero_name(id)
 	return String(NAMES.get(id, id.to_upper().replace("_", " ")))
@@ -655,6 +682,8 @@ static func name_of(id: String) -> String:
 
 ## Which voice blip a speaker uses (Blips.PROFILES).
 static func blip_of(id: String) -> String:
+	if id == "firelord":
+		return "satan"
 	if TOWN_VOICE.has(id):
 		return String(TOWN_VOICE[id])
 	return id if Blips.PROFILES.has(id) else "narrator"
@@ -686,8 +715,14 @@ static func draw_portrait(c: CanvasItem, id: String, t: float) -> void:
 			OrdArt.villager(c, int(TOWN_LOOK[id]), t)
 		"judge", "shopkeeper", "young_guard":
 			TownArt.npc(c, id, t)
-		"nightmare_lord":
+		"nightmare_lord", "firelord":
 			FireLordArt.draw_portrait(c, t)
+		"jester", "joker":
+			PranksterArt.draw_portrait(c, id, t)
+		"figure":
+			PranksterArt.draw(c, "jester", {"t": t, "pose": "idle", "shadow": true})
+		"the_sense":
+			TheSense.draw_aura(c, {"t": t, "pose": "idle"})
 		"king":
 			HalcyonKing.draw_portrait(c, t)
 		_:

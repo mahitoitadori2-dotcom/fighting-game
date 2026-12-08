@@ -22,7 +22,10 @@ static func arena_entry(id: String) -> Dictionary:
 
 
 static func selected_arena_entry() -> Dictionary:
-	return arena_entry(selected_arena)
+	var e := arena_entry(selected_arena)
+	if not Unlocks.map_open(e):                     # Not reached in Story Mode yet: the Test Arena
+		return MapCatalog.entries()[0]
+	return e
 
 
 func _ready() -> void:

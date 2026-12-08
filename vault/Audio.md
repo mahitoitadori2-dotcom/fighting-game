@@ -75,6 +75,9 @@ Older notes (placeholders):
   - `boss_falsegod` (twisted carnival waltz of fire), `boss_satan` (infernal choir), `boss_sun` (radiant holy choir), `boss_consumer` (the Sun's theme collapsing, plays in phase 2)
 - **Child Wielding Needle voice lines:** "Shaw!", "Adino!", "Guarana!" and "Get Good". They use text-to-speech (high child's voice) until you add recordings to `audio/voice/` named `needle_shaw`, `needle_adino`, `needle_guarana` and `needle_getgood` (.ogg / .wav / .mp3).
 
+- **Belly of the Monstrosity (added 2026-12-06):** `story_belly_figures` (the film + 171), `story_belly_stomach`, `boss_the_sense`, `story_belly_escape` (the 70 s slide), `story_belly_fire` (the fireplace), `story_belly_guards` (175-178), `boss_jj_spar` (the spars). Pieces in `tools/music_pieces.js`.
+- **"Not so strong now, huh?"** (`audio/voice/figure_not_so_strong.wav`, the film before 174): Windows TTS (Hazel, the only voice installed), pitched down to 0.80, low-pass + echo by `tools/shadow_voice.js`. Replace it with an ElevenLabs (or any) recording of the same name.
+
 The list of file names is in `audio/AUDIO_FILES.txt`.
 
 ## Replace a placeholder

@@ -30,6 +30,7 @@ const FAMILY := {
 	"ls_plains": "forest", "ls_farms": "forest", "ls_gate": "metal", "ls_soul": "void", "ls_soul_dark": "void",
 	"ls_soul_core": "void", "ls_throne": "lava",
 	"mech_cells": "metal", "mech_yard": "metal", "mech_pit": "metal",
+	"belly_sewer_end": "cave", "belly_stomach": "lava", "belly_fire": "cave", "belly_halls": "metal", "belly_post": "metal",
 }
 
 

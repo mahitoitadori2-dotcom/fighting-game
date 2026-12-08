@@ -20,6 +20,7 @@ var _start_ms := 0
 
 
 func _ready() -> void:
+	Unlocks.ignore_locks = true                         # Sweep: every map + character open
 	if get_parent() != get_tree().root or name != "GameSweep":
 		# Launched as the main scene: move a fresh copy to the root (survives scene changes)
 		var s := Node.new()
@@ -192,6 +193,19 @@ func _run() -> void:
 			if String(StoryLevels.get_level(n).get("boss", "")) != "":
 				StoryManager.boss_retry = n
 				await _test("truehunt boss %d" % n, "res://scenes/StoryArena.tscn", 20.0)
+	if only == "" or only == "belly":
+		# BELLY OF THE MONSTROSITY (171-178): the figures, the stomach + The Sense (also from the checkpoint),
+		# the 70-second slide, the fire (spar + ask + leave), the guards (Architect, Warrior, NL, Jester/Joker)
+		for n in range(LevelsBelly.FIRST, LevelsBelly.LAST + 1):
+			StoryProgress.current_level = n
+			StoryManager.boss_retry = 0
+			var sc := "res://scenes/CaveSlide.tscn" if StoryLevels.is_slide(n) else "res://scenes/StoryArena.tscn"
+			var secs := 75.0 if n == 173 else (100.0 if n == 174 else 70.0)
+			await _test("belly %d %s" % [n, String(StoryLevels.get_level(n).get("title", ""))], sc, secs)
+			if String(StoryLevels.get_level(n).get("boss", "")) != "":
+				StoryProgress.current_level = n
+				StoryManager.boss_retry = n
+				await _test("belly boss %d" % n, "res://scenes/StoryArena.tscn", 70.0)
 	await _test("menu MainMenu (end)", "res://scenes/MainMenu.tscn", 4.0)
 	print("MEM at end: %d MB" % int(OS.get_static_memory_usage() / 1048576))
 	print("SWEEP DONE")

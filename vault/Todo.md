@@ -10,6 +10,9 @@ Back to [Summary](SUMMARY.md). Large plans are in the [Roadmap](Roadmap.md).
 
 ## Testing
 
+- [ ] **Play BELLY OF THE MONSTROSITY yourself (171-178, added 2026-12-06).** Only the CPU played it, headless. Check: the black figures in 171, The Sense's reshaping, the 70 s slide is fair, the `belly_reveal` film and the voice line (Windows TTS for now; drop an ElevenLabs file at `audio/voice/figure_not_so_strong.wav` to replace it), the fireplace menu, Jester / Joker in 178 and in Versus. See [Story Mode](StoryMode.md).
+- [ ] **Phones: 171 / 172 / 174 run about 17-21 fps on FAST** (emulated iPhone), below the 30 fps goal. See [Performance](Performance.md).
+
 - [ ] **Play THE MECHANISTS yourself (159-170).** All six songs are charted (done). Still unseen / unheard: the singing voices, the glitch in rip_3, the guards' chatter, the two films (`mech_capture` before 159, `mech_escape` before 170). See [Story Mode](StoryMode.md).
 
 - [ ] **Play THE NEED FOR FREEDOM yourself (149-158, added 2026-12-02).** The 3D stealth engine was only played by a teleporting bot, headless, never seen on screen. Check: camera + controls (keyboard, controller, phone), are guards too sharp / too blind (vision 12-15 m, suspicion speeds in `StealthLand.perceive`), do the rooms and furniture look right, the loadout screen, the SWITCH and the A+W+N shutdown in 158. See [Story Mode](StoryMode.md).
@@ -35,6 +38,8 @@ Back to [Summary](SUMMARY.md). Large plans are in the [Roadmap](Roadmap.md).
 - [ ] **Fight Kokusen yourself** (Character Select > Enemy Test): is 2500 HP too long a fight? Are Meteor Rain and Closed World fair to dodge? Does flight feel good against every fighter (especially the flying APHA Architect)?
 - [ ] Play the 3 Fights-mode bosses yourself and tune them (`HP`, pattern cooldowns and damage, `phase2_*` in `scripts/enemies/bosses/`).
 - [ ] Check whether Kharlemings can still stand on top of each other on level 5 (their name tags overlap).
+- [ ] **Web (2026-12-08): on a real phone, check the new start page, how long the download takes on mobile data, and that the story films load before their cutscene** (they now download per level, not with the game). See [Performance](Performance.md).
+- [ ] **Reward ads (web): waiting on the user** - an ad account in the user's own name (e.g. Google H5 Games Ads) and which cosmetic an ad should give. The hook is built (`window.ubAds`, `WebAds.gd`), switched off.
 - [ ] Test on a real iPhone 13: loading, touch controls, and audio after the tap.
 - [ ] **Web on phones: check the page no longer reloads by itself** (reported 2026-11-09: it reloaded 1-3 minutes after opening). Play 5+ minutes on a phone, through several Story areas. See [Performance](Performance.md).
 - [ ] Play the new Story levels (5, 7, 11, 14, 18, 21-23, 25, 33) and tune the new soldier weapons (`ArmedSoldier.gd`: HP per weapon, `FRONT_GUARD` of the great shield, arrow damage).

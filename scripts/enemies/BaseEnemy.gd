@@ -325,7 +325,7 @@ func _update_visuals(delta: float) -> void:
 		visuals.modulate = Color.WHITE
 	visuals.scale = Vector2(facing, 1.0)                 # Always uniform: never squashed
 	if OptimizationManager.on_screen(global_position, 220.0):
-		visuals.queue_redraw()                           # Culling: no redraw while off-screen
+		redraw_visuals()                           # Culling: no redraw while off-screen
 
 
 # ============================================================

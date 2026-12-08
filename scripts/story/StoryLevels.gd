@@ -40,7 +40,7 @@ extends RefCounted
 
 const PLAYER_CHARACTER := "warrior"      # Story Mode is Warrior only (Colosseums 1-3)
 ## Levels per Colosseum. Colosseums past this list (not made yet) use DEFAULT_SIZE.
-const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10, 10, 12] # 19th = THE MECHANISTS (159-170) - 18th = THE NEED FOR FREEDOM (149-158) - 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
+const COLOSSEUM_SIZES := [6, 9, 11, 8, 16, 12, 1, 3, 1, 3, 1, 3, 6, 1, 29, 28, 10, 10, 12, 8] # 20th = BELLY OF THE MONSTROSITY (171-178) - 19th = THE MECHANISTS (159-170) - 18th = THE NEED FOR FREEDOM (149-158) - 17th = THE LAST STRETCH (139-148) - 16th = THE TRUE HUNT (111-138) - 15th = THE HUNT OF A NIGHTMARE (82-110) - 14th = THE ABANDONED TOWN (81) - 13th = ORBIS TERRARUM (75-80) - 12th = THE ROAD TO PEACE (72-74) - 11th = TERRA ORDINARIORUM (71) - 6th = THE ENLIGHTENED CHASE (51-62), 7th = DEMILAND (63), 8th = THE CAVES (64-66), 9th = TERRA CRATERUM (67), 10th = THE MAGMA RUN (68-70)
 const DEFAULT_SIZE := 6
 
 ## Weapon variants of the soldier enemies (ArmedSoldier kit): id -> [base id, weapon].
@@ -68,7 +68,7 @@ static var LEVELS: Dictionary = _all_levels()
 
 static func _all_levels() -> Dictionary:
 	var all := {}
-	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS, LevelsFreedom.LEVELS, LevelsMechanists.LEVELS]:
+	for part: Dictionary in [LevelsColosseums.LEVELS, LevelsJourney.LEVELS, LevelsHunt.LEVELS, LevelsTrueHunt.LEVELS, LevelsLastStretch.LEVELS, LevelsFreedom.LEVELS, LevelsMechanists.LEVELS, LevelsBelly.LEVELS]:
 		all.merge(part)
 	return all
 
@@ -114,6 +114,9 @@ const FREEDOM_PART := 18
 ## THE MECHANISTS: the part after The Need For Freedom (159-170): the Architect's torture (RHYTHM,
 ## RhythmLevel.tscn), the Warrior's inmate fights, the Nightmare Lord's sewers (3D, SewerLand.tscn), the escape slide.
 const MECH_PART := 19
+## BELLY OF THE MONSTROSITY: the part after The Mechanists (171-178): the Unnamed Figures, the stomach and
+## THE SENSE, the 70-second escape, Jester and Joker by the fire, then the guards (LevelsBelly.gd, scripts/story/belly/).
+const BELLY_PART := 20
 ## Level 80: THE STORM ATTACKS (after all the lessons) - one level in five phases (OrbisTalk / CaveSlide /
 ## StoryArena chained by OrbisTalk.storm_phase): the table, the breaking bridge, the dead town, the cave
 ## slide with the Storm behind you, then possessed corpses + THE STORM HAND.
@@ -123,6 +126,8 @@ const STORM_LEVEL := 80
 static func part_name(c: int) -> String:
 	if c == Madness.PART:
 		return "MADNESS"
+	if c == BELLY_PART:
+		return "BELLY OF THE MONSTROSITY"
 	if c == MECH_PART:
 		return "THE MECHANISTS"
 	if c == FREEDOM_PART:
@@ -283,6 +288,8 @@ static func hero_of(n: int) -> String:
 	if h == "madness":                                # MADNESS: any roster fighter but APHA (your pick)
 		Madness.load_data()
 		return Madness.hero
+	if h == "jj":                                      # BELLY OF THE MONSTROSITY: Jester or Joker (picked by the fire)
+		return StoryProgress.jj_hero if StoryProgress.jj_hero != "" else "jester"
 	if h == "ext":                                     # Boss extensions: Warrior OR Architect (picked in the menu)
 		return StoryProgress.ext_hero if StoryProgress.ext_hero != "" else PLAYER_CHARACTER
 	return h
@@ -377,6 +384,14 @@ static func weapon_of(id: String) -> String:
 static func enemy_script(id: String) -> Script:
 	if id.begins_with("inmate"):
 		return Inmate
+	if id.begins_with("figure_") or id.begins_with("spar_"):
+		return PranksterFoe
+	if id.begins_with("sguard"):
+		return StormGuard
+	if id == "acid_grub" or id == "bile_leech":
+		return StomachDweller
+	if id == "the_sense":
+		return TheSense
 	match base_id(id):
 		"brute":
 			return DemonBrute
@@ -584,6 +599,15 @@ static func enemy_script(id: String) -> Script:
 
 ## Draws an enemy's portrait (weapon variants included) at the canvas' current transform.
 static func draw_portrait(c: CanvasItem, id: String, t: float) -> void:
+	if id.begins_with("figure_") or id.begins_with("spar_"):           # Jester / Joker (shadow or revealed)
+		PranksterArt.draw(c, "joker" if id.ends_with("joker") else "jester", {"t": t, "pose": "idle", "shadow": id.begins_with("figure_")})
+		return
+	if id.begins_with("sguard"):                                       # The Storm's guards: each with its weapon
+		StormGuard.draw_guard(c, {"t": t, "pose": "idle", "kind": StormGuard.make(id).kind, "seed": 3})
+		return
+	if id == "bile_leech":
+		StomachDweller.draw_dweller(c, {"t": t, "pose": "idle", "kind": "leech"})
+		return
 	var art := enemy_script(id)
 	var w := weapon_of(id)
 	if w != "":
@@ -613,6 +637,14 @@ static func tile_enemy(n: int) -> String:
 
 ## Enemy factory (all are BaseEnemy / SimpleEnemy: same system as Rotor & co).
 static func make_enemy(id: String) -> BaseEnemy:
+	if id.begins_with("figure_") or id.begins_with("spar_"):   # BELLY OF THE MONSTROSITY: Jester + Joker
+		return PranksterFoe.make(id)
+	if id.begins_with("sguard"):                         # ...the Storm's guards
+		return StormGuard.make(id)
+	if id == "acid_grub" or id == "bile_leech":          # ...the things in the stomach
+		return StomachDweller.make(id)
+	if id == "the_sense":
+		return TheSense.new()
 	if id.begins_with("inmate"):                       # THE MECHANISTS: the Warrior's fellow inmates
 		var im := Inmate.new()
 		im.kind = {"inmate": "fists", "inmate_shiv": "shiv", "inmate_chain": "chain", "inmate_brute": "brute"}.get(id, "fists")

@@ -12,7 +12,7 @@ extends RefCounted
 
 const SAVE_PATH := "user://story.cfg"
 const TOTAL_LEVELS := 80                 # Level 50 = The Sun, 51-62 = THE ENLIGHTENED CHASE, 63 = DEMILAND, 64-66 = THE CAVES, 67 = TERRA CRATERUM, 68-70 = THE MAGMA RUN, 71 = TERRA ORDINARIORUM, 72-74 = THE ROAD TO PEACE, 75-80 = ORBIS TERRARUM (80 = THE STORM ATTACKS)
-const AVAILABLE_LEVELS := 170             # + The Mechanists (159-170). + The Need For Freedom (149-158). + The Last Stretch (139-148). + The True Hunt (111-138). + The Hunt of a Nightmare (82-110). + The Abandoned Town (81). Colosseums 1-5 + The Enlightened Chase + DemiLand + The Caves + Terra Craterum + The Magma Run + Terra Ordinariorum + The Road to Peace + Orbis Terrarum
+const AVAILABLE_LEVELS := 178             # + Belly of the Monstrosity (171-178). + The Mechanists (159-170). + The Need For Freedom (149-158). + The Last Stretch (139-148). + The True Hunt (111-138). + The Hunt of a Nightmare (82-110). + The Abandoned Town (81). Colosseums 1-5 + The Enlightened Chase + DemiLand + The Caves + Terra Craterum + The Magma Run + Terra Ordinariorum + The Road to Peace + Orbis Terrarum
 const LAYOUT := 2
 ## Layout 1 level (index) -> the same content in layout 2.
 const OLD_TO_NEW := [0, 1, 2, 2, 3, 4, 6, 8, 9, 10, 12, 13, 15, 16, 17, 19, 20, 24, 26, 27, 28, 29, 30, 31, 34]
@@ -26,6 +26,8 @@ static var optional_done: Array = []
 static var lessons_done: Array = []
 ## Colosseum 5: the hero you picked ("warrior" / "architect"); the other one is your CPU partner.
 static var c5_hero := ""
+## BELLY OF THE MONSTROSITY: who came with you when you left the fire ("jester" / "joker"; "" = not yet).
+static var jj_hero := ""
 ## BOSS EXTENSIONS: how many levels of each extension are beaten ("BC" -> 0..3) and the hero
 ## used for extension levels ("warrior" / "architect").
 static var ext_done := {}
@@ -250,6 +252,9 @@ static func load_progress() -> void:
 	optional_done = cfg.get_value("story", "optional_done", [])
 	lessons_done = cfg.get_value("story", "lessons_done", [])
 	c5_hero = String(cfg.get_value("story", "c5_hero", ""))
+	jj_hero = String(cfg.get_value("story", "jj_hero", ""))
+	if not jj_hero in ["", "jester", "joker"]:
+		jj_hero = ""
 	ext_done = cfg.get_value("story", "ext_done", {})
 	ext_hero = String(cfg.get_value("story", "ext_hero", ""))
 	if not ext_hero in ["", "warrior", "architect"]:
@@ -304,6 +309,7 @@ static func save_progress() -> void:
 	cfg.set_value("story", "optional_done", optional_done)
 	cfg.set_value("story", "lessons_done", lessons_done)
 	cfg.set_value("story", "c5_hero", c5_hero)
+	cfg.set_value("story", "jj_hero", jj_hero)
 	cfg.set_value("story", "ext_done", ext_done)
 	cfg.set_value("story", "ext_hero", ext_hero)
 	cfg.set_value("story", "c5_solo", c5_solo)
@@ -461,6 +467,7 @@ static func reset() -> void:
 	optional_done = []
 	lessons_done = []
 	c5_hero = ""
+	jj_hero = ""
 	ext_done = {}
 	ext_hero = ""
 	c5_solo = false

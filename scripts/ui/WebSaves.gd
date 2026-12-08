@@ -9,6 +9,11 @@ extends RefCounted
 ##   LOAD A COPY      - pick a .ubsave file (the browser's file picker); it is checked, then the
 ##                      saves in this browser are REPLACED by it and the page restarts, so every
 ##                      part of the game reads the restored saves fresh
+##   AUTO BACKUP (2026-12-08) - a second copy of the small saves (Story, achievements, records,
+##                      settings; not replays) kept in the browser's localStorage, refreshed every 30 s
+##                      and when the page is hidden. If the main save storage comes back EMPTY one day
+##                      while the backup is there, the game puts the backup back by itself at start.
+##                      (Same device + browser only: for another device use DOWNLOAD / LOAD A COPY.)
 ## While a copy is being written (`restoring`), nothing may save over it (PlayRecords checks it).
 
 const MAGIC := "universal_beatdown_saves"
@@ -18,6 +23,11 @@ const SKIP_DIRS := ["logs", "shader_cache", "vulkan", "photos"]
 static var restoring := false
 static var _js_cb: JavaScriptObject                # Kept alive while the browser's file picker is open
 static var _on_picked: Callable
+static var _backup_hash := 0
+
+const BACKUP_KEY := "ub_save_backup"
+const BACKUP_MAX := 3_500_000                     # Characters (localStorage holds ~5 MB a site)
+const KEY_SAVES := ["story.cfg", "achievements.cfg", "records.cfg"]
 
 
 static func available() -> bool:
@@ -149,3 +159,50 @@ static func restore(copy: Dictionary) -> bool:
 			f.close()
 	JavaScriptBridge.eval("setTimeout(function () { window.location.reload(); }, 1800);", true)
 	return true
+
+
+## The small saves only (no replays / Boss Rush ghosts): what the automatic backup keeps.
+static func backup_files() -> Dictionary:
+	var out := {}
+	var all := collect()
+	for k: String in all:
+		if k.ends_with(".cfg") and not k.contains("/"):
+			out[k] = all[k]
+	return out
+
+
+## Refreshes the localStorage backup when the saves changed since the last one.
+static func backup_now() -> void:
+	if not available() or restoring:
+		return
+	var files := backup_files()
+	if files.is_empty():
+		return
+	var h := files.hash()
+	if h == _backup_hash:
+		return
+	var text := pack(files).get_string_from_utf8()
+	if text.length() > BACKUP_MAX:
+		return
+	JavaScriptBridge.eval("try { localStorage.setItem('%s', %s); } catch (e) {}" % [BACKUP_KEY, JSON.stringify(text)], true)
+	_backup_hash = h
+
+
+## At start: the main saves are gone but the backup is there -> put it back (the page restarts).
+static func restore_backup_if_lost() -> bool:
+	if not available():
+		return false
+	for k: String in KEY_SAVES:
+		if FileAccess.file_exists("user://" + k):
+			return false                                       # Saves are here: nothing lost
+	var v: Variant = JavaScriptBridge.eval("(function () { try { return localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % BACKUP_KEY, true)
+	var copy := unpack(str(v) if v != null else "")
+	if copy.is_empty():
+		return false
+	var has_key := false
+	for k: String in KEY_SAVES:
+		has_key = has_key or (copy["files"] as Dictionary).has(k)
+	if not has_key:
+		return false
+	print("WEB SAVES: the main saves were empty - restoring the backup from %s" % String(copy.get("made", "")))
+	return restore(copy)

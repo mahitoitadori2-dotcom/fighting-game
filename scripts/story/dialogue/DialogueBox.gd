@@ -419,8 +419,8 @@ func _draw_all() -> void:
 ## Option buttons, centred along the bottom of the box.
 func _option_rects(n: int) -> Array:
 	var r := _box_rect()
-	var w := 300.0
 	var gap := 40.0
+	var w := minf(300.0, (r.size.x - 40.0 - gap * float(n - 1)) / float(maxi(n, 1)))   # 4 options still fit in the box
 	var total := float(n) * w + float(n - 1) * gap
 	var out: Array = []
 	for k in n:

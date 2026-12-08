@@ -17,7 +17,10 @@ const NAMES := {"menu": "Main Menu", "fight": "Versus", "boss": "Boss (classic)"
 	"rhythm_chair_1": "The Electric Chair", "rhythm_chair_2": "The Electric Chair II", "rhythm_cross_1": "The Cross",
 	"rhythm_rip_1": "The Ripping Machine", "rhythm_rip_2": "The Ripping Machine II", "rhythm_rip_3": "Breath of Death",
 	"story_freedom_alert": "The Need For Freedom (hunted)", "story_freedom": "The Need For Freedom",
-	"story_demiland_night": "DemiLand (night)", "boss_xx0xn": "XX0XN"}
+	"story_demiland_night": "DemiLand (night)", "boss_xx0xn": "XX0XN",
+	"story_belly_figures": "The Sewers' End", "story_belly_stomach": "The Stomach", "boss_the_sense": "The Sense",
+	"story_belly_escape": "Seventy Seconds", "story_belly_fire": "By the Fire", "story_belly_guards": "Havoc in the Storm",
+	"boss_jj_spar": "The Spar"}
 
 static var _heard := {}
 static var _listened := {}            # Played from the Music Room itself

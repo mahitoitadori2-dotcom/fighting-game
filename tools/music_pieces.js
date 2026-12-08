@@ -1250,4 +1250,120 @@ PIECES.rhythm_rip_3 = { bpm: 150, meter: 4, rev: 0.34, oneshot: true,
     { t: 'hit', inst: 'kit', key: 49, from: 32, to: 33, beats: [0], vel: 112, dur: 2 },
   ] };
 
+// ==========================================================================================
+// BELLY OF THE MONSTROSITY (171-178, 2026-12-06)
+// ==========================================================================================
+
+// THE SEWERS' END (171): two shapes in the dark. Slow and sneaky: pizzicato, low tremolo, a sly clarinet.
+PIECES.story_belly_figures = { bpm: 96, meter: 4, rev: 0.4,
+  chords: 'Cm Cm Ab G  Cm Cm Fm G  Ab Ab Cm G  Fm Ab G G',
+  parts: [
+    { t: 'pad', inst: 'tremolo', from: 0, to: 16, oct: -1, vel: 48 },
+    { t: 'bass', inst: 'pizz', from: 0, to: 16, pat: [[0, 0.5], [1.5, 0.5], [2, 0.5]], vel: 80 },
+    { t: 'ost', inst: 'pizz', from: 4, to: 16, rel: [0, 7, 12, 7, 0, 7, 3, 7], step: 0.5, vel: 62 },
+    { t: 'hit', inst: 'timpani', key: 41, from: 0, to: 16, beats: [0], vel: 70 },
+    { t: 'mel', inst: 'clarinet', bar: 4, vel: 88,
+      notes: 'C5:0.5 r:0.5 Eb5:0.5 r:0.5 G5:1 F5:0.5 Eb5:0.5 D5:2 r:2 C5:0.5 r:0.5 Eb5:0.5 r:0.5 Ab5:1 G5:0.5 F5:0.5 G5:3 r:1 ' +
+        'Ab5:1 G5:0.5 F5:0.5 Eb5:1 D5:1 C5:2 B4:2 C5:0.5 D5:0.5 Eb5:0.5 F5:0.5 G5:1 r:1 B4:3 r:1 ' +
+        'F5:1 Eb5:0.5 D5:0.5 C5:1 Ab4:1 Eb5:2 C5:2 D5:1 G4:1 B4:1 D5:1 C5:3 r:1' },
+  ] };
+
+// THE STOMACH (172, the waves): wet and pulsing - a heartbeat on the taiko, bubbling marimba, a sour oboe.
+PIECES.story_belly_stomach = { bpm: 112, meter: 4, rev: 0.45,
+  chords: 'Em Em F Em  Em Em F B  Am Am F Em  Am F B B',
+  parts: [
+    { t: 'pad', inst: 'synthpad', from: 0, to: 16, oct: -1, vel: 46 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 1], [2.5, 0.5]], vel: 84 },
+    { t: 'hit', inst: 'taiko', key: 45, from: 0, to: 16, beats: [0, 0.5], vel: 90 },
+    { t: 'ost', inst: 'marimba', from: 0, to: 16, rel: [0, 12, 7, 12, 1, 12, 7, 3], step: 0.5, vel: 58 },
+    { t: 'mel', inst: 'oboe', bar: 4, vel: 90,
+      notes: 'E5:1.5 F5:0.5 E5:1 B4:1 C5:2 B4:2 E5:1.5 F5:0.5 G5:1 F5:1 E5:4 ' +
+        'A5:1.5 G5:0.5 F5:1 E5:1 F5:2 C5:2 E5:1 F5:1 G5:1 A5:1 B5:2 F#5:2 ' +
+        'A5:1.5 G5:0.5 F5:1 E5:1 F5:2 E5:2 D#5:1 E5:1 F5:1 F#5:1 B4:4' },
+  ] };
+
+// THE SENSE (172, boss): not a hard fight - a shimmering yellow light. Celesta + choir, driving strings, a horn.
+PIECES.boss_the_sense = { bpm: 120, meter: 4, rev: 0.4,
+  chords: 'Am F C G  Am F E E  F G Am C  Dm E Am Am',
+  parts: [
+    { t: 'ost', inst: 'strings', from: 0, to: 16, rel: [0, 12, 7, 12, 0, 12, 7, 12], step: 0.5, vel: 72 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 1], [2, 1]], vel: 86 },
+    { t: 'hit', inst: 'taiko', key: 45, from: 0, to: 16, beats: [0, 2.5], vel: 90 },
+    { t: 'hit', inst: 'drums', key: 38, from: 4, to: 16, beats: [1, 3], vel: 62 },
+    { t: 'pad', inst: 'choir', from: 0, to: 16, vel: 54 },
+    { t: 'arp', inst: 'celesta', from: 0, to: 16, pat: [[0, 0, 0.5], [0.5, 1, 0.5], [1, 2, 0.5], [1.5, 1, 0.5], [2, 0, 0.5], [2.5, 1, 0.5], [3, 2, 0.5], [3.5, 1, 0.5]], vel: 54 },
+    { t: 'mel', inst: 'horn', bar: 4, vel: 96,
+      notes: 'A4:1 C5:1 E5:1.5 D5:0.5 C5:2 A4:2 G4:1 C5:1 E5:1 G5:1 G#5:2 E5:2 ' +
+        'F5:1.5 E5:0.5 D5:1 C5:1 D5:1.5 C5:0.5 B4:2 C5:1 E5:1 A5:1 G5:1 E5:4 ' +
+        'F5:1 E5:1 D5:1 F5:1 E5:1 D5:1 C5:1 B4:1 A4:1 C5:1 E5:1 A5:1 A5:4' },
+  ] };
+
+// SEVENTY SECONDS (173, the escape slide): frantic - fast strings, taiko, a ticking wood block, trumpet.
+PIECES.story_belly_escape = { bpm: 160, meter: 4, rev: 0.3,
+  chords: 'Dm Dm Bb C  Dm Dm Gm A  Bb C Dm A  Gm Bb A A',
+  parts: [
+    { t: 'ost', inst: 'strings', from: 0, to: 16, rel: [0, 0, 12, 0, 7, 0, 12, 7], step: 0.5, vel: 82 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 0.5], [0.5, 0.5], [2, 0.5], [2.5, 0.5]], vel: 90 },
+    { t: 'hit', inst: 'taiko', key: 45, from: 0, to: 16, beats: [0, 1.5, 2, 3.5], vel: 96 },
+    { t: 'hit', inst: 'kit', key: 76, from: 0, to: 16, beats: [0, 1, 2, 3], vel: 70 },
+    { t: 'hit', inst: 'kit', key: 38, from: 8, to: 16, beats: [1, 3], vel: 76 },
+    { t: 'mel', inst: 'trumpet', bar: 0, vel: 104, dbl: [['trombone', -1, 0.35]],
+      notes: 'D5:0.5 D5:0.5 F5:0.5 D5:0.5 A5:1 G5:1 F5:1 E5:1 D5:2 D5:0.5 D5:0.5 F5:0.5 D5:0.5 Bb5:1 A5:1 G5:1 E5:1 C5:2 ' +
+        'D5:0.5 F5:0.5 A5:0.5 D6:0.5 C6:1 A5:1 Bb5:1 A5:1 G5:1 F5:1 G5:1 Bb5:1 A5:1 G5:1 E5:2 C#5:2 ' +
+        'Bb4:1 D5:1 F5:1 Bb5:1 C6:1 Bb5:1 A5:1 G5:1 F5:1 A5:1 D6:2 C#6:2 A5:2 ' +
+        'G5:1 Bb5:1 D6:1 Bb5:1 Bb5:1 D6:1 F6:1 D6:1 E6:2 C#6:2 A5:4' },
+  ] };
+
+// BY THE FIRE (174): warm and cheeky - a nylon guitar, pizzicato, accordion, a folk fiddle, claves.
+PIECES.story_belly_fire = { bpm: 92, meter: 4, rev: 0.35,
+  chords: 'G G C D  G Em C D  C D G Em  Am D G G',
+  parts: [
+    { t: 'ost', inst: 'guitar', from: 0, to: 16, rel: [0, 7, 12, 7, 0, 7, 12, 7], step: 0.5, vel: 70 },
+    { t: 'bass', inst: 'pizz', from: 0, to: 16, pat: [[0, 1], [2, 1]], vel: 74 },
+    { t: 'pad', inst: 'accordion', from: 4, to: 16, vel: 40 },
+    { t: 'hit', inst: 'kit', key: 75, from: 8, to: 16, beats: [1, 3], vel: 54 },
+    { t: 'mel', inst: 'fiddle', bar: 0, vel: 86,
+      notes: 'D5:1 G5:1 B5:1 A5:0.5 G5:0.5 A5:2 D5:2 E5:1 G5:1 C6:1 B5:0.5 A5:0.5 B5:2 A5:2 ' +
+        'D5:1 G5:1 B5:1 D6:1 B5:2 G5:2 E5:1 G5:1 A5:1 C6:1 A5:3 r:1 ' +
+        'C6:1 B5:1 A5:1 G5:1 A5:1 B5:1 C6:1 D6:1 B5:1.5 A5:0.5 G5:1 D5:1 E5:3 r:1 ' +
+        'C5:1 E5:1 A5:1 G5:1 F#5:1 A5:1 D6:1 C6:1 B5:2 A5:1 F#5:1 G5:4' },
+  ] };
+
+// THE GUARDS (175-178): taking the fight to the Storm - distorted guitar chugs, a kit, brass on top.
+PIECES.story_belly_guards = { bpm: 140, meter: 4, rev: 0.3,
+  chords: 'Em Em C D  Em Em Am B  C D Em C  Am C B B',
+  parts: [
+    { t: 'ost', inst: 'distguitar', from: 0, to: 16, rel: [0, 0, 12, 0, 0, 0, 7, 10], step: 0.5, oct: -2, vel: 74 },
+    { t: 'bass', inst: 'contrabass', from: 0, to: 16, pat: [[0, 0.5], [1.5, 0.5], [2, 1]], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 16, beats: [0, 1.5, 2], vel: 100 },
+    { t: 'hit', inst: 'kit', key: 38, from: 0, to: 16, beats: [1, 3], vel: 88 },
+    { t: 'hit', inst: 'kit', key: 42, from: 0, to: 16, beats: [0.5, 1.5, 2.5, 3.5], vel: 58 },
+    { t: 'hit', inst: 'kit', key: 49, from: 0, to: 1, beats: [0], vel: 96, dur: 2 },
+    { t: 'hit', inst: 'kit', key: 49, from: 8, to: 9, beats: [0], vel: 100, dur: 2 },
+    { t: 'mel', inst: 'horn', bar: 0, vel: 98, dbl: [['trumpet', 0, 0.3]],
+      notes: 'E5:1 G5:1 B5:1.5 A5:0.5 G5:1 F#5:1 E5:2 E5:1 G5:1 C6:1.5 B5:0.5 A5:2 F#5:2 ' +
+        'E5:0.5 F#5:0.5 G5:1 A5:1 B5:1 E6:2 B5:2 C6:1 B5:1 A5:1 G5:1 F#5:2 D#5:2 ' +
+        'E5:1 G5:1 C6:2 D6:1 C6:1 B5:1 A5:1 G5:1 B5:1 E6:2 C6:2 G5:2 ' +
+        'A5:1 C6:1 E6:1 C6:1 C6:1 B5:1 A5:1 G5:1 F#5:2 B5:2 E5:4' },
+  ] };
+
+// THE SPAR (174): a friendly fight with a prankster - a bouncy circus romp: tuba, xylophone, brass stabs.
+PIECES.boss_jj_spar = { bpm: 150, meter: 4, rev: 0.3,
+  chords: 'Am E Am E  Am Dm E E  F C Dm Am  F E Am Am',
+  parts: [
+    { t: 'bass', inst: 'tuba', from: 0, to: 16, pat: [[0, 1], [2, 1]], vel: 88 },
+    { t: 'ost', inst: 'pizz', from: 0, to: 16, rel: [12, 7, 12, 7, 12, 7, 12, 7], step: 0.5, vel: 64 },
+    { t: 'pad', inst: 'brass', from: 8, to: 16, vel: 48 },
+    { t: 'hit', inst: 'kit', key: 36, from: 0, to: 16, beats: [0, 2], vel: 96 },
+    { t: 'hit', inst: 'kit', key: 38, from: 0, to: 16, beats: [1, 3], vel: 84 },
+    { t: 'hit', inst: 'kit', key: 42, from: 4, to: 16, beats: [0.5, 1.5, 2.5, 3.5], vel: 56 },
+    { t: 'mel', inst: 'xylophone', bar: 0, vel: 96, dbl: [['clarinet', -1, 0.3]],
+      notes: 'A5:0.5 C6:0.5 E6:0.5 C6:0.5 A5:1 r:1 G#5:0.5 B5:0.5 E6:0.5 B5:0.5 G#5:1 r:1 ' +
+        'A5:0.5 C6:0.5 E6:0.5 A6:0.5 G6:0.5 F6:0.5 E6:0.5 D6:0.5 E6:2 B5:2 ' +
+        'A5:0.5 C6:0.5 E6:0.5 C6:0.5 A5:1 r:1 D6:0.5 F6:0.5 A6:0.5 F6:0.5 D6:1 r:1 ' +
+        'E6:0.5 D6:0.5 C6:0.5 B5:0.5 G#5:1 B5:1 E6:4 ' +
+        'F6:1 E6:1 C6:1 A5:1 G5:1 C6:1 E6:1 G6:1 F6:1 D6:1 A5:1 D6:1 C6:2 A5:2 ' +
+        'F5:0.5 A5:0.5 C6:0.5 F6:0.5 E6:1 C6:1 B5:1 G#5:1 E5:1 B5:1 A5:0.5 B5:0.5 C6:0.5 E6:0.5 A6:2 A6:4' },
+  ] };
+
 module.exports = { PIECES, build };

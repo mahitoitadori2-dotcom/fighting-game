@@ -58,6 +58,13 @@ func _ready() -> void:
 	SecretCodes.boot(get_tree())                    # Secret codes: the Bug Tester overlay comes back if it was on
 	if not OS.has_feature("web"):
 		QoL.apply_fullscreen()                      # (A web page can only go fullscreen after a tap)
+	if WebSaves.available() and not WebSoak.wanted():   # Web: the automatic save backup (WebSaves)
+		if not WebSaves.restore_backup_if_lost():
+			var bt := Timer.new()
+			bt.wait_time = 30.0
+			bt.autostart = true
+			bt.timeout.connect(WebSaves.backup_now)
+			add_child(bt)
 	if WebSoak.wanted():                            # Hidden web memory test (?soak=1 in the address)
 		var soak := WebSoak.new()
 		soak.name = "WebSoak"
@@ -127,6 +134,8 @@ func _process(delta: float) -> void:
 ## fight -> the pause menu opens, so you never come back to a lost fight. (Not in CPU test runs.)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if not WebSoak.wanted():
+			WebSaves.backup_now()                         # (Web: the page may be closed next)
 		if TextEntry.just_asked():
 			return                                            # (Only the phone's text box took the focus)
 		# DEFERRED (2026-11-22): the focus can go away while a scene is being built ("Parent node is busy

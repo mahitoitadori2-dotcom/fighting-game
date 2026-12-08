@@ -658,4 +658,4 @@ func _update_visuals(delta: float) -> void:
 	z_index = 2 if state == State.FEAR_CHEW else 0      # Eating Fear: the victim is INSIDE his open ribs
 	var cs := 1.0 if anim_legs else (0.9 if is_crouching else 1.0)   # Crouch: knees bend (shared animation)
 	visuals.scale = Vector2(facing * cs, cs)
-	visuals.queue_redraw()
+	redraw_visuals()

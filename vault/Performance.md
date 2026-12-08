@@ -256,3 +256,30 @@ few per frame, 1.3-2.3 s on the emulated phone) and freed when the level closes.
 - New `?soak=perfweb` mode: web SAVES copy -> restore -> page restart -> files still there (PASS); wake lock held; Red Console on ` (F12 is the browser's dev tools); every catalogue filter; Versus on the new maps.
 - Map Catalogue ALL: 40 fps while the 88 thumbnails render (one at a time); Versus on the new maps 47-57 fps (spikes = SwiftShader render, not game code).
 - Extras tabs ~60 fps, visualizer hears the real music on web. Phone touch regression (`?soak=mobile`): all steps OK, 0 exceptions.
+
+## 2026-12-06: Belly of the Monstrosity + fighters drawn ONCE per frame
+- **Found:** fighters queued their model redraw from `_physics_process`, and Godot draws a queued item after EVERY physics step. At 20 fps that is 3 steps per frame, so every hero and enemy was drawn 3 times a frame (99 draws in 33 frames in level 171), and the slower the game ran the more it drew.
+- **Fix:** `Fighter.redraw_visuals()` collects the requests and queues the model + name tag once, right before `_process` (after the last physics step, so the picture is the same). All fighter classes use it. Checked: 30 draws in 29 frames now. `Fighter.redraw_once = false` brings back the old way (only for the A/B test).
+- **Cost of one hero drawing (web, emulated iPhone):** about 1 ms of game code (Warrior 1.0, Architect 1.2, Nightmare Lord 0.5, Jester/Joker figures 0.6-0.8).
+- **Numbers (emulated iPhone, FAST; Roblox + Subnautica 2 were running on the PC, so these are noisy):** A/B in the same run: 175 went from 23-25 to 29-31 fps; 171 stayed at 13-19 (inside the noise). 171 / 172 / 174 are still about 17-21 fps, below the 30 fps goal; 175-178 are 23-31; the slide is 43-53.
+- **Where 171's time goes:** 3 heroes + 2 figures; each fighter is roughly 8-11 ms of game code in total (AI + physics + drawing). The rest is the same base cost as every Story level (HUD, camera, backdrop embers).
+- **New test modes:** `?soak=perfbelly` (`&ab` = old/new redraw A/B) and `?soak=perfbellysplit` (per-fighter art timing, which nodes redraw how often, hide-one-thing-at-a-time).
+- **Still open:** 171 / 172 / 174 under 30 fps on FAST. Next ideas: bake the hero art into a cached texture between pose changes (big job), or a lighter AI tick for the CPU allies.
+
+## 2026-12-08: web launch + saves + start page (the user's "different way of launching" request)
+- **Films off the game download**: the 14 story films (.ogv, ~82 MB) are no longer inside index.pck. The web
+  pck went **133 MB -> 51.5 MB** (+ 39.5 MB wasm). `tools/export_all.sh` copies them to `web/play/films/`;
+  `StoryCutscene.prefetch()` fetches a level's films when the level starts (HTTPRequest into memory, then
+  written to `/tmp/ubfilms/`, MEMFS); a film is deleted again after it plays. If one is not there yet the
+  cutscene shows "LOADING..." (up to 25 s), then falls back to the drawn/3D version.
+  Gotcha: HTTPRequest `download_file` writes NOTHING in the web build - take the body instead.
+  Tested `?soak=films` (emulated iPhone): download 1 s locally, cutscene + Theatre play on screen, file deleted.
+- **Auto save backup**: `WebSaves.backup_now()` copies the small .cfg saves to localStorage every 30 s and on
+  page hide; `restore_backup_if_lost()` puts them back at start if story/achievements/records are gone.
+  Same browser + device only (cross-device = Settings > SAVES download / load). Tested `?soak=backup`.
+- **Start page** (`web_shell/shell.html`): tagline, feature chips, background download in MB, saves note,
+  loading tips (controls/menus only, no story). Fits 844x390.
+- **Reward ads hook**: `window.ubAds` in the shell (ready=false) + `WebAds.gd`. No ad network, no button yet:
+  needs an ad account in the user's name + a chosen cosmetic reward.
+- Locally the game appears 1.2 s after the tap (download already done in the background). Not measured on a
+  real phone network.

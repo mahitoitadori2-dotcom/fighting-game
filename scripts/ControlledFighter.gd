@@ -570,3 +570,4 @@ func _on_hit_landed(_victim: Fighter, _hit: HitData, _result: String) -> void: p
 func _update_visuals(_delta: float) -> void: pass
 func _on_death_extra() -> void: pass
 func _on_respawn_extra() -> void: pass
+

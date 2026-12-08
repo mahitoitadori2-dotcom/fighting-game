@@ -41,6 +41,8 @@ static func all() -> Array[Dictionary]:
 	list.append(_apha_architect())
 	list.append(_mimic())                     # Versus only (Story Mode never uses the roster heroes)
 	list.append(_technician())                # Claude's own character (2026-11-16), Versus
+	list.append(_prankster("jester"))         # BELLY OF THE MONSTROSITY (2026-12-06): unlocked by the fire (level 174)
+	list.append(_prankster("joker"))
 	# Add future characters here, e.g.:
 	# list.append(_some_new_fighter())
 	# PvE enemies ("enemy": true) - Character Select shows them in ENEMY TEST.
@@ -224,7 +226,7 @@ static func _enlightened_one() -> Dictionary:
 		"id": "enlightened",
 		"name": "The Enlightened One",
 		"short": "Enlightened One",
-		"selectable": true,
+		"selectable": Unlocks.character_open("enlightened"),   # Story: once The Enlightened Chase is beaten
 		"accent": Color(1.0, 0.82, 0.25),
 		"art": EnlightenedOneArt,
 		"fighter": EnlightenedOne,
@@ -314,6 +316,58 @@ static func _technician() -> Dictionary:
 			{"key": "G", "name": "The Technician's Breaker",
 				"info": "3 Bar Ultimate: beeps 3 times, then a HUGE unblockable blast (%d damage) - run!" % d.breaker_damage},
 		],
+	}
+
+
+## JESTER (green + gold) and JOKER (silver + blue): they like explosives, are agile and love flames.
+static func _prankster(kind: String) -> Dictionary:
+	var d := PranksterData.make(kind)
+	var jester := kind == "jester"
+	var moves: Array = [
+		{"key": "!", "name": "Havoc in the Storm",
+			"info": "%d HP, agile, every flame BURNS (%d x %d dmg). Bombs hurt EVERY foe nearby" % [d.max_hp, d.burn_ticks, d.burn_damage]},
+		{"key": "LMB", "name": "Punch", "info": "%d damage" % d.punch_damage},
+	]
+	if jester:
+		moves.append_array([
+			{"key": "1", "name": "Bomb Plant",
+				"info": "Plants a bomb (max %d): a foe near it sets it off, %d damage, %ss cooldown" % [d.plant_max, d.plant_damage, _num(d.plant_cooldown)]},
+			{"key": "2", "name": "Firecracker Hop",
+				"info": "Flips back, %d firecrackers (%d dmg each), %ss cooldown" % [d.hop_crackers, d.hop_cracker_damage, _num(d.hop_cooldown)]},
+			{"key": "3", "name": "Flame Fan",
+				"info": "A fan of flame in front: %d damage + burn, %ss cooldown" % [d.fan_damage, _num(d.fan_cooldown)]},
+			{"key": "G", "name": "Bomb Spin",
+				"info": "1 Bar Ultimate: spins with lit bombs (%d dmg ticks), then a %d-dmg blast" % [d.spin_tick_damage, d.spin_blast_damage]},
+			{"key": "G", "name": "Minefield",
+				"info": "2 Bar Ultimate: %d mines across the floor, %d damage each" % [d.mines, d.mine_damage]},
+			{"key": "G", "name": "The Grand Finale",
+				"info": "3 Bar Ultimate: %d fireworks rain down, %d damage each" % [d.finale_sparks, d.finale_spark_damage]},
+		])
+	else:
+		moves.append_array([
+			{"key": "1", "name": "Grenade Toss",
+				"info": "An arcing grenade: %d damage, %ss cooldown" % [d.grenade_damage, _num(d.grenade_cooldown)]},
+			{"key": "2", "name": "Smoke Roll",
+				"info": "A dodge roll (can't be hit), leaves fire behind (%d dmg), %ss cooldown" % [d.roll_fire_damage, _num(d.roll_cooldown)]},
+			{"key": "3", "name": "Fire Wheel",
+				"info": "Cartwheels through them in flames: 2 x %d damage, can't be stopped, %ss cooldown" % [d.wheel_damage, _num(d.wheel_cooldown)]},
+			{"key": "G", "name": "Sticky Bomb",
+				"info": "1 Bar Ultimate: a bomb that sticks to them, %d damage after %ss" % [d.sticky_damage, _num(d.sticky_fuse)]},
+			{"key": "G", "name": "Bomb Spin",
+				"info": "2 Bar Ultimate: a BIGGER spin with lit bombs, then a %d-dmg blast" % d.spin_blast_damage},
+			{"key": "G", "name": "The Big Laugh",
+				"info": "3 Bar Ultimate: %d grenades everywhere, then a %d-dmg blast around him" % [d.laugh_grenades, d.laugh_blast_damage]},
+		])
+	return {
+		"id": kind,
+		"name": "Jester" if jester else "Joker",
+		"short": "Jester" if jester else "Joker",
+		"selectable": Unlocks.character_open(kind),
+		"accent": PranksterArt.pal(kind)["trim"],
+		"art": JesterArt if jester else JokerArt,
+		"fighter": Jester if jester else Joker,
+		"ai": PranksterAI,
+		"moves": moves,
 	}
 
 

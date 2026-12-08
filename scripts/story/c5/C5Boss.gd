@@ -340,7 +340,7 @@ func _process(delta: float) -> void:
 	form_t += delta
 	if _transforming:
 		_tf_t += delta
-		visuals.queue_redraw()
+		redraw_visuals()
 
 
 func _update_visuals(delta: float) -> void:

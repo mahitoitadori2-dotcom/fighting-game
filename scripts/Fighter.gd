@@ -339,6 +339,44 @@ func reset_pose() -> void:
 		anim_pose.scale = Vector2.ONE
 
 
+# ===== REDRAW: ONCE PER FRAME =====
+# Physics runs several steps per frame when the frame rate drops (3 steps at 20 fps), and Godot draws a
+# queued canvas item after EVERY step - so a model queued from _physics_process was drawn 3 times per
+# frame (2 thrown away), and the slower the game got, the more it drew (/nolags 2026-12-06). Now the
+# requests are collected and the model + name tag are queued ONCE, right before _process (after the
+# last physics step of the frame: the picture shows the newest state, as before).
+static var redraw_once := true          # Tests only (WebSoak A/B): false = the old way (queue at once)
+var _redraw_hooked := false
+var _redraw_vis := false
+var _redraw_tag := false
+
+
+## Use this instead of visuals.queue_redraw() from physics code.
+func redraw_visuals() -> void:
+	_redraw_vis = true
+	_hook_redraw()
+
+
+func _hook_redraw() -> void:
+	if _redraw_hooked:
+		return
+	if not is_inside_tree() or not redraw_once:
+		_flush_redraw()
+		return
+	_redraw_hooked = true
+	get_tree().process_frame.connect(_flush_redraw, CONNECT_ONE_SHOT)
+
+
+func _flush_redraw() -> void:
+	_redraw_hooked = false
+	if _redraw_vis and visuals != null:
+		visuals.queue_redraw()
+	if _redraw_tag:
+		queue_redraw()
+	_redraw_vis = false
+	_redraw_tag = false
+
+
 ## Override in subclasses: draw the character onto ANY canvas item.
 ## Drawn facing RIGHT, origin = feet. Death animations reuse this.
 func draw_model_on(_c: CanvasItem) -> void:
@@ -355,7 +393,8 @@ func tick_status(delta: float) -> void:
 		if goo_timer <= 0.0:
 			goo_slow = 1.0
 			goo_def_down = 0.0
-	queue_redraw()
+	_redraw_tag = true
+	_hook_redraw()
 
 
 func speed_mult() -> float:

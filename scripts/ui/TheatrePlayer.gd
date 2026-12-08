@@ -54,18 +54,12 @@ func _ready() -> void:
 	add_child(bg)
 	if StoryCutscene.VIDEO.has(kind):
 		_len = float(StoryCutscene.VIDEO[kind][1])
-		var path := String(StoryCutscene.VIDEO[kind][0])
-		if ResourceLoader.exists(path):
-			var stream := load(path) as VideoStream
-			if stream != null:
-				_video = VideoStreamPlayer.new()
-				_video.stream = stream
-				_video.expand = true
-				_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				_video.finished.connect(_on_end)
-				add_child(_video)
-				_video.play()
+		var path := StoryCutscene.film_path(kind)
+		if path != "":
+			_make_video(path)
+		elif StoryCutscene.web_films():
+			_loading = true                                # Web: the film downloads first (StoryCutscene.fetch_film)
+			_load_web()
 	_cues = _cue_list()
 	_painter = Control.new()
 	_painter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,8 +67,51 @@ func _ready() -> void:
 	_painter.draw.connect(_paint)
 	_painter.gui_input.connect(_on_gui)
 	add_child(_painter)
-	if _video == null:
+	if _video == null and not _loading:
 		_ended = true                                  # (no film file: just the controls, to close)
+
+
+var _loading := false
+var _web_file := ""
+
+
+func _make_video(path: String) -> void:
+	var stream: VideoStream = null
+	if path.begins_with("res://"):
+		stream = load(path) as VideoStream
+	else:
+		var th := VideoStreamTheora.new()
+		th.file = path
+		stream = th
+		_web_file = path
+	if stream == null:
+		return
+	_video = VideoStreamPlayer.new()
+	_video.stream = stream
+	_video.expand = true
+	_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_video.finished.connect(_on_end)
+	add_child(_video)
+	if _painter != null:
+		move_child(_video, 1)                          # Under the controls
+	_video.play()
+
+
+func _load_web() -> void:
+	var p := await StoryCutscene.fetch_film(self, kind, 60.0)
+	if not is_instance_valid(self):
+		return
+	_loading = false
+	if p != "":
+		_make_video(p)
+	if _video == null:
+		_ended = true
+
+
+func _exit_tree() -> void:
+	if _web_file != "":
+		DirAccess.remove_absolute(_web_file)           # Free the phone's memory
 
 
 ## The film's sounds: its own FILM_CUES list (ls_timestop keeps its cues in FILM_SFX).
@@ -286,6 +323,8 @@ func _ui_alpha() -> float:
 # ============================================================
 func _paint() -> void:
 	var sz := _painter.size
+	if _loading:
+		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.5), "LOADING" + ".".repeat(1 + int(Time.get_ticks_msec() / 400) % 3), 26, Color(1, 1, 1, 0.75))
 	if _captions_on:
 		for cap: Array in StoryCutscene.VIDEO_CAPTIONS.get(kind, []):
 			var va := clampf((_t - float(cap[0])) / 0.4, 0.0, 1.0) * (1.0 - clampf((_t - float(cap[1]) + 0.4) / 0.4, 0.0, 1.0))
