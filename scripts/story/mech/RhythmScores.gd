@@ -185,6 +185,7 @@ static func record_medley(mode: String, total: int, songs: int, misses: int) -> 
 	if not _data.has("medley"):
 		_data["medley"] = {}
 	var old: Dictionary = (_data["medley"] as Dictionary).get(mode, {})
+	@warning_ignore("shadowed_variable")
 	var plays := int(old.get("plays", 0)) + 1
 	var better := old.is_empty() or total > int(old.get("score", 0))
 	var keep := {"score": total, "songs": songs, "misses": misses, "plays": plays} if better else old.duplicate()

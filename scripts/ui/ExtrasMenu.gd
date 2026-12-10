@@ -332,6 +332,7 @@ func _fill_music() -> void:
 	for g: Array in MusicLog.grouped():
 		var tracks: Array = g[1]
 		var open := 0
+		@warning_ignore("shadowed_variable_base_class")
 		for tr: String in tracks:
 			if MusicLog.was_heard(tr):
 				open += 1
@@ -341,6 +342,7 @@ func _fill_music() -> void:
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 8)
 		_list.add_child(grid)
+		@warning_ignore("shadowed_variable_base_class")
 		for tr: String in tracks:
 			var ok := MusicLog.was_heard(tr)
 			var cell := HBoxContainer.new()
@@ -401,12 +403,14 @@ func _fill_music() -> void:
 
 
 ## A track button: plays that one track on a loop (and ends PLAY ALL / SHUFFLE).
+@warning_ignore("shadowed_variable_base_class")
 func _play_track(tr: String) -> void:
 	_queue_mode = ""
 	_queue.clear()
 	_play_now(tr)
 
 
+@warning_ignore("shadowed_variable_base_class")
 func _play_now(tr: String) -> void:
 	_now_playing = tr
 	_last_pos = 0.0
@@ -429,6 +433,7 @@ func _start_queue(mode: String) -> void:
 		_queue.shuffle()
 	else:
 		for g: Array in MusicLog.grouped():
+			@warning_ignore("shadowed_variable_base_class")
 			for tr: String in (g[1] as Array):
 				if MusicLog.was_heard(tr):
 					_queue.append(tr)
@@ -724,6 +729,7 @@ func _song_info(id: String) -> String:
 	var txt := ""
 	if not s.is_empty():
 		var secs := int(ChartScr.length_sec(s))
+		@warning_ignore("integer_division")
 		txt = "DIFFICULTY %.1f   -   %d:%02d   -   %d BARS" % [ChartScr.difficulty_of(s), secs / 60, secs % 60, ChartScr.player_notes(s)]
 	_info_cache[id] = txt
 	return txt

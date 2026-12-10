@@ -68,6 +68,7 @@ var press_t := -1.0
 var escape_t := 30.0
 var end_reason := ""
 var _bot_t := 0.0
+@warning_ignore("unused_private_class_variable")
 var _bot_step := 0
 var _rot := 0.0
 var _alert := false
@@ -125,6 +126,7 @@ func _register_input() -> void:
 		InputMap.add_action(a, 0.3)
 		for k: int in keys[a]:
 			var e := InputEventKey.new()
+			@warning_ignore("int_as_enum_without_cast")
 			e.physical_keycode = k
 			InputMap.action_add_event(a, e)
 		if pads.has(a):
@@ -134,6 +136,7 @@ func _register_input() -> void:
 			InputMap.action_add_event(a, b)
 		if axes.has(a):
 			var m := InputEventJoypadMotion.new()
+			@warning_ignore("int_as_enum_without_cast")
 			m.axis = int(axes[a][0])
 			m.axis_value = float(axes[a][1])
 			m.device = -1
@@ -938,6 +941,7 @@ func _spotted(n: StealthNpc) -> void:
 		n.report(active.position)
 
 
+@warning_ignore("unused_parameter")
 func start_combat(n: StealthNpc, why: String) -> void:
 	compromised = true
 	var was := false

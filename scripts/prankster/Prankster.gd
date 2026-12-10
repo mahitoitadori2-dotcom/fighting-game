@@ -231,6 +231,7 @@ func _cast_move(id: String) -> void:
 			_state_timer = pd.roll_time
 			pose = "roll"
 			pose_k = 0.0
+			@warning_ignore("shadowed_variable_base_class")
 			var tr := PranksterGadgets.FireTrail.new()
 			tr.owner_f = self
 			tr.width = pd.roll_speed * pd.roll_time
@@ -275,6 +276,7 @@ func _floor_below() -> float:
 
 
 func _flame_fan() -> void:
+	@warning_ignore("unused_variable")
 	var n := 0
 	for f in PranksterGadgets.foes(self):
 		var ff := f as Fighter

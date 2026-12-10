@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://c8ksciqqu7uvg" path="res://scripts/ArenaManager.gd" id="8_arena"]
 
 [node name="Main" type="Node2D" unique_id=1540758679]
-position = Vector2(1, 0)
 script = ExtResource("1_glv2v")
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=50319187]
@@ -19,6 +18,9 @@ script = ExtResource("6_bg")
 z_index = -2
 position = Vector2(576, 525)
 script = ExtResource("5_ground")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGround"]
+position = Vector2(0, 30)
 
 [node name="ArenaManager" type="Node2D" parent="." unique_id=2116860710]
 script = ExtResource("8_arena")

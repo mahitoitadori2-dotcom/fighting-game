@@ -11,11 +11,17 @@ extends StaticBody2D
 	set(v):
 		width = maxf(v, 200.0)
 		_regenerate()
+		if is_node_ready():
+			_sync_collision()
 @export var depth := 300.0:                       # How far the rock hangs below the surface (visual)
 	set(v):
 		depth = maxf(v, 80.0)
 		_regenerate()
-@export var collision_depth := 60.0
+@export var collision_depth := 60.0:
+	set(v):
+		collision_depth = v
+		if is_node_ready():
+			_sync_collision()
 @export var seed_value := 42:
 	set(v):
 		seed_value = v
@@ -244,18 +250,31 @@ func _ready() -> void:
 	_apply_theme()
 	_regenerate()
 	if Engine.is_editor_hint():
+		_sync_collision()
 		return
 	add_to_group("arena_ground")
 	material = MapDetail.ground(depth)            # Stone grain, cracks, glowing seams (MapDetail.gd)
 	_build_chunks()
 	collision_layer = CombatManager.WORLD_LAYER
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(width, collision_depth)
-	var col := CollisionShape2D.new()
-	col.name = "CollisionShape2D"
-	col.shape = shape
+	_sync_collision()
+
+
+## The floor's collision: the "CollisionShape2D" child in the scene (visible in the editor), kept the
+## size of the walkable top (width x collision_depth). No child (ground made in code) -> one is made.
+func _sync_collision() -> void:
+	var col := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col == null:
+		if Engine.is_editor_hint():
+			return
+		col = CollisionShape2D.new()
+		col.name = "CollisionShape2D"
+		add_child(col)
+	var rect := col.shape as RectangleShape2D
+	if rect == null or not Engine.is_editor_hint():
+		rect = RectangleShape2D.new()             # In game: its own shape (never a shared scene resource)
+		col.shape = rect
+	rect.size = Vector2(width, collision_depth)
 	col.position = Vector2(0, collision_depth * 0.5)
-	add_child(col)
 
 
 ## World-space x range of the walkable floor.

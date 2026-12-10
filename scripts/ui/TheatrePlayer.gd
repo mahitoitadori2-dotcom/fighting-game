@@ -324,6 +324,7 @@ func _ui_alpha() -> float:
 func _paint() -> void:
 	var sz := _painter.size
 	if _loading:
+		@warning_ignore("integer_division")
 		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.5), "LOADING" + ".".repeat(1 + int(Time.get_ticks_msec() / 400) % 3), 26, Color(1, 1, 1, 0.75))
 	if _captions_on:
 		for cap: Array in StoryCutscene.VIDEO_CAPTIONS.get(kind, []):
@@ -394,4 +395,5 @@ func _title() -> String:
 
 static func _clock(s: float) -> String:
 	var n := maxi(0, int(s))
+	@warning_ignore("integer_division")
 	return "%d:%02d" % [n / 60, n % 60]

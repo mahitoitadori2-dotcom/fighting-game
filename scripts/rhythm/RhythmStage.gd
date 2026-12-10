@@ -97,6 +97,7 @@ var _music: AudioStreamPlayer
 var _t := 0.0
 var _end_t := 0.0
 var _cam_x := 0.0
+@warning_ignore("unused_private_class_variable")
 var _speed_mul := 1.0
 var _count_from := 0.0
 var _finished := false
@@ -462,6 +463,7 @@ func _play_hold(side: String, l: int, seconds: float) -> void:
 	p.play()
 
 
+@warning_ignore("shadowed_variable")
 func _play_blip(side: String, l: int, _dt: float) -> void:
 	var bl: Array = (song["blips"] as Dictionary).get(side, [])
 	if l < bl.size():

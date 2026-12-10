@@ -127,6 +127,7 @@ static func duration(secs: float) -> String:
 		return "UNDER A MINUTE"
 	if m < 60:
 		return "%d MIN" % m
+	@warning_ignore("integer_division")
 	return "%d H %02d MIN" % [m / 60, m % 60]
 
 

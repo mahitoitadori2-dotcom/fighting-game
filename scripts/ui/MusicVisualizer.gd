@@ -200,4 +200,5 @@ func _draw_clock(sz: Vector2) -> void:
 
 static func _mmss(s: float) -> String:
 	var n := maxi(0, int(s))
+	@warning_ignore("integer_division")
 	return "%d:%02d" % [n / 60, n % 60]

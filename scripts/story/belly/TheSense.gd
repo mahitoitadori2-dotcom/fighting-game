@@ -146,6 +146,7 @@ func _attack(p: EnemyPattern) -> void:
 				d.delay = 0.75 + 0.12 * float(i)
 				d.radius = 52.0
 				d.move = "acid_rain"
+				@warning_ignore("integer_division")
 				var off := 0.0 if i == 0 else float((i + 1) / 2) * 170.0 * (1.0 if i % 2 == 1 else -1.0)
 				launch(d, Vector2(clamp_to_ground(tx + off, 50.0), _floor if _floor != INF else global_position.y))
 			SoundManager.play_sfx("chem_spill", -6.0)
@@ -180,6 +181,7 @@ static func draw_portrait(c: Variant, t: float) -> void:
 
 static func draw_aura(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
+	@warning_ignore("shadowed_variable_base_class")
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
 	var enr: bool = s.get("enraged", false)

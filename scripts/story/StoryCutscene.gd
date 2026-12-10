@@ -370,6 +370,7 @@ static func prefetch(host: Node, films: Array) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(WEB_FILM_DIR)
 	for f in DirAccess.get_files_at(WEB_FILM_DIR):
+		@warning_ignore("shadowed_variable_base_class")
 		var name := f.get_basename()
 		if not films.has(name) and not _fetching_now.has(name):
 			DirAccess.remove_absolute(WEB_FILM_DIR + f)
@@ -468,6 +469,7 @@ func _paint() -> void:
 	var sz := _painter.size
 	if _fetching:
 		_painter.draw_rect(Rect2(Vector2.ZERO, sz), Color.BLACK)
+		@warning_ignore("integer_division")
 		var dots := ".".repeat(1 + int(Time.get_ticks_msec() / 400) % 3)
 		FighterArt.label(_painter, Vector2(sz.x * 0.5, sz.y * 0.5), "LOADING" + dots, 26, Color(1, 1, 1, 0.75))
 		return

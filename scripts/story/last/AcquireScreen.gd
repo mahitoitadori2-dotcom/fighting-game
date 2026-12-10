@@ -77,6 +77,7 @@ func _paint() -> void:
 	_painter.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.92 * a))
 	var c := Vector2(sz.x * 0.5, sz.y * 0.36)
 	# The emblem: rings of light, then the Mode's own sign, breathing
+	@warning_ignore("shadowed_variable_base_class")
 	var show := clampf((_t - 0.4) / 0.8, 0.0, 1.0) * out
 	var breathe := 1.0 + 0.04 * sin(_t * 2.2)
 	for i in 4:

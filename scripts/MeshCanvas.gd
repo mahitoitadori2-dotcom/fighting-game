@@ -278,6 +278,7 @@ func draw_char(font: Font, pos: Vector2, ch: String, fsize: int = 16, modulate: 
 
 
 func draw_dashed_line(a: Vector2, b: Vector2, col: Color, width: float = -1.0, dash: float = 2.0, _aligned: bool = true, _aa: bool = false) -> void:
+	@warning_ignore("shadowed_global_identifier")
 	var len := a.distance_to(b)
 	if len < 0.001:
 		return

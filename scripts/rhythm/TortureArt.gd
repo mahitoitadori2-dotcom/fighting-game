@@ -673,6 +673,7 @@ static func draw_room_anim(c, stage: String, sz: Vector2, t: float) -> void:
 			c.draw_colored_polygon(PackedVector2Array([lamp + Vector2(-34, 14), lamp + Vector2(34, 14), lamp + Vector2(220, fy - lamp.y), lamp + Vector2(-220, fy - lamp.y)]), Color(1.0, 0.95, 0.7, fl))
 			c.draw_circle(lamp + Vector2(0, 12), 9.0, Color(1.0, 0.95, 0.7, 0.4 + fl * 8.0))
 			var cr := Rect2(sz.x * 0.02, sz.y * 0.42, sz.x * 0.13, sz.y * 0.3)              # The console: a voltage trace, blinking lights
+			@warning_ignore("shadowed_variable_base_class")
 			var tr := PackedVector2Array()
 			var sw := cr.size.x - 16.0
 			for k in 16:

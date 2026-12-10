@@ -134,6 +134,7 @@ static func draw_inmate(c: Variant, s: Dictionary) -> void:
 	var dead: bool = s.get("dead", false)
 	var big := 1.18 if k == "brute" else 1.0
 	var skin: Color = SKINS[lk % SKINS.size()]
+	@warning_ignore("integer_division")
 	var hair: Color = HAIRS[(lk / 4) % HAIRS.size()]
 	if big != 1.0:
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2(big, big))

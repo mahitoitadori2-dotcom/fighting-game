@@ -38,6 +38,7 @@ func _make_data() -> CharacterData:
 		keep_min = 60.0
 		keep_max = 200.0
 	var nm := ("Unnamed Figure" if shadow else ("Joker" if kind == "joker" else "Jester"))
+	@warning_ignore("shadowed_variable_base_class")
 	var hp := 46 if shadow else 70                                   # A regular character: ~92 HP
 	var d := SimpleEnemy.make_data(nm, hp, Vector2(52, 124), 300.0)
 	d.jump_force = 780.0
@@ -129,6 +130,7 @@ func _attack(p: EnemyPattern) -> void:
 		"roll":
 			_dash = p.active_time
 			_dash_speed = facing * 760.0
+			@warning_ignore("shadowed_variable_base_class")
 			var tr := PranksterGadgets.FireTrail.new()
 			tr.owner_f = self
 			tr.width = 240.0
@@ -161,6 +163,7 @@ func _owns_velocity_x() -> bool:
 # ART
 # ============================================================
 func draw_model_on(c: Variant) -> void:
+	@warning_ignore("unused_variable")
 	var s := art_state()
 	var pk := clampf(pose_t / 0.4, 0.0, 1.0)
 	var pp := "idle"

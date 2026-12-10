@@ -171,6 +171,7 @@ static func draw_portrait(c: Variant, t: float) -> void:
 static func draw_guard(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var k: String = s.get("kind", "fists")
+	@warning_ignore("shadowed_variable_base_class")
 	var pose: String = s.get("pose", "idle")
 	var walk: float = s.get("walk", 0.0)
 	var moving: bool = s.get("moving", false)

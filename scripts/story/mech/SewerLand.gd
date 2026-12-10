@@ -101,6 +101,7 @@ func _register_input() -> void:
 			InputMap.action_add_event(a, b)
 		if axes.has(a):
 			var m := InputEventJoypadMotion.new()
+			@warning_ignore("int_as_enum_without_cast")
 			m.axis = int(axes[a][0])
 			m.axis_value = float(axes[a][1])
 			m.device = -1

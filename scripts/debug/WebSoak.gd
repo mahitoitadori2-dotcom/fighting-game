@@ -1237,6 +1237,7 @@ func _run_phone_all() -> void:
 	print("MOBILE done")
 
 
+@warning_ignore("unused_parameter")
 func _phone_scene(k: String, n: int) -> String:
 	if k == "storm":
 		OrbisTalk.storm_phase = 0
@@ -1264,9 +1265,11 @@ func _phone_scene(k: String, n: int) -> String:
 func _phone_hero_pos(sc: Node) -> Variant:
 	if sc is StealthLand:
 		var a: Node3D = (sc as StealthLand).active
+		@warning_ignore("incompatible_ternary")
 		return a.global_position if a != null and is_instance_valid(a) else null
 	if sc is SewerLand:
 		var a2: Node3D = (sc as SewerLand).ag
+		@warning_ignore("incompatible_ternary")
 		return a2.global_position if a2 != null and is_instance_valid(a2) else null
 	var m := get_tree().get_first_node_in_group("story_manager") as StoryManager
 	if m != null and m.player != null and is_instance_valid(m.player):
@@ -1283,6 +1286,7 @@ func _phone_check(k: String, n: int) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	# Get past intros: films, dialogue, the stealth loadout
 	var t := 0.0
+	@warning_ignore("shadowed_variable_base_class")
 	var ready := false
 	while t < 40.0 and not ready:
 		var sc := get_tree().current_scene
@@ -1316,6 +1320,7 @@ func _phone_check(k: String, n: int) -> void:
 			await _w(1.5)
 			t += 1.5
 	var sc2 := get_tree().current_scene
+	@warning_ignore("incompatible_ternary")
 	print("MOBILE %s: ready to play after %.0f s = %s  (scene %s)" % [k, t, ready, sc2.name if sc2 != null else "none"])
 	print("MOBILE shot all_%s_start" % k)
 	await _w(1.0)
@@ -1362,6 +1367,7 @@ func _phone_check(k: String, n: int) -> void:
 		for i in 4:
 			_target("SCREEN", Vector2(vp.x * 0.5, 130.0))
 			await _w(1.4)
+		@warning_ignore("incompatible_ternary")
 		print("MOBILE %s: tapped 4 times, scene still %s" % [k, get_tree().current_scene.name if get_tree().current_scene != null else "none"])
 	else:
 		var p0: Variant = _phone_hero_pos(sc2)

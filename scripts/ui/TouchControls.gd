@@ -272,6 +272,7 @@ func _ui_signature() -> String:
 	for b in _buttons:
 		parts.append("%s%d%.2f" % [b["label"], 1 if b["pressed"] else 0, snappedf(_cooldown_fraction(b["id"]), 0.02)])
 		if b["id"] == "ult" and _player != null and _player.gauge != null and _player.gauge.segments() > 0:
+			@warning_ignore("integer_division")
 			parts.append("u%d_%d" % [_player.gauge.segments(), int(Time.get_ticks_msec() / 50)])   # The ready glow pulses
 	return "|".join(parts)
 

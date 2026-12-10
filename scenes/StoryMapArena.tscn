@@ -23,6 +23,9 @@ depth = 320.0
 seed_value = 77
 ground_theme = 2
 
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGround"]
+position = Vector2(0, 30)
+
 [node name="VersusMap" type="Node2D" parent="."]
 script = ExtResource("7_map")
 

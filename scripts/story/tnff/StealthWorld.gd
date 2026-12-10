@@ -587,6 +587,7 @@ func _blend(room: int, label: String, access: int, pos: Vector3, face: Vector3) 
 	blends.append({"pos": pos, "room": room, "access": access, "label": label, "face": face})
 
 
+@warning_ignore("unused_parameter")
 func _furnish(r: Dictionary, m: Dictionary, finale: bool) -> void:
 	var id := int(r["id"])
 	var rect: Rect2 = r["rect"]
@@ -753,6 +754,7 @@ func _build_liver(id: int) -> void:
 	_blend(id, "MONITOR THE LIVER", 3, c + Vector3(1.8, 0, 1.4), Vector3(0, 0, -1))
 
 
+@warning_ignore("unused_parameter")
 func _place_items(m: Dictionary, finale: bool) -> void:
 	# A lethal vial lying around in a staff room (so the drink can be poisoned without bringing one)
 	var staff := rooms_with_access(1, 2)

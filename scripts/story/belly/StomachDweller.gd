@@ -105,6 +105,7 @@ static func draw_portrait(c: Variant, t: float) -> void:
 
 static func draw_dweller(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
+	@warning_ignore("shadowed_variable_base_class")
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
 	if String(s.get("kind", "grub")) == "leech":

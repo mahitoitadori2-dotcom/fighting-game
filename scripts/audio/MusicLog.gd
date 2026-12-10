@@ -97,6 +97,7 @@ static func favourites() -> Array[String]:
 	_load()
 	var out: Array[String] = []
 	for g: Array in grouped():
+		@warning_ignore("shadowed_variable_base_class")
 		for tr: String in (g[1] as Array):
 			if _favs.has(tr) and _heard.has(tr):
 				out.append(tr)
@@ -182,6 +183,7 @@ static func pretty(track: String) -> String:
 ## Tracks per group, in GROUPS order: [[title, [tracks...]], ...]
 static func grouped() -> Array:
 	var by := {}
+	@warning_ignore("shadowed_variable_base_class")
 	for tr: String in all_tracks():
 		var g := group_of(tr)
 		if not by.has(g):
@@ -200,6 +202,7 @@ static func grouped() -> Array:
 static func progress() -> Vector2i:
 	var all := all_tracks()
 	var n := 0
+	@warning_ignore("shadowed_variable_base_class")
 	for tr: String in all:
 		if was_heard(tr):
 			n += 1

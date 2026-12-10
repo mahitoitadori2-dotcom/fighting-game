@@ -141,6 +141,7 @@ static func average(taps: Array[float], warmup: int) -> float:
 	if use.is_empty():
 		return 0.0
 	use.sort()
+	@warning_ignore("integer_division")
 	var mid := use[use.size() / 2]
 	for k in 2:
 		if use.size() <= 4:
