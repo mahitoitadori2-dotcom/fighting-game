@@ -33,7 +33,7 @@ static func pal(kind: String) -> Dictionary:
 
 ## The fighter / enemy drawing. s: t, ph, floor, anim, punch (-1..1), pose ("idle", "throw", "plant",
 ## "flip", "fan", "roll", "wheel", "spin", "cheer"), pose_k (0..1 progress), block, shadow.
-static func draw(c: CanvasItem, kind: String, s: Dictionary) -> void:
+static func draw(c: Variant, kind: String, s: Dictionary) -> void:
 	var p: Dictionary = PALETTES["shadow"] if bool(s.get("shadow", false)) else pal(kind)
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
@@ -65,7 +65,7 @@ static func draw(c: CanvasItem, kind: String, s: Dictionary) -> void:
 		_body(c, p, kind, s, t, pose, k, Vector2.ZERO)
 
 
-static func _body(c: CanvasItem, p: Dictionary, kind: String, s: Dictionary, t: float, pose: String, k: float, off: Vector2) -> void:
+static func _body(c: Variant, p: Dictionary, kind: String, s: Dictionary, t: float, pose: String, k: float, off: Vector2) -> void:
 	var on_floor: bool = s.get("floor", true)
 	var ph: float = s.get("ph", 0.0)
 	var punch: float = s.get("punch", 0.0)
@@ -167,14 +167,14 @@ static func _body(c: CanvasItem, p: Dictionary, kind: String, s: Dictionary, t: 
 
 
 ## The eyes (also drawn on their own, glowing, over the black SHADOW look).
-static func draw_eyes(c: CanvasItem, kind: String, hc: Vector2, _t: float) -> void:
+static func draw_eyes(c: Variant, kind: String, hc: Vector2, _t: float) -> void:
 	var p := pal(kind)
 	c.draw_circle(hc + Vector2(5, -2), 2.6, Color(1, 1, 1))
 	c.draw_circle(hc + Vector2(6, -2), 1.5, p["eye"])
 	c.draw_line(hc + Vector2(2, -6), hc + Vector2(8, -7), BLACK, 2.0)                     # A cheeky brow
 
 
-static func _leg(c: CanvasItem, p: Dictionary, hip: Vector2, foot: Vector2, far: bool) -> void:
+static func _leg(c: Variant, p: Dictionary, hip: Vector2, foot: Vector2, far: bool) -> void:
 	var col: Color = p["shade"].darkened(0.2) if far else p["pants"]
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(52.0, 6.0))
 	FighterArt.limb(c, hip, knee, 9.0, col, p["shade"], p["hi"])
@@ -184,7 +184,7 @@ static func _leg(c: CanvasItem, p: Dictionary, hip: Vector2, foot: Vector2, far:
 	FighterArt.rrect(c, Rect2(foot.x - 7.0, foot.y - 8.0, 18, 9), Color(0.25, 0.17, 0.12), BLACK, Color(0.45, 0.32, 0.22), 3.0, 2.5)
 
 
-static func _arm(c: CanvasItem, p: Dictionary, shoulder: Vector2, hand: Vector2, far: bool) -> void:
+static func _arm(c: Variant, p: Dictionary, shoulder: Vector2, hand: Vector2, far: bool) -> void:
 	var col: Color = p["shade"] if far else p["main"]
 	var elbow := (shoulder + hand) * 0.5 + Vector2(-4 if far else 4, 8)
 	FighterArt.limb(c, shoulder, elbow, 7.0, col, p["shade"], p["hi"])
@@ -194,7 +194,7 @@ static func _arm(c: CanvasItem, p: Dictionary, shoulder: Vector2, hand: Vector2,
 
 
 ## Portrait (Character Select, dialogue).
-static func draw_portrait(c: CanvasItem, kind: String, t: float) -> void:
+static func draw_portrait(c: Variant, kind: String, t: float) -> void:
 	draw(c, kind, {"t": t, "pose": "cheer" if kind == "jester" else "idle", "pose_k": 0.0})
 	if kind == "joker":
 		PranksterGadgets.draw_bomb(c, Vector2(44, -64), 8.0, pal(kind)["trim"], t)

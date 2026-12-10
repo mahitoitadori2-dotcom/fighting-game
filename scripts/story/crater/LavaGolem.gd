@@ -39,9 +39,9 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("geyser", -8.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.golem(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.golem(c, {"t": t, "pose": "idle"})

@@ -110,14 +110,14 @@ class Clones extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := clampf(_t / 0.15, 0.0, 1.0) * (1.0 - clampf((_t - life + 0.25) / 0.25, 0.0, 1.0))
 		for i in OFFS.size():
 			var o: Vector2 = OFFS[i]
-			draw_set_transform(Vector2(o.x * facing, o.y), 0.0, Vector2(facing * 0.95, 0.95))
-			AlphaArchitectArt.draw_portrait(self, _t * 3.0 + float(i))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			draw_circle(Vector2(o.x * facing, o.y - 70.0), 50.0, Color(0.2, 0.9, 0.4, 0.12 * a))
+			_cv.draw_set_transform(Vector2(o.x * facing, o.y), 0.0, Vector2(facing * 0.95, 0.95))
+			AlphaArchitectArt.draw_portrait(_cv, _t * 3.0 + float(i))
+			_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_cv.draw_circle(Vector2(o.x * facing, o.y - 70.0), 50.0, Color(0.2, 0.9, 0.4, 0.12 * a))
 		modulate = Color(0.55, 1.0, 0.65, 0.55 * a)
 		# The barrage: dozens of fists flying forward (or muzzle flashes for lasers)
 		for k in 22:
@@ -125,15 +125,29 @@ class Clones extends Node2D:
 			var x := facing * (40.0 + ph * 300.0)
 			var y := -40.0 - fmod(float(k) * 37.0, 110.0)
 			if lasers:
-				draw_circle(Vector2(facing * 40.0, y), 6.0 * (1.0 - ph), Color(0.6, 1.0, 0.7, a))
+				_cv.draw_circle(Vector2(facing * 40.0, y), 6.0 * (1.0 - ph), Color(0.6, 1.0, 0.7, a))
 			else:
-				draw_circle(Vector2(x, y), 9.0, Color(0.02, 0.02, 0.03, a))
-				draw_circle(Vector2(x, y), 6.0, Color([0.9, 0.3, 0.3, 0.9][k % 4], 0.6, [0.9, 1.0, 0.4, 0.6][k % 4], a))
+				_cv.draw_circle(Vector2(x, y), 9.0, Color(0.02, 0.02, 0.03, a))
+				_cv.draw_circle(Vector2(x, y), 6.0, Color([0.9, 0.3, 0.3, 0.9][k % 4], 0.6, [0.9, 1.0, 0.4, 0.6][k % 4], a))
 
 
 # ============================================================
 # PORTAL MANIFESTATION
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Portal extends Node2D:
 	var source: Fighter
 	var duration := 2.6
@@ -176,20 +190,34 @@ class Portal extends Node2D:
 		s.global_position = global_position + Vector2(randf_range(-20.0, 20.0), randf_range(-20.0, 20.0))
 		SoundManager.play_sfx("whoosh", -14.0)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var open := clampf(_t / 0.3, 0.0, 1.0) * (1.0 - clampf((_t - duration) / 0.5, 0.0, 1.0))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.6, 1.0))
-		draw_circle(Vector2.ZERO, 74.0 * open, Color(0.3, 0.9, 0.45, 0.25))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.6, 1.0))
+		_cv.draw_circle(Vector2.ZERO, 74.0 * open, Color(0.3, 0.9, 0.45, 0.25))
 		for i in 6:
 			var r := (66.0 - float(i) * 10.0) * open
-			draw_arc(Vector2.ZERO, r, _t * (4.0 + float(i)), _t * (4.0 + float(i)) + 4.4, 20, Color(0.4, 1.0, 0.55, 0.9) if i % 2 == 0 else Color(0.7, 0.4, 1.0, 0.9), 5.0, FighterArt.AA)
-		draw_circle(Vector2.ZERO, 26.0 * open, Color(0.02, 0.0, 0.04))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_cv.draw_arc(Vector2.ZERO, r, _t * (4.0 + float(i)), _t * (4.0 + float(i)) + 4.4, 20, Color(0.4, 1.0, 0.55, 0.9) if i % 2 == 0 else Color(0.7, 0.4, 1.0, 0.9), 5.0, FighterArt.AA)
+		_cv.draw_circle(Vector2.ZERO, 26.0 * open, Color(0.02, 0.0, 0.04))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ============================================================
 # PURE IMPLOSION OF DECAY
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class GasBall extends Node2D:
 	var grow := 0.0                       # 0..1: gas gathering into the ball
 	var _t := 0.0
@@ -202,19 +230,33 @@ class GasBall extends Node2D:
 		_t += delta / maxf(Engine.time_scale, 0.01)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		# Streams of gas spiralling inward
 		for i in 30:
 			var a := float(i) * 0.7 + _t * 3.0
 			var dist := 240.0 * (1.0 - fmod(_t * 0.8 + float(i) * 0.05, 1.0)) * (1.0 - grow * 0.6)
 			var p := Vector2.from_angle(a) * dist
-			draw_circle(p, 10.0 + 6.0 * sin(float(i)), Color(DECAY.r, DECAY.g, DECAY.b, 0.25) if i % 2 == 0 else Color(VOID.r, VOID.g, VOID.b, 0.25))
+			_cv.draw_circle(p, 10.0 + 6.0 * sin(float(i)), Color(DECAY.r, DECAY.g, DECAY.b, 0.25) if i % 2 == 0 else Color(VOID.r, VOID.g, VOID.b, 0.25))
 		var r := 10.0 + 34.0 * grow
-		draw_circle(Vector2.ZERO, r * 1.8, Color(DECAY.r, DECAY.g, DECAY.b, 0.2))
-		draw_circle(Vector2.ZERO, r, Color(0.08, 0.12, 0.05))
+		_cv.draw_circle(Vector2.ZERO, r * 1.8, Color(DECAY.r, DECAY.g, DECAY.b, 0.2))
+		_cv.draw_circle(Vector2.ZERO, r, Color(0.08, 0.12, 0.05))
 		for i in 5:                                        # The casing: glass-like shell lines
-			draw_arc(Vector2.ZERO, r, _t * 2.0 + float(i) * 1.2, _t * 2.0 + float(i) * 1.2 + 0.9, 8, Color(0.85, 1.0, 0.8, 0.9), 3.0, FighterArt.AA)
-		draw_circle(Vector2(sin(_t * 9.0), cos(_t * 7.0)) * r * 0.3, r * 0.45, Color(DECAY.r, DECAY.g, DECAY.b, 0.9))
+			_cv.draw_arc(Vector2.ZERO, r, _t * 2.0 + float(i) * 1.2, _t * 2.0 + float(i) * 1.2 + 0.9, 8, Color(0.85, 1.0, 0.8, 0.9), 3.0, FighterArt.AA)
+		_cv.draw_circle(Vector2(sin(_t * 9.0), cos(_t * 7.0)) * r * 0.3, r * 0.45, Color(DECAY.r, DECAY.g, DECAY.b, 0.9))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 class DecayField extends Node2D:
@@ -260,20 +302,34 @@ class DecayField extends Node2D:
 			CombatManager.apply_hit(h, f)
 			f.apply_goo(0.5, 0.7, 0.0)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := 1.0 - clampf((_t - life + 0.6) / 0.6, 0.0, 1.0)
 		for i in 14:
 			var x := -radius + fmod(float(i) * 61.0 + _t * 30.0, radius * 2.0)
 			var y := -20.0 - fmod(float(i) * 23.0 + _t * 40.0, 120.0)
-			draw_circle(Vector2(x, y), 28.0, Color(DECAY.r * 0.5, DECAY.g * 0.6, DECAY.b * 0.3, 0.3 * a))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.18))
-		draw_circle(Vector2.ZERO, radius, Color(0.15, 0.25, 0.05, 0.45 * a))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_cv.draw_circle(Vector2(x, y), 28.0, Color(DECAY.r * 0.5, DECAY.g * 0.6, DECAY.b * 0.3, 0.3 * a))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.18))
+		_cv.draw_circle(Vector2.ZERO, radius, Color(0.15, 0.25, 0.05, 0.45 * a))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ============================================================
 # WORLD IMPLOSION BOMB
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Rods extends Node2D:
 	var count := 1
 	var charge := 0.0                    # 0..1 energy gathering
@@ -287,20 +343,34 @@ class Rods extends Node2D:
 		_t += delta / maxf(Engine.time_scale, 0.01)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		for i in 18:                                       # Energy streaming in
 			var a := float(i) * 0.35 + _t * 4.0
 			var p := Vector2.from_angle(a) * (160.0 * (1.0 - charge) + 20.0)
-			draw_line(p, p * 0.8, Color(0.5, 1.0, 0.6, 0.6), 3.0)
+			_cv.draw_line(p, p * 0.8, Color(0.5, 1.0, 0.6, 0.6), 3.0)
 		for k in count:
 			var x := (float(k) - float(count - 1) * 0.5) * 30.0
 			var l := 30.0 + 110.0 * charge
-			draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color(0.4, 1.0, 0.5, 0.3), 26.0, FighterArt.AA)
-			draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color(0.7, 1.0, 0.75), 10.0, FighterArt.AA)
-			draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color.WHITE, 3.0, FighterArt.AA)
+			_cv.draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color(0.4, 1.0, 0.5, 0.3), 26.0, FighterArt.AA)
+			_cv.draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color(0.7, 1.0, 0.75), 10.0, FighterArt.AA)
+			_cv.draw_line(Vector2(x, -l * 0.5), Vector2(x, l * 0.5), Color.WHITE, 3.0, FighterArt.AA)
 
 
 ## The cutscene: the APHA Architect hovering over the Earth throws the rods; they pierce it.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class EarthCutscene extends CanvasLayer:
 	signal finished
 	const LEN := 3.4
@@ -399,15 +469,15 @@ class Barrier extends Node2D:
 		hands = hands.filter(func(h: Dictionary) -> bool: return float(h["t"]) < 0.6)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := fade
 		# Dark inside, glowing dome edge (a half dome over the floor)
-		draw_circle(Vector2.ZERO, radius, Color(0.02, 0.03, 0.04, 0.35 * a))
-		draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0.4, 1.0, 0.55, 0.25 * a), 26.0, FighterArt.AA)
-		draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0.7, 1.0, 0.75, 0.9 * a), 5.0, FighterArt.AA)
+		_cv.draw_circle(Vector2.ZERO, radius, Color(0.02, 0.03, 0.04, 0.35 * a))
+		_cv.draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0.4, 1.0, 0.55, 0.25 * a), 26.0, FighterArt.AA)
+		_cv.draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0.7, 1.0, 0.75, 0.9 * a), 5.0, FighterArt.AA)
 		for i in 10:                                      # Hexagon cells on the dome
 			var ang := PI + PI * (float(i) + 0.5) / 10.0
-			draw_arc(Vector2.from_angle(ang) * radius * 0.98, 16.0, 0.0, TAU, 6, Color(0.6, 1.0, 0.7, 0.5 * a), 2.0)
+			_cv.draw_arc(Vector2.from_angle(ang) * radius * 0.98, 16.0, 0.0, TAU, 6, Color(0.6, 1.0, 0.7, 0.5 * a), 2.0)
 		for h in hands:
 			var k := clampf(float(h["t"]) / 0.35, 0.0, 1.0)
 			var p: Vector2 = (h["from"] as Vector2).lerp(h["to"], k * k)
@@ -416,27 +486,41 @@ class Barrier extends Node2D:
 		if rip > 0.0:                                     # Two hands tear the middle apart
 			_giant_hand(Vector2(-60.0 - 240.0 * rip, -140), Vector2.LEFT, 1.0)
 			_giant_hand(Vector2(60.0 + 240.0 * rip, -140), Vector2.RIGHT, 1.0)
-			draw_line(Vector2(0, -400), Vector2(0, 0), Color(1, 1, 1, rip), 30.0 * rip)
+			_cv.draw_line(Vector2(0, -400), Vector2(0, 0), Color(1, 1, 1, rip), 30.0 * rip)
 
 	func _giant_hand(p: Vector2, dir: Vector2, a: float) -> void:
 		var n := dir.orthogonal()
 		var palm := PackedVector2Array([p - dir * 70.0 + n * 60.0, p + dir * 40.0 + n * 70.0, p + dir * 60.0 - n * 60.0, p - dir * 60.0 - n * 70.0])
-		draw_colored_polygon(palm, Color(0.05, 0.06, 0.07, a))
+		_cv.draw_colored_polygon(palm, Color(0.05, 0.06, 0.07, a))
 		for f in 4:                                       # Fingers (claw-like)
 			var base := p + dir * 40.0 + n * (55.0 - float(f) * 36.0)
 			var tip := base + dir * 110.0 + n * (10.0 - float(f) * 6.0)
-			draw_line(base, tip, Color(0, 0, 0, a), 30.0, FighterArt.AA)
-			draw_line(base, tip, Color(0.12, 0.14, 0.16, a), 22.0, FighterArt.AA)
-			draw_circle(tip, 10.0, Color(0.4, 1.0, 0.55, a))
+			_cv.draw_line(base, tip, Color(0, 0, 0, a), 30.0, FighterArt.AA)
+			_cv.draw_line(base, tip, Color(0.12, 0.14, 0.16, a), 22.0, FighterArt.AA)
+			_cv.draw_circle(tip, 10.0, Color(0.4, 1.0, 0.55, a))
 		var th := p - dir * 10.0 + n * 70.0               # Thumb
-		draw_line(th, th + n * 60.0 + dir * 40.0, Color(0.12, 0.14, 0.16, a), 22.0, FighterArt.AA)
-		draw_circle(p, 20.0, Color(0.4, 1.0, 0.55, 0.5 * a))       # Sigil in the palm
+		_cv.draw_line(th, th + n * 60.0 + dir * 40.0, Color(0.12, 0.14, 0.16, a), 22.0, FighterArt.AA)
+		_cv.draw_circle(p, 20.0, Color(0.4, 1.0, 0.55, 0.5 * a))       # Sigil in the palm
 		FighterArt.outline(self, palm, 5.0, Color(0, 0, 0, a))
 
 
 # ============================================================
 # GODLY TOUCH: 3 random debuffs
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Debuffs extends Node2D:
 	const ALL := ["SLOW", "BURN", "POISON", "WEAKENED", "BLIND", "STUN", "CONFUSION", "DEFENSE DOWN", "LIFE DRAIN"]
 	const COLS := {"SLOW": Color(0.5, 0.7, 1.0), "BURN": Color(1.0, 0.45, 0.1), "POISON": Color(0.5, 1.0, 0.3),
@@ -529,11 +613,25 @@ class Debuffs extends Node2D:
 			_blind_layer.queue_free()
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var top := -victim.data.body_size.y - 64.0
 		for i in active.size():
 			var nm := String(active[i])
 			var p := Vector2((float(i) - 1.0) * 30.0, top)
-			draw_circle(p, 11.0, Color(0, 0, 0, 0.8))
-			draw_circle(p, 8.0, COLS.get(nm, Color.WHITE))
-		FighterArt.label(self, Vector2(0, top - 18.0), "GODLY TOUCH %.0fs" % maxf(left, 0.0), 12, Color(0.85, 0.7, 1.0))
+			_cv.draw_circle(p, 11.0, Color(0, 0, 0, 0.8))
+			_cv.draw_circle(p, 8.0, COLS.get(nm, Color.WHITE))
+		FighterArt.label(_cv, Vector2(0, top - 18.0), "GODLY TOUCH %.0fs" % maxf(left, 0.0), 12, Color(0.85, 0.7, 1.0))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

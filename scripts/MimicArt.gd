@@ -22,7 +22,7 @@ const BLACK := Color(0, 0, 0)
 const BONE_W := 8.0                          # Thin steel bones
 
 
-static func draw(c: CanvasItem, f: Mimic) -> void:
+static func draw(c: Variant, f: Mimic) -> void:
 	f.anim_legs = true                                  # This art bends its knees (shared animation)
 	_figure(c, {
 		"anim": FighterArt.anim_of(f),
@@ -33,11 +33,11 @@ static func draw(c: CanvasItem, f: Mimic) -> void:
 
 
 ## Idle pose for menus / Character Select.
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_figure(c, {"t": t})
 
 
-static func _figure(c: CanvasItem, s: Dictionary) -> void:
+static func _figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var ph: float = s.get("ph", 0.0)
 	var on_floor: bool = s.get("floor", true)
@@ -113,7 +113,7 @@ static func _figure(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## One steel bone: dark outline, steel body, a thin highlight, knobbed ends.
-static func _bone(c: CanvasItem, a: Vector2, b: Vector2, w: float = BONE_W) -> void:
+static func _bone(c: Variant, a: Vector2, b: Vector2, w: float = BONE_W) -> void:
 	c.draw_line(a, b, BLACK, w + 5.0, FighterArt.AA)
 	c.draw_line(a, b, STEEL_SHADE, w, FighterArt.AA)
 	var n := (b - a).normalized().orthogonal() * (w * 0.2)
@@ -123,7 +123,7 @@ static func _bone(c: CanvasItem, a: Vector2, b: Vector2, w: float = BONE_W) -> v
 		c.draw_circle(p, w * 0.75, STEEL)
 
 
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, spike: float) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, spike: float) -> void:
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(66.0, 4.0))   # Real knee bend
 	_bone(c, hip, knee, BONE_W + 1.0)
 	_bone(c, knee, foot)
@@ -137,7 +137,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, spike: float) -> vo
 			_bone(c, foot, foot + Vector2(10.0 + float(k) * 3.0, 2.0 + float(k) * 1.5), 4.0)
 
 
-static func _arm(c: CanvasItem, sh: Vector2, el: Vector2, hand: Vector2, blade: float, front: bool, grind: float) -> void:
+static func _arm(c: Variant, sh: Vector2, el: Vector2, hand: Vector2, blade: float, front: bool, grind: float) -> void:
 	_bone(c, sh, el)
 	if front and blade > 0.05:
 		# Shredding Fist: the forearm bone IS the serrated blade
@@ -172,7 +172,7 @@ static func _arm(c: CanvasItem, sh: Vector2, el: Vector2, hand: Vector2, blade: 
 
 
 ## Ribcage: curved rib pairs off the spine; Eating Fear spreads them open around a toothed maw.
-static func _ribcage(c: CanvasItem, center: Vector2, open: float, t: float) -> void:
+static func _ribcage(c: Variant, center: Vector2, open: float, t: float) -> void:
 	if open > 0.01:
 		var w := 18.0 * open
 		var pts := PackedVector2Array()
@@ -203,7 +203,7 @@ static func _ribcage(c: CanvasItem, center: Vector2, open: float, t: float) -> v
 
 
 ## A steel SKULL: dome, deep sockets with RED pupils, a nose hole, a jaw that drops for the bite.
-static func _skull(c: CanvasItem, hc: Vector2, jaw: float, t: float) -> void:
+static func _skull(c: Variant, hc: Vector2, jaw: float, t: float) -> void:
 	# Neck vertebra
 	c.draw_rect(Rect2(hc.x - 5, hc.y + 12, 10, 8), BLACK)
 	c.draw_rect(Rect2(hc.x - 3.5, hc.y + 13, 7, 6), STEEL_SHADE)
@@ -239,7 +239,7 @@ const _CRANIUM_PX := [
 ]
 
 ## Wings of Lies: two fans of steel blades out of the spine, spinning around him.
-static func _wings(c: CanvasItem, k: float, rot: float) -> void:
+static func _wings(c: Variant, k: float, rot: float) -> void:
 	var center := Vector2(-2, -110)
 	for side: float in [0.0, PI]:
 		var base_a: float = rot + side - PI * 0.5 + (0.0 if rot != 0.0 else -0.35)

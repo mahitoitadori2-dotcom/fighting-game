@@ -115,18 +115,18 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet, ~60 x 140)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["kind"] = kind
 	s["look"] = look
 	draw_inmate(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_inmate(c, {"t": t, "pose": "idle", "kind": "shiv", "look": 5})
 
 
-static func draw_inmate(c: CanvasItem, s: Dictionary) -> void:
+static func draw_inmate(c: Variant, s: Dictionary) -> void:
 	var k := String(s.get("kind", "fists"))
 	var lk := int(s.get("look", 0))
 	var t: float = s.get("t", 0.0)

@@ -68,15 +68,33 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	# The glowing scrawl on the ground
 	var glow := 0.45 + 0.2 * sin(_t * 2.0) + 0.35 * _show
-	draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -2), 46, 7, 18), Color(1.0, 0.55, 0.2, 0.16 * glow))
+	_cv.draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -2), 46, 7, 18), Color(1.0, 0.55, 0.2, 0.16 * glow))
 	var c := Color(1.0, 0.72, 0.35, 0.75 * glow)
 	for i in 5:
 		var x := -34.0 + float(i) * 15.0
-		draw_line(Vector2(x, -2 + sin(float(i) * 2.1) * 2.0), Vector2(x + 9.0, -4 + cos(float(i) * 1.7) * 2.0), c, 2.0)
+		_cv.draw_line(Vector2(x, -2 + sin(float(i) * 2.1) * 2.0), Vector2(x + 9.0, -4 + cos(float(i) * 1.7) * 2.0), c, 2.0)
 	if _show > 0.02:
 		var a := _show
-		FighterArt.label(self, Vector2(0, -232), text, 20, Color(1.0, 0.88, 0.6, a))      # Above the name tags
-		FighterArt.label(self, Vector2(0, -210), author, 13, Color(0.85, 0.8, 0.72, 0.7 * a))
+		FighterArt.label(_cv, Vector2(0, -232), text, 20, Color(1.0, 0.88, 0.6, a))      # Above the name tags
+		FighterArt.label(_cv, Vector2(0, -210), author, 13, Color(0.85, 0.8, 0.72, 0.7 * a))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

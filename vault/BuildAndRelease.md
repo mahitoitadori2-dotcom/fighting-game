@@ -58,3 +58,24 @@ git push origin v0.3.0
 3. Test the web build: `node tools/serve.js web 8060`, then open http://localhost:8060.
 
 The Godot version in the editor must be the same as `GODOT_VERSION` in the workflow.
+
+## Reward ads on the website (built 2026-12-08, switched OFF)
+What the player sees once it is on: Daily > SHOP gets a "WATCH AD: NEW COLOUR" button (web only). Watching one ad
+to the end unlocks the next of 4 ad-only colours (NEON, SUNSET, OCEAN, ROSE). Skipping gives nothing. No ads
+are ever forced, nothing affects fights.
+
+**What you (the user) do - the account must be in your name:**
+1. Sign up for Google AdSense (adsense.google.com) with your Google account. Add the website
+   (the GitHub Pages address of the game) and wait for Google to approve it (can take days to weeks).
+2. Apply for "H5 Games Ads" (Google's ads for web games; the reward-ad kind) in AdSense, and add the
+   `ads.txt` line AdSense gives you (Claude can put the file in the site).
+3. Give Claude your publisher ID (it looks like `ca-pub-1234567890123456`; it is public, not a password).
+
+**What Claude then does:** in `web_shell/shell.html`, load `adsbygoogle.js` with that ID, set
+`window.ubAds.ready = true` when the ad API is up, and make `show()` call `adBreak({type: 'reward', ...})`
+(pause the game's sound in `beforeAd`, resume in `afterAd`). The game side is done (`WebAds.gd`, `Daily.AD_PALETTES`).
+
+## Web build: three downloads (2026-12-08)
+`tools/export_all.sh web` makes `web/play/index.*` (the game, ~20 MB pck), `web/play/films/*.ogv` (fetched per
+level) and `web/play/music.pck` (story + boss music, fetched in the background; file list refreshed by
+`python3 tools/web_music_files.py`, preset "WebMusic"). A new story_* / boss_* track is picked up automatically.

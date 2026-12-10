@@ -75,15 +75,15 @@ func _attack(p: EnemyPattern) -> void:
 				Effects.popup(self, global_position + Vector2(0, -190), "COUNSEL!", GOLD, 20)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	_draw_counselor(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_counselor(c, {"t": t, "pose": "idle"})
 
 
-static func _draw_counselor(c: CanvasItem, s: Dictionary) -> void:
+static func _draw_counselor(c: Variant, s: Dictionary) -> void:
 	ExtArt.humanoid(c, s, CFG)
 	# Tall gold mitre over the crown + an open golden book on a chain at the belt
 	var t: float = s.get("t", 0.0)

@@ -29,13 +29,13 @@ static func _pose(s: Dictionary) -> String:
 	return String(s.get("pose", "idle"))
 
 
-static func _glow_crack(c: CanvasItem, pts: PackedVector2Array, t: float, w: float = 3.0) -> void:
+static func _glow_crack(c: Variant, pts: PackedVector2Array, t: float, w: float = 3.0) -> void:
 	var a := 0.75 + 0.25 * sin(t * 4.0)
 	c.draw_polyline(pts, Color(LAVA.r, LAVA.g, LAVA.b, a), w + 2.0)
 	c.draw_polyline(pts, Color(LAVA_HOT.r, LAVA_HOT.g, LAVA_HOT.b, a), w * 0.5)
 
 
-static func _rock(c: CanvasItem, center: Vector2, r: Vector2, seed_v: int, col: Color = BASALT) -> void:
+static func _rock(c: Variant, center: Vector2, r: Vector2, seed_v: int, col: Color = BASALT) -> void:
 	var pts := PackedVector2Array()
 	for i in 9:
 		var a := TAU * float(i) / 9.0
@@ -49,7 +49,7 @@ static func _rock(c: CanvasItem, center: Vector2, r: Vector2, seed_v: int, col: 
 # ============================================================
 # LAVA GOLEM (~150 tall)
 # ============================================================
-static func golem(c: CanvasItem, s: Dictionary) -> void:
+static func golem(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var walk: float = s.get("walk", 0.0)
@@ -84,7 +84,7 @@ static func golem(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # LAVA DEMON (~130 tall)
 # ============================================================
-static func demon(c: CanvasItem, s: Dictionary) -> void:
+static func demon(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var walk: float = s.get("walk", 0.0)
@@ -127,7 +127,7 @@ static func demon(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # LAVA GOBLIN (~80 tall)
 # ============================================================
-static func goblin(c: CanvasItem, s: Dictionary) -> void:
+static func goblin(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var walk: float = s.get("walk", 0.0)
@@ -157,7 +157,7 @@ static func goblin(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # ANCIENT FRAGMENTER (~110, floating)
 # ============================================================
-static func fragmenter(c: CanvasItem, s: Dictionary) -> void:
+static func fragmenter(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var spread := 1.6 if pose == "burst" else (0.7 if pose == "burst_tele" else 1.0)
@@ -185,7 +185,7 @@ static func fragmenter(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # FULL / MASTER KHARLEMING (big, ten legs; Master: wings + goo sac)
 # ============================================================
-static func kharleming(c: CanvasItem, s: Dictionary, master: bool) -> void:
+static func kharleming(c: Variant, s: Dictionary, master: bool) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var moving: bool = s.get("moving", false)
@@ -248,7 +248,7 @@ static func kharleming(c: CanvasItem, s: Dictionary, master: bool) -> void:
 # ============================================================
 # LAVA MELTER (boss, ~380 tall): a giant pillar of lava with rock plates + rock eyes
 # ============================================================
-static func melter(c: CanvasItem, s: Dictionary) -> void:
+static func melter(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var raging: bool = s.get("raging", false)
@@ -297,7 +297,7 @@ static func melter(c: CanvasItem, s: Dictionary) -> void:
 # KHARLEMING LORD (boss, ~260): a giant Kharleming made of everything in the crater -
 # basalt plates + lava cracks, demon HORNS, ship-hull plates, black FEATHERED wings, a SCORPION TAIL
 # ============================================================
-static func lord(c: CanvasItem, s: Dictionary) -> void:
+static func lord(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose := _pose(s)
 	var moving: bool = s.get("moving", false)

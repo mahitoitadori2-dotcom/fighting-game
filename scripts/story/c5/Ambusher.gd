@@ -97,15 +97,15 @@ func take_hit(amount: int, hit: HitData) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~70 x 130)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_ambusher(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_ambusher(c, {"t": t, "pose": "idle"})
 
 
-static func draw_ambusher(c: CanvasItem, s: Dictionary) -> void:
+static func draw_ambusher(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

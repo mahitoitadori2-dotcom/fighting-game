@@ -137,16 +137,16 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "spikes"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_lord(c, art_state(), 1)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	FireLordArt.draw_portrait(c, t)
 
 
 ## Shared with The Nightmare's Lord (tear 3 = the suit torn off).
-static func draw_lord(c: CanvasItem, s: Dictionary, tear: int) -> void:
+static func draw_lord(c: Variant, s: Dictionary, tear: int) -> void:
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
 	var punch := 0.0

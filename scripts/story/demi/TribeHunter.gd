@@ -36,9 +36,9 @@ func _attack(p: EnemyPattern) -> void:
 			melee(dmg(p), Vector2(260, -160), Vector2(60, -90), Vector2(110, 60), "spear_stab")
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	DemiArt.tribal(c, art_state(), CFG)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	DemiArt.tribal(c, {"t": t, "pose": "idle"}, CFG)

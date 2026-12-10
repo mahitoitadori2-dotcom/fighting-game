@@ -52,15 +52,15 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "swoop"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_aristocrat(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_aristocrat(c, {"t": t})
 
 
-static func draw_aristocrat(c: CanvasItem, s: Dictionary) -> void:
+static func draw_aristocrat(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var arm := 1.0 if pose_v in ["cast", "swoop"] else (-0.4 if pose_v.ends_with("_tele") else 0.15)

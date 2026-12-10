@@ -102,6 +102,49 @@ func _refresh() -> void:
 		_shop.add_child(b)
 		if _first == null:
 			_first = b
+	_add_ad_palettes()
+
+
+## WEB ONLY: the ad palettes - only while an ad network is switched on (WebAds), or once you own one.
+## Never forced: the player presses WATCH AD; skipping it simply gives nothing.
+func _add_ad_palettes() -> void:
+	var any_owned := false
+	for id: String in Daily.AD_PALETTES:
+		any_owned = any_owned or Daily.owned.has(id)
+	var ads := WebAds.available()
+	if not ads and not any_owned:
+		return
+	_shop.add_child(UiStyle.label("WATCH AN AD (optional) - colours only", 16, UiStyle.TEXT, 4))
+	for id: String in Daily.AD_PALETTES:
+		if not Daily.owned.has(id):
+			continue
+		var spec: Array = Daily.AD_PALETTES[id]
+		var b := UiStyle.make_button(("> " + String(spec[0]) + "   (ON)") if Daily.equipped == id else (String(spec[0]) + "   (OWNED)"), Vector2(360, 44), 18)
+		b.add_theme_color_override("font_color", spec[1])
+		var pid := id
+		b.pressed.connect(func() -> void:
+			_focus_id = pid
+			Daily.equip(pid)
+			SoundManager.play_sfx("ui_confirm")
+			_refresh())
+		_shop.add_child(b)
+	var nxt := Daily.next_ad_palette()
+	if ads and nxt != "":
+		var left := 0
+		for id: String in Daily.AD_PALETTES:
+			left += 0 if Daily.owned.has(id) else 1
+		var w := UiStyle.make_button("WATCH AD: NEW COLOUR  (%d left)" % left, Vector2(360, 44), 18)
+		w.pressed.connect(func() -> void:
+			w.disabled = true
+			WebAds.show_reward(func(watched: bool) -> void:
+				if not is_inside_tree():
+					return
+				if watched and Daily.ad_unlock() != "":
+					SoundManager.play_sfx("holy")
+				else:
+					SoundManager.play_sfx("ui_back")
+				_refresh()))
+		_shop.add_child(w)
 
 
 func _back() -> void:

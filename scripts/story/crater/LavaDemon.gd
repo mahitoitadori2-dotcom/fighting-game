@@ -34,9 +34,9 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("flame", -8.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.demon(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.demon(c, {"t": t, "pose": "idle"})

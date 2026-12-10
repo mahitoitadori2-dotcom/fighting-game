@@ -103,15 +103,15 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and (current.id == "cartwheel" or current.id == "flop")
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_jester(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_jester(c, {"t": t})
 
 
-static func draw_jester(c: CanvasItem, s: Dictionary) -> void:
+static func draw_jester(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var spin := pose_v == "cartwheel"

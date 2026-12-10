@@ -257,7 +257,7 @@ func palette_of() -> Dictionary:
 # ART (shared weapons; facing right, origin = feet, chest ~ (0, -95))
 # ============================================================
 ## Weapon arm + weapon, drawn BEHIND the body.
-static func draw_weapon_back(c: CanvasItem, s: Dictionary, chest: Vector2, pal: Dictionary) -> void:
+static func draw_weapon_back(c: Variant, s: Dictionary, chest: Vector2, pal: Dictionary) -> void:
 	var w: String = s.get("weapon", "")
 	var pose_v: String = s.get("pose", "idle")
 	var arm: Color = pal.get("arm", Color.WHITE)
@@ -348,7 +348,7 @@ static func draw_weapon_back(c: CanvasItem, s: Dictionary, chest: Vector2, pal: 
 
 
 ## Shield / bow / kicking leg, drawn IN FRONT of the body.
-static func draw_weapon_front(c: CanvasItem, s: Dictionary, chest: Vector2, pal: Dictionary) -> void:
+static func draw_weapon_front(c: Variant, s: Dictionary, chest: Vector2, pal: Dictionary) -> void:
 	var w: String = s.get("weapon", "")
 	var pose_v: String = s.get("pose", "idle")
 	var t: float = s.get("t", 0.0)
@@ -431,7 +431,7 @@ static func draw_weapon_front(c: CanvasItem, s: Dictionary, chest: Vector2, pal:
 				c.draw_line(Vector2(60, -80), Vector2(120, -80), Color(1, 1, 1, 0.5), 3.0)
 
 
-static func _sword(c: CanvasItem, hand: Vector2, d: Vector2, pal: Dictionary) -> void:
+static func _sword(c: Variant, hand: Vector2, d: Vector2, pal: Dictionary) -> void:
 	var n := d.orthogonal()
 	var metal: Color = pal.get("metal", Color(0.85, 0.85, 0.9))
 	var blade := PackedVector2Array([hand + d * 8.0 + n * 5.0, hand + d * 48.0 + n * 4.0, hand + d * 60.0,
@@ -445,7 +445,7 @@ static func _sword(c: CanvasItem, hand: Vector2, d: Vector2, pal: Dictionary) ->
 	c.draw_line(hand - d * 10.0, hand + d * 3.0, pal.get("wood", Color(0.5, 0.35, 0.2)), 3.5)
 
 
-static func _hammer(c: CanvasItem, hand: Vector2, d: Vector2, pal: Dictionary) -> void:
+static func _hammer(c: Variant, hand: Vector2, d: Vector2, pal: Dictionary) -> void:
 	var head := hand + d * 58.0
 	c.draw_line(hand - d * 12.0, head, EnemyArt.BLACK, 9.0)
 	c.draw_line(hand - d * 12.0, head, pal.get("wood", Color(0.5, 0.35, 0.2)), 5.5)
@@ -456,7 +456,7 @@ static func _hammer(c: CanvasItem, hand: Vector2, d: Vector2, pal: Dictionary) -
 	FighterArt.outline(c, block, 3.0)
 
 
-static func _spear(c: CanvasItem, butt: Vector2, tip: Vector2, pal: Dictionary) -> void:
+static func _spear(c: Variant, butt: Vector2, tip: Vector2, pal: Dictionary) -> void:
 	c.draw_line(butt, tip, EnemyArt.BLACK, 7.0)
 	c.draw_line(butt, tip, pal.get("wood", Color(0.5, 0.35, 0.2)), 4.0)
 	var d := (tip - butt).normalized()
@@ -468,7 +468,7 @@ static func _spear(c: CanvasItem, butt: Vector2, tip: Vector2, pal: Dictionary) 
 
 
 ## Bow held at `grip`, aimed along `aim` (radians, 0 = straight ahead).
-static func _bow(c: CanvasItem, grip: Vector2, aim: float, drawn: bool, _chest: Vector2, pal: Dictionary) -> void:
+static func _bow(c: Variant, grip: Vector2, aim: float, drawn: bool, _chest: Vector2, pal: Dictionary) -> void:
 	var d := Vector2.from_angle(aim)
 	var n := d.orthogonal()
 	var top := grip + n * 40.0 - d * 10.0

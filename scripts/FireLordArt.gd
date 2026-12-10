@@ -25,7 +25,7 @@ const SHOE := Color(0.05, 0.05, 0.06)
 const BLACK := Color(0, 0, 0)
 
 
-static func draw(c: CanvasItem, f: FireLord) -> void:
+static func draw(c: Variant, f: FireLord) -> void:
 	f.anim_legs = true                                  # This art bends its knees (shared animation)
 	_draw_figure(c, {
 		"anim": FighterArt.anim_of(f),
@@ -39,11 +39,11 @@ static func draw(c: CanvasItem, f: FireLord) -> void:
 
 
 ## Idle pose for menus / Character Select.
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_figure(c, {"t": t})
 
 
-static func _draw_figure(c: CanvasItem, s: Dictionary) -> void:
+static func _draw_figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	if s.get("bat", false):
 		_bat_form(c, t, s.get("bat_time", 5.0))
@@ -182,14 +182,14 @@ const _HEAD_PX := [
 ]
 
 
-static func _head(c: CanvasItem, t: float, tear: int) -> void:
+static func _head(c: Variant, t: float, tear: int) -> void:
 	var glint := 0.0 if tear < 3 else 0.5 + 0.5 * sin(t * 8.0)
 	PixelSprite.draw(c, PackedStringArray(_HEAD_PX), {
 		"K": BLACK, "R": SKIN, "r": SKIN_SHADE, "h": SKIN_HI, "T": SUIT, "t": SUIT_SHADE, "B": TIE, "E": SKIN,
 		"W": Color(1.0, 1.0 - glint * 0.6, 1.0 - glint * 0.6),
 	}, Vector2(-18, -150))
 
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool, tear: int) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool, tear: int) -> void:
 	var base := SUIT_SHADE if far else SUIT
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(47.0, 7.0))   # Real knee bend
 	FighterArt.limb(c, hip, knee, 12.0, base, SUIT_SHADE, SUIT_HI)
@@ -205,7 +205,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool, tear: in
 	c.draw_polyline(shoe + PackedVector2Array([shoe[0]]), BLACK, 2.0, FighterArt.AA)
 
 
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, tear: int) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, tear: int) -> void:
 	var base := SUIT_SHADE if far else SUIT
 	var sleeve := SCALE if (tear >= 3 and not far) else base   # 3 bars: sleeve torn off
 	FighterArt.limb(c, shoulder, elbow, 9.0, sleeve, SUIT_SHADE, SUIT_HI)
@@ -233,7 +233,7 @@ static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2
 
 
 ## Frayed, shaggy cloth: short dark strokes along the edges of a limb (concept art).
-static func _shag(c: CanvasItem, a: Vector2, b: Vector2, w: float) -> void:
+static func _shag(c: Variant, a: Vector2, b: Vector2, w: float) -> void:
 	var d := b - a
 	if d.length() < 4.0:
 		return
@@ -246,7 +246,7 @@ static func _shag(c: CanvasItem, a: Vector2, b: Vector2, w: float) -> void:
 
 
 ## Ragged tear in the suit with red scales underneath.
-static func _tear_hole(c: CanvasItem, center: Vector2, r: float, seed_i: int) -> void:
+static func _tear_hole(c: Variant, center: Vector2, r: float, seed_i: int) -> void:
 	var pts := PackedVector2Array()
 	for i in 9:
 		var a := TAU * float(i) / 9.0
@@ -262,7 +262,7 @@ static func _tear_hole(c: CanvasItem, center: Vector2, r: float, seed_i: int) ->
 	c.draw_polyline(closed, BLACK, 1.8, FighterArt.AA)
 
 
-static func _jagged_hem(c: CanvasItem) -> void:
+static func _jagged_hem(c: Variant) -> void:
 	# Jacket bottom ripped into points, scales showing at the waist
 	c.draw_rect(Rect2(-16, -56, 32, 6), SCALE)
 	var pts := PackedVector2Array([Vector2(-17, -57), Vector2(-12, -51), Vector2(-7, -56), Vector2(-2, -50),
@@ -270,7 +270,7 @@ static func _jagged_hem(c: CanvasItem) -> void:
 	c.draw_polyline(pts, BLACK, 2.0, FighterArt.AA)
 
 
-static func _body_spikes(c: CanvasItem, t_left: float, rot: float, reach: float) -> void:
+static func _body_spikes(c: Variant, t_left: float, rot: float, reach: float) -> void:
 	var k := 1.0 - clampf(t_left / 0.45, 0.0, 1.0)
 	var grow := 1.0 - pow(1.0 - clampf(k / 0.4, 0.0, 1.0), 3.0)
 	var alpha := 1.0 - clampf((k - 0.6) / 0.4, 0.0, 1.0)
@@ -285,7 +285,7 @@ static func _body_spikes(c: CanvasItem, t_left: float, rot: float, reach: float)
 			FighterArt.curved_spike(c, base, tip, 8.0, Color(FIRE_DARK.r, 0.0, 0.0, alpha), Color(FIRE.r, 0.0, 0.0, alpha), 0.3, 2.5)
 
 
-static func _bat_form(c: CanvasItem, t: float, time_left: float) -> void:
+static func _bat_form(c: Variant, t: float, time_left: float) -> void:
 	# Small agile red bat hovering near the floor (the hurtbox is small too).
 	var bob := sin(t * 6.0) * 4.0
 	var center := Vector2(0, -26 + bob)

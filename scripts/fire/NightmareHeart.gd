@@ -83,12 +83,12 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var k := clampf(_age / grow_time, 0.0, 1.0)
 	var beat := 1.0 + 0.12 * absf(sin(_age * (6.0 + 10.0 * k)))
 	var s := (0.35 + 0.85 * k) * beat
 	# Aura
-	draw_circle(Vector2.ZERO, 70.0 * s, Color(RED.r, 0.0, 0.0, 0.18 + 0.2 * k))
+	_cv.draw_circle(Vector2.ZERO, 70.0 * s, Color(RED.r, 0.0, 0.0, 0.18 + 0.2 * k))
 	# Heart shape (two lobes + point)
 	var pts := PackedVector2Array()
 	for i in 40:
@@ -96,13 +96,31 @@ func _draw() -> void:
 		var x := 16.0 * pow(sin(t), 3.0)
 		var y := -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
 		pts.append(Vector2(x, y) * 2.6 * s)
-	draw_colored_polygon(pts, HEART)
-	draw_circle(Vector2(-14, -12) * s, 9.0 * s, HEART_HI)
+	_cv.draw_colored_polygon(pts, HEART)
+	_cv.draw_circle(Vector2(-14, -12) * s, 9.0 * s, HEART_HI)
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, Color(0, 0, 0), 4.0, FighterArt.AA)
+	_cv.draw_polyline(closed, Color(0, 0, 0), 4.0, FighterArt.AA)
 	# Veins
-	draw_polyline(PackedVector2Array([Vector2(0, -20) * s, Vector2(6, -2) * s, Vector2(-4, 14) * s, Vector2(2, 30) * s]), RED, 3.0, FighterArt.AA)
-	draw_polyline(PackedVector2Array([Vector2(-20, -10) * s, Vector2(-10, 4) * s, Vector2(-16, 18) * s]), RED, 2.0, FighterArt.AA)
+	_cv.draw_polyline(PackedVector2Array([Vector2(0, -20) * s, Vector2(6, -2) * s, Vector2(-4, 14) * s, Vector2(2, 30) * s]), RED, 3.0, FighterArt.AA)
+	_cv.draw_polyline(PackedVector2Array([Vector2(-20, -10) * s, Vector2(-10, 4) * s, Vector2(-16, 18) * s]), RED, 2.0, FighterArt.AA)
 	# Warning ring shows the blast radius
-	draw_arc(Vector2.ZERO, radius * k, 0.0, TAU, 64, Color(1.0, 0.0, 0.0, 0.25 + 0.35 * k), 3.0, FighterArt.AA)
+	_cv.draw_arc(Vector2.ZERO, radius * k, 0.0, TAU, 64, Color(1.0, 0.0, 0.0, 0.25 + 0.35 * k), 3.0, FighterArt.AA)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

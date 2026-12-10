@@ -109,15 +109,15 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet, ~70 x 130)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_elton(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_elton(c, {"t": t, "pose": "idle", "piano": true})
 
 
-static func draw_elton(c: CanvasItem, s: Dictionary) -> void:
+static func draw_elton(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -205,7 +205,7 @@ static func draw_elton(c: CanvasItem, s: Dictionary) -> void:
 			c.draw_circle(hand + Vector2.from_angle(t * 8.0 + float(i) * 1.25) * 10.0, 2.5, Color.from_hsv(float(i) / 5.0, 0.5, 1.0))
 
 
-static func _piano(c: CanvasItem, at: Vector2) -> void:
+static func _piano(c: Variant, at: Vector2) -> void:
 	var lid := PackedVector2Array([at + Vector2(-34, -54), at + Vector2(28, -54), at + Vector2(10, -86)])
 	c.draw_colored_polygon(lid, Color(0.1, 0.1, 0.12))
 	FighterArt.outline(c, lid, 3.0)

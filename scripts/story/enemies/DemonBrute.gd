@@ -72,15 +72,15 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~90 x 150)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_brute(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_brute(c, {"t": t, "pose": "idle"})
 
 
-static func draw_brute(c: CanvasItem, s: Dictionary) -> void:
+static func draw_brute(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -152,7 +152,7 @@ static func draw_brute(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(Vector2(60, 0), 30.0 + pt * 200.0, PI, TAU, 18, Color(LAVA.r, LAVA.g, LAVA.b, maxf(0.0, 1.0 - pt * 4.0)), 6.0, FighterArt.AA)
 
 
-static func _sword(c: CanvasItem, hand: Vector2, angle: float, t: float) -> void:
+static func _sword(c: Variant, hand: Vector2, angle: float, t: float) -> void:
 	var d := Vector2.from_angle(angle)
 	var n := d.orthogonal()
 	var guard := hand + d * 8.0

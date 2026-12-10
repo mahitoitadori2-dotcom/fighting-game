@@ -19,7 +19,7 @@ const EXPLOSIVE := ["barrel", "holy_grenade", "relic_bomb"]
 
 
 ## Draw object `look` centred at p, rotated by rot. seed picks the relic type.
-static func draw_object(c: CanvasItem, look: String, p: Vector2, rot: float, seed_v: int, t: float) -> void:
+static func draw_object(c: Variant, look: String, p: Vector2, rot: float, seed_v: int, t: float) -> void:
 	c.draw_set_transform(p, rot, Vector2.ONE)
 	match look:
 		"barrel":
@@ -36,7 +36,7 @@ static func draw_object(c: CanvasItem, look: String, p: Vector2, rot: float, see
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _barrel(c: CanvasItem, t: float) -> void:
+static func _barrel(c: Variant, t: float) -> void:
 	var body := PackedVector2Array([Vector2(-14, -20), Vector2(14, -20), Vector2(18, 0), Vector2(14, 20), Vector2(-14, 20), Vector2(-18, 0)])
 	c.draw_colored_polygon(body, WOOD)
 	for y: float in [-12.0, 12.0]:
@@ -50,7 +50,7 @@ static func _barrel(c: CanvasItem, t: float) -> void:
 	c.draw_circle(Vector2(4, -29), 3.0 + sin(t * 30.0), Color(1.0, 0.6, 0.15))
 
 
-static func _grenade(c: CanvasItem, t: float) -> void:
+static func _grenade(c: Variant, t: float) -> void:
 	c.draw_circle(Vector2(0, 2), 16.0, Color(1.0, 0.85, 0.3, 0.25 + 0.15 * sin(t * 12.0)))
 	c.draw_circle(Vector2(0, 2), 13.0, BLACK)
 	c.draw_circle(Vector2(0, 2), 10.5, GOLD)
@@ -163,19 +163,33 @@ class Thrower extends Node2D:
 		p.global_position = from
 		SoundManager.play_sfx("swing", -6.0)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if not visible:
 			return
-		draw_circle(Vector2(0, -60), 70.0, Color(1.0, 0.85, 0.35, 0.12))
+		_cv.draw_circle(Vector2(0, -60), 70.0, Color(1.0, 0.85, 0.35, 0.12))
 		for i in 3:                                              # Golden wake behind him
-			draw_circle(Vector2(-signf(to_x - from_x) * (30.0 + float(i) * 26.0), -50.0), 14.0 - float(i) * 3.0, Color(1.0, 0.85, 0.4, 0.35 - float(i) * 0.1))
+			_cv.draw_circle(Vector2(-signf(to_x - from_x) * (30.0 + float(i) * 26.0), -50.0), 14.0 - float(i) * 3.0, Color(1.0, 0.85, 0.4, 0.35 - float(i) * 0.1))
 		var f := signf(to_x - from_x)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(f, 1.0))
-		EnlightenedOneArt._draw_figure(self, {"t": _t, "floor": false, "cast": 0.6 + 0.4 * sin(_t * 8.0)})
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(f, 1.0))
+		EnlightenedOneArt._draw_figure(_cv, {"t": _t, "floor": false, "cast": 0.6 + 0.4 * sin(_t * 8.0)})
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Barrel / grenade landing: the boom (damage was done by the projectile's radius).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 static func blast(ctx: Node, pos: Vector2, holy: bool) -> void:
 	if ctx == null:
 		return
@@ -246,7 +260,7 @@ class Laser extends Node2D:
 			h.move = "enlightened_laser"
 			CombatManager.apply_hit(h, f)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := Vector2(-half_len, 0) if horizontal else Vector2(0, -half_len)
 		var b := -a
 		if horizontal:
@@ -254,13 +268,27 @@ class Laser extends Node2D:
 			b.x += -global_position.x + _cam_x()
 		if _t < warn:
 			var k := _t / warn
-			draw_line(a, b, Color(1.0, 0.9, 0.4, 0.25 + 0.5 * k * absf(sin(_t * 20.0))), 3.0 + 4.0 * k)
+			_cv.draw_line(a, b, Color(1.0, 0.9, 0.4, 0.25 + 0.5 * k * absf(sin(_t * 20.0))), 3.0 + 4.0 * k)
 			return
 		var f := 1.0 - clampf((_t - warn - fire) / 0.25, 0.0, 1.0)
-		draw_line(a, b, Color(1.0, 0.85, 0.35, 0.35 * f), thick * 1.8)
-		draw_line(a, b, Color(1.0, 0.9, 0.5, 0.9 * f), thick)
-		draw_line(a, b, Color(1, 1, 1, f), thick * 0.35)
+		_cv.draw_line(a, b, Color(1.0, 0.85, 0.35, 0.35 * f), thick * 1.8)
+		_cv.draw_line(a, b, Color(1.0, 0.9, 0.5, 0.9 * f), thick)
+		_cv.draw_line(a, b, Color(1, 1, 1, f), thick * 0.35)
 
 	func _cam_x() -> float:
 		var cam := get_viewport().get_camera_2d()
 		return cam.get_screen_center_position().x if cam != null else 0.0
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

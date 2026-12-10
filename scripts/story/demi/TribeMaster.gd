@@ -121,9 +121,9 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "leap"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	DemiArt.tribal(c, art_state(), CFG)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	DemiArt.tribal(c, {"t": t, "pose": "idle"}, CFG)

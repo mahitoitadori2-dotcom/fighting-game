@@ -14,7 +14,7 @@ const LINE_AT := 7.6
 const BOOM_AT := 11.6
 
 
-static func paint(c: CanvasItem, kind: String, sz: Vector2, k: float, t: float) -> void:
+static func paint(c: Variant, kind: String, sz: Vector2, k: float, t: float) -> void:
 	if kind != "belly_reveal":
 		return
 	var edge_y := sz.y * 0.56
@@ -105,7 +105,7 @@ static func paint(c: CanvasItem, kind: String, sz: Vector2, k: float, t: float) 
 			c.draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.95, 0.8, flash * 0.9))
 
 
-static func _figure(c: CanvasItem, pos: Vector2, kind: String, shadow: bool, pose: String, t: float, walking: bool) -> void:
+static func _figure(c: Variant, pos: Vector2, kind: String, shadow: bool, pose: String, t: float, walking: bool) -> void:
 	c.draw_set_transform(pos, 0.0, Vector2(1.0, 1.0))
 	PranksterArt.draw(c, kind, {"t": t, "ph": t * 4.0 if walking else 0.0, "floor": true, "pose": pose, "pose_k": 1.0, "shadow": shadow})
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -120,12 +120,12 @@ static func _ease(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)
 
 
-static func _grad(c: CanvasItem, sz: Vector2, top: Color, bottom: Color) -> void:
+static func _grad(c: Variant, sz: Vector2, top: Color, bottom: Color) -> void:
 	c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(sz.x, 0), Vector2(sz.x, sz.y), Vector2(0, sz.y)]),
 		PackedColorArray([top, top, bottom, bottom]))
 
 
-static func _flame(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
+static func _flame(c: Variant, p: Vector2, s: float, t: float) -> void:
 	var w := 4.0 * sin(t * 11.0)
 	c.draw_colored_polygon(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(-s * 0.5 + w, -s * 1.5), p + Vector2(w, -s * 2.4), p + Vector2(s * 0.5 + w, -s * 1.4), p + Vector2(s, 0)]), Color(1.0, 0.45, 0.10))
 	c.draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.5, 0), p + Vector2(w * 0.5, -s * 1.5), p + Vector2(s * 0.5, 0)]), Color(1.0, 0.85, 0.35))

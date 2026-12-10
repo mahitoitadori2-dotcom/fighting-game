@@ -70,17 +70,17 @@ func flavor_lines() -> Array[String]:
 # ============================================================
 # ART (facing right, origin = bottom of the sheet, ~60 x 110)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_ghost(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_ghost(c, {"t": t, "pose": "idle"})
 
 
 ## (2026-11-21, by the user) The SAME body as a Weird Creature - a torso, a skull head, small floating
 ## hands - but FULLY BLACK with RED EYES and a RED BROKEN HALO. No feet: it floats on a smoky trail.
-static func draw_ghost(c: CanvasItem, s: Dictionary) -> void:
+static func draw_ghost(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var flick := 0.3 if pose_v == "flicker_tele" and fmod(t * 14.0, 1.0) < 0.5 else 1.0

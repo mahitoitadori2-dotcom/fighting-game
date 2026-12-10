@@ -129,7 +129,7 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	if form == 2:
 		draw_abomination(c, s)
@@ -137,12 +137,12 @@ func draw_model_on(c: CanvasItem) -> void:
 		draw_father(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_father(c, {"t": t, "pose": "idle"})
 
 
 ## PHASE 1: the forge titan in coal armor.
-static func draw_father(c: CanvasItem, s: Dictionary) -> void:
+static func draw_father(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -225,7 +225,7 @@ static func draw_father(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## PHASE 2: the Metallic Abomination - a body of liquid metal, spikes, dripping.
-static func draw_abomination(c: CanvasItem, s: Dictionary) -> void:
+static func draw_abomination(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

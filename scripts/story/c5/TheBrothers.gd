@@ -253,18 +253,18 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet, ~90 x 160 art units)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["twin"] = is_twin
 	draw_brother(c, s)
 
 
 ## Board tile / cards: one brother (no draw_set_transform here: the caller's transform must stay).
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_brother(c, {"t": t, "pose": "idle"})
 
 
-static func draw_brother(c: CanvasItem, s: Dictionary) -> void:
+static func draw_brother(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

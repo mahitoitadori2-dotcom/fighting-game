@@ -98,17 +98,17 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet, ~120 x 120)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["roll"] = roll_angle
 	draw_golem(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_golem(c, {"t": t, "pose": "idle"})
 
 
-static func draw_golem(c: CanvasItem, s: Dictionary) -> void:
+static func draw_golem(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -168,7 +168,7 @@ static func draw_golem(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(Vector2(64, 0), 30.0 + pt * 200.0, PI, TAU, 18, Color(GEODE_HI.r, GEODE_HI.g, GEODE_HI.b, maxf(0.0, 1.0 - pt * 4.0)), 6.0, FighterArt.AA)
 
 
-static func _ball(c: CanvasItem, center: Vector2, angle: float) -> void:
+static func _ball(c: Variant, center: Vector2, angle: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 14:
 		var a := TAU * float(i) / 14.0

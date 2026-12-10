@@ -84,16 +84,16 @@ func flavor_lines() -> Array[String]:
 # ============================================================
 # ART (facing right, origin = feet, ~50 x 100)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_creature(c, art_state(), 1.0, false)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_creature(c, {"t": t, "pose": "idle"}, 1.0, false)
 
 
 ## Shared with THE XX0XN (big = rot, the grin and the chainsaw are drawn by the boss).
-static func draw_creature(c: CanvasItem, s: Dictionary, k: float, _big: bool) -> void:
+static func draw_creature(c: Variant, s: Dictionary, k: float, _big: bool) -> void:
 	# Colours can be swapped (the Broken Ghost: the same body, fully BLACK with RED eyes)
 	var bone: Color = s.get("bone", BONE)
 	var bone_shade: Color = s.get("bone_shade", BONE_SHADE)

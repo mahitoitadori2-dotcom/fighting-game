@@ -178,20 +178,20 @@ func flavor_lines() -> Array[String]:
 # ============================================================
 # ART (facing right, origin = feet, ~160 x 200)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["engaged"] = enraged
 	draw_boss(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_boss(c, {"t": t, "pose": "idle"})
 
 
 const PORTRAIT_H := 220.0
 
 
-static func draw_boss(c: CanvasItem, s: Dictionary) -> void:
+static func draw_boss(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var engaged: bool = s.get("engaged", false)
@@ -231,7 +231,7 @@ static func draw_boss(c: CanvasItem, s: Dictionary) -> void:
 			c.draw_colored_polygon(PackedVector2Array([wb, wb + Vector2(side * 70.0, -50.0 + sin(t * 12.0) * 14.0) * K, wb + Vector2(side * 50.0, 10.0) * K]), Color(0.3, 0.12, 0.12, 0.85))
 
 
-static func _chainsaw(c: CanvasItem, grip: Vector2, ang: float, t: float) -> void:
+static func _chainsaw(c: Variant, grip: Vector2, ang: float, t: float) -> void:
 	var d := Vector2.from_angle(ang)
 	var n := d.orthogonal()
 	var body := PackedVector2Array([grip - n * 12.0, grip + n * 12.0, grip + n * 12.0 + d * 30.0, grip - n * 12.0 + d * 30.0])

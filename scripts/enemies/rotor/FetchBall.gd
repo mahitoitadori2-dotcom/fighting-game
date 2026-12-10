@@ -94,12 +94,30 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var blink := fmod(_age * (6.0 + 20.0 * _age), 1.0) < 0.5
-	FighterArt.ball(self, Vector2.ZERO, BALL_R, Color(0.95, 0.15, 0.15), Color(0.6, 0.05, 0.08), Color(1, 0.6, 0.6))
-	draw_arc(Vector2.ZERO, BALL_R * 0.7, 0.4, 2.6, 10, Color(1, 1, 1, 0.8), 2.0)        # Ball seam
+	FighterArt.ball(_cv, Vector2.ZERO, BALL_R, Color(0.95, 0.15, 0.15), Color(0.6, 0.05, 0.08), Color(1, 0.6, 0.6))
+	_cv.draw_arc(Vector2.ZERO, BALL_R * 0.7, 0.4, 2.6, 10, Color(1, 1, 1, 0.8), 2.0)        # Ball seam
 	var top := Vector2(3, -BALL_R)
 	var tip := top + Vector2(5, -8)
-	draw_line(top, tip, Color(0, 0, 0), 3.0)
-	draw_circle(tip, 4.0 if blink else 2.5, Color(1.0, 0.85, 0.2))
-	draw_circle(tip, 2.0, Color.WHITE)
+	_cv.draw_line(top, tip, Color(0, 0, 0), 3.0)
+	_cv.draw_circle(tip, 4.0 if blink else 2.5, Color(1.0, 0.85, 0.2))
+	_cv.draw_circle(tip, 2.0, Color.WHITE)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

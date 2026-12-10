@@ -135,7 +135,7 @@ static func _blocked(x: float) -> bool:
 # ============================================================
 # DRAWING (origin = ground at the prop's x; facing doesn't matter)
 # ============================================================
-static func draw_prop(c: CanvasItem, p: Dictionary) -> void:
+static func draw_prop(c: Variant, p: Dictionary) -> void:
 	var s: float = p["s"]
 	var v: int = p["v"]
 	var x: float = p["x"]
@@ -225,7 +225,7 @@ static func draw_prop(c: CanvasItem, p: Dictionary) -> void:
 
 
 ## A dead tree: trunk + bare, crooked branches (silhouette).
-static func _tree(c: CanvasItem, o: Vector2, h: float, col: Color, v: int, wmul: float = 1.0) -> void:
+static func _tree(c: Variant, o: Vector2, h: float, col: Color, v: int, wmul: float = 1.0) -> void:
 	var w := h * 0.06 * wmul
 	var lean := float(v % 3 - 1) * h * 0.05
 	var top := o + Vector2(lean, -h)
@@ -250,7 +250,7 @@ static func _tree(c: CanvasItem, o: Vector2, h: float, col: Color, v: int, wmul:
 
 
 ## A skull (tiger = with fangs, bigger and longer).
-static func _skull(c: CanvasItem, p: Vector2, r: float, tiger: bool) -> void:
+static func _skull(c: Variant, p: Vector2, r: float, tiger: bool) -> void:
 	var sk := EnemyArt.ellipse_points(p, r * (1.3 if tiger else 1.0), r * 0.85, 16)
 	c.draw_colored_polygon(sk, DemiArt.BONE.darkened(0.15))
 	FighterArt.outline(c, sk, 3.0)
@@ -262,7 +262,7 @@ static func _skull(c: CanvasItem, p: Vector2, r: float, tiger: bool) -> void:
 
 
 ## One of the three ARTIFACTS ("crown" / "fang" / "heart") at p, size s (1 = ~40 px).
-static func draw_artifact(c: CanvasItem, id: String, p: Vector2, s: float, t: float, glow: bool = true) -> void:
+static func draw_artifact(c: Variant, id: String, p: Vector2, s: float, t: float, glow: bool = true) -> void:
 	var gcol: Color = {"crown": Color(1.0, 0.45, 0.2), "fang": Color(1.0, 0.8, 0.3), "heart": Color(0.5, 1.0, 0.4)}.get(id, Color.WHITE)
 	if glow:
 		c.draw_circle(p, 34.0 * s + 4.0 * sin(t * 3.0), Color(gcol.r, gcol.g, gcol.b, 0.18))
@@ -305,13 +305,27 @@ class PropStrip extends Node2D:
 	func _ready() -> void:
 		z_index = -1
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		for p in items:
-			DemiWorld.draw_prop(self, p)
+			DemiWorld.draw_prop(_cv, p)
 
 
 ## A CAMTON (checkpoint): an OLD ROCK PILLAR, cracked and carved, that makes FLAMES around
 ## itself once it is woken (lit). Asleep it is cold grey with a few embers deep in its cracks.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class CamTon extends Node2D:
 	var lit := false
 	var _t := 0.0
@@ -327,38 +341,38 @@ class CamTon extends Node2D:
 		if OptimizationManager.on_screen(global_position, 320.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var h := 250.0
 		var stone := Color(0.24, 0.23, 0.26) if not lit else Color(0.30, 0.25, 0.23)
 		if lit:                                               # Warm glow around it
-			draw_circle(Vector2(0, -h * 0.5), 150.0 + 8.0 * sin(_t * 2.5), Color(1.0, 0.45, 0.15, 0.07 * _wake))
-			draw_circle(Vector2(0, -h * 0.5), 90.0, Color(1.0, 0.55, 0.2, 0.08 * _wake))
+			_cv.draw_circle(Vector2(0, -h * 0.5), 150.0 + 8.0 * sin(_t * 2.5), Color(1.0, 0.45, 0.15, 0.07 * _wake))
+			_cv.draw_circle(Vector2(0, -h * 0.5), 90.0, Color(1.0, 0.55, 0.2, 0.08 * _wake))
 		# Flames BEHIND the pillar (back half of their circle)
 		if lit:
 			_flames(false)
 		# The pillar: a weathered, slightly leaning column of old rock with a broken top
 		var p := PackedVector2Array([Vector2(-38, 4), Vector2(-34, -h * 0.45), Vector2(-30, -h * 0.85), Vector2(-22, -h),
 			Vector2(-4, -h - 14.0), Vector2(10, -h + 6.0), Vector2(26, -h - 4.0), Vector2(30, -h * 0.8), Vector2(34, -h * 0.4), Vector2(40, 4)])
-		draw_colored_polygon(p, stone)
-		draw_colored_polygon(PackedVector2Array([Vector2(12, 4), Vector2(18, -h * 0.4), Vector2(16, -h * 0.85), Vector2(26, -h - 4.0),
+		_cv.draw_colored_polygon(p, stone)
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(12, 4), Vector2(18, -h * 0.4), Vector2(16, -h * 0.85), Vector2(26, -h - 4.0),
 			Vector2(30, -h * 0.8), Vector2(34, -h * 0.4), Vector2(40, 4)]), stone.darkened(0.25))          # Shaded side
 		for i in 4:                                            # Strata bands
 			var y := -h * (0.2 + 0.2 * float(i))
-			draw_line(Vector2(-34, y), Vector2(36, y + 6.0), stone.darkened(0.35), 2.5)
+			_cv.draw_line(Vector2(-34, y), Vector2(36, y + 6.0), stone.darkened(0.35), 2.5)
 		# Cracks: cold embers when asleep, glowing fire when lit
 		var crack := Color(1.0, 0.55, 0.15, 0.35 + 0.6 * _wake) if lit else Color(1.0, 0.35, 0.1, 0.25 + 0.15 * sin(_t * 2.0))
-		draw_polyline(PackedVector2Array([Vector2(-10, -20), Vector2(-4, -70), Vector2(-14, -110), Vector2(-6, -160)]), crack, 3.0)
-		draw_polyline(PackedVector2Array([Vector2(14, -60), Vector2(8, -120), Vector2(18, -190)]), crack, 2.5)
+		_cv.draw_polyline(PackedVector2Array([Vector2(-10, -20), Vector2(-4, -70), Vector2(-14, -110), Vector2(-6, -160)]), crack, 3.0)
+		_cv.draw_polyline(PackedVector2Array([Vector2(14, -60), Vector2(8, -120), Vector2(18, -190)]), crack, 2.5)
 		# An old carved glyph (a flame in a ring)
 		var g := Vector2(0, -h * 0.62)
-		draw_arc(g, 16.0, 0.0, TAU, 18, crack if lit else stone.lightened(0.15), 3.0)
-		draw_colored_polygon(PackedVector2Array([g + Vector2(-6, 8), g + Vector2(6, 8), g + Vector2(0, -10)]), crack if lit else stone.lightened(0.15))
-		FighterArt.outline(self, p, 3.5)
+		_cv.draw_arc(g, 16.0, 0.0, TAU, 18, crack if lit else stone.lightened(0.15), 3.0)
+		_cv.draw_colored_polygon(PackedVector2Array([g + Vector2(-6, 8), g + Vector2(6, 8), g + Vector2(0, -10)]), crack if lit else stone.lightened(0.15))
+		FighterArt.outline(_cv, p, 3.5)
 		# Rubble at its foot
 		for d: float in [-52.0, 50.0]:
 			var r := PackedVector2Array([Vector2(d - 14, 4), Vector2(d - 10, -12), Vector2(d + 8, -16), Vector2(d + 14, 4)])
-			draw_colored_polygon(r, stone.darkened(0.2))
-			FighterArt.outline(self, r, 2.5)
+			_cv.draw_colored_polygon(r, stone.darkened(0.2))
+			FighterArt.outline(_cv, r, 2.5)
 		# Flames IN FRONT of the pillar (front half of their circle)
 		if lit:
 			_flames(true)
@@ -376,10 +390,24 @@ class CamTon extends Node2D:
 			var s := (0.75 + 0.35 * sin(a)) * _wake                # Nearer = bigger
 			var fl := 18.0 + 8.0 * sin(_t * 11.0 + float(i))
 			var col := Color(1.0, 0.45, 0.1, 0.85) if is_front else Color(0.85, 0.32, 0.08, 0.55)
-			draw_colored_polygon(PackedVector2Array([pos + Vector2(-8, 6) * s, pos + Vector2(8, 6) * s, pos + Vector2(sin(_t * 8.0 + float(i)) * 3.0, -fl) * s]), col)
-			draw_circle(pos + Vector2(0, 2) * s, 6.0 * s, Color(1.0, 0.85, 0.4, 0.9 if is_front else 0.5))
+			_cv.draw_colored_polygon(PackedVector2Array([pos + Vector2(-8, 6) * s, pos + Vector2(8, 6) * s, pos + Vector2(sin(_t * 8.0 + float(i)) * 3.0, -fl) * s]), col)
+			_cv.draw_circle(pos + Vector2(0, 2) * s, 6.0 * s, Color(1.0, 0.85, 0.4, 0.9 if is_front else 0.5))
 
 ## The ANCIENT DOOR: a giant stone door with three sockets. open_k 0..1 = the halves part.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Door extends Node2D:
 	var placed: Array = []                                    # Artifact ids put in, in order
 	var open_k := 0.0
@@ -393,42 +421,56 @@ class Door extends Node2D:
 		if OptimizationManager.on_screen(global_position, 500.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var w := 360.0
 		var h := 560.0
 		var frame := Rect2(-w * 0.5 - 50, -h - 60, w + 100, h + 60)
-		draw_rect(frame, Color(0.14, 0.13, 0.16))
-		draw_rect(frame, BLACK, false, 5.0)
+		_cv.draw_rect(frame, Color(0.14, 0.13, 0.16))
+		_cv.draw_rect(frame, BLACK, false, 5.0)
 		for i in 7:                                           # Carved runes on the frame
 			var ry := -h - 30.0 + float(i) * 80.0
-			draw_arc(Vector2(-w * 0.5 - 25, ry + 20), 10.0, 0.0, TAU, 8, Color(0.5, 0.4, 0.7, 0.35 + 0.15 * float(placed.size())), 2.0)
-			draw_arc(Vector2(w * 0.5 + 25, ry + 20), 10.0, 0.0, TAU, 8, Color(0.5, 0.4, 0.7, 0.35 + 0.15 * float(placed.size())), 2.0)
+			_cv.draw_arc(Vector2(-w * 0.5 - 25, ry + 20), 10.0, 0.0, TAU, 8, Color(0.5, 0.4, 0.7, 0.35 + 0.15 * float(placed.size())), 2.0)
+			_cv.draw_arc(Vector2(w * 0.5 + 25, ry + 20), 10.0, 0.0, TAU, 8, Color(0.5, 0.4, 0.7, 0.35 + 0.15 * float(placed.size())), 2.0)
 		# Behind the door: darkness, then a pale light as it opens
-		draw_rect(Rect2(-w * 0.5, -h, w, h), Color(0.02, 0.02, 0.03))
+		_cv.draw_rect(Rect2(-w * 0.5, -h, w, h), Color(0.02, 0.02, 0.03))
 		if open_k > 0.0:
-			draw_rect(Rect2(-w * 0.5 * open_k, -h, w * open_k, h), Color(0.85, 0.85, 1.0, 0.25 + 0.6 * open_k))
+			_cv.draw_rect(Rect2(-w * 0.5 * open_k, -h, w * open_k, h), Color(0.85, 0.85, 1.0, 0.25 + 0.6 * open_k))
 		var slide := w * 0.5 * open_k
 		for side: float in [-1.0, 1.0]:                       # The two stone halves
 			var half := Rect2(-w * 0.5 if side < 0.0 else 0.0, -h, w * 0.5, h)
 			half.position.x += side * slide
 			half.size.x = maxf(w * 0.5 - slide * 0.0, 0.0)
-			draw_rect(half, Color(0.22, 0.21, 0.24))
-			draw_rect(half, BLACK, false, 4.0)
-			draw_line(half.position + Vector2(half.size.x * 0.5, 30), half.position + Vector2(half.size.x * 0.5, h - 30), Color(0.15, 0.14, 0.16), 3.0)
+			_cv.draw_rect(half, Color(0.22, 0.21, 0.24))
+			_cv.draw_rect(half, BLACK, false, 4.0)
+			_cv.draw_line(half.position + Vector2(half.size.x * 0.5, 30), half.position + Vector2(half.size.x * 0.5, h - 30), Color(0.15, 0.14, 0.16), 3.0)
 		# The three sockets across the middle (they move with the halves)
 		var ids := ["fang", "crown", "heart"]
 		for i in 3:
 			var sp := Vector2(-110.0 + float(i) * 110.0, -h * 0.55)
 			sp.x += (-slide if sp.x < 0.0 else (slide if sp.x > 0.0 else 0.0))
-			draw_circle(sp, 34.0, BLACK)
-			draw_circle(sp, 30.0, Color(0.10, 0.09, 0.11))
+			_cv.draw_circle(sp, 34.0, BLACK)
+			_cv.draw_circle(sp, 30.0, Color(0.10, 0.09, 0.11))
 			if placed.has(ids[i]):
-				DemiWorld.draw_artifact(self, ids[i], sp, 0.9, _t)
+				DemiWorld.draw_artifact(_cv, ids[i], sp, 0.9, _t)
 		if placed.size() == 3 and open_k <= 0.0:
-			draw_circle(Vector2(0, -h * 0.5), 200.0 + 10.0 * sin(_t * 4.0), Color(0.7, 0.6, 1.0, 0.10))
+			_cv.draw_circle(Vector2(0, -h * 0.5), 200.0 + 10.0 * sin(_t * 4.0), Color(0.7, 0.6, 1.0, 0.10))
 
 
 ## A dropped ARTIFACT lying on the ground (bobbing, glowing). Touch it to take it.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Pickup extends Node2D:
 	var id := "crown"
 	var _t := 0.0
@@ -437,13 +479,27 @@ class Pickup extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
-		draw_line(Vector2(0, -20), Vector2(0, -360), Color(1, 1, 1, 0.08 + 0.04 * sin(_t * 2.0)), 26.0)
-		DemiWorld.draw_artifact(self, id, Vector2(0, -60 + sin(_t * 2.5) * 8.0), 1.4, _t)
+	func _paint_all() -> void:
+		_cv.draw_line(Vector2(0, -20), Vector2(0, -360), Color(1, 1, 1, 0.08 + 0.04 * sin(_t * 2.0)), 26.0)
+		DemiWorld.draw_artifact(_cv, id, Vector2(0, -60 + sin(_t * 2.5) * 8.0), 1.4, _t)
 
 
 ## A boss ARENA WALL: a wall of old rock with a curtain of FOG in front of it, closing a boss
 ## arena on one side (solid both ways until the boss is dead - nothing gets in, you can't leave).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class FogGate extends StaticBody2D:
 	var side := 1.0                                           # -1 = left wall of the arena, 1 = right wall
 	var _t := 0.0
@@ -466,24 +522,38 @@ class FogGate extends StaticBody2D:
 		_rise = minf(_rise + delta * 1.6, 1.0)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var h := 700.0 * _rise
 		# The rock wall (outside the arena, behind the fog)
 		var x0 := side * 20.0
 		var x1 := side * 140.0
 		var rock := PackedVector2Array([Vector2(x0, 6), Vector2(x0 + side * 8.0, -h * 0.4), Vector2(x0 - side * 6.0, -h * 0.75), Vector2(x0 + side * 10.0, -h),
 			Vector2(x1, -h - 30.0), Vector2(x1 + side * 200.0, -h), Vector2(x1 + side * 200.0, 6)])
-		draw_colored_polygon(rock, Color(0.15, 0.14, 0.16))
+		_cv.draw_colored_polygon(rock, Color(0.15, 0.14, 0.16))
 		for i in 6:
 			var y := -h * (0.12 + 0.15 * float(i))
-			draw_line(Vector2(x0 + side * 6.0, y), Vector2(x1 + side * 120.0, y - 10.0), Color(0.09, 0.08, 0.10), 3.0)
-		FighterArt.outline(self, rock, 4.0)
+			_cv.draw_line(Vector2(x0 + side * 6.0, y), Vector2(x1 + side * 120.0, y - 10.0), Color(0.09, 0.08, 0.10), 3.0)
+		FighterArt.outline(_cv, rock, 4.0)
 		# The fog curtain in front (the arena side)
 		for i in 16:
 			var y2 := -float(i) * 46.0 - 20.0
 			if -y2 > h + 60.0:
 				break
 			var x := sin(_t * 1.5 + float(i) * 0.9) * 16.0
-			draw_circle(Vector2(x, y2), 50.0 + 8.0 * sin(_t * 2.0 + float(i)), Color(0.78, 0.78, 0.88, 0.20))
-			draw_circle(Vector2(-x * 0.6 - side * 20.0, y2 - 22.0), 34.0, Color(0.92, 0.92, 1.0, 0.13))
-		draw_line(Vector2(0, 0), Vector2(0, -h), Color(1.0, 1.0, 1.0, 0.10 + 0.05 * sin(_t * 3.0)), 6.0)
+			_cv.draw_circle(Vector2(x, y2), 50.0 + 8.0 * sin(_t * 2.0 + float(i)), Color(0.78, 0.78, 0.88, 0.20))
+			_cv.draw_circle(Vector2(-x * 0.6 - side * 20.0, y2 - 22.0), 34.0, Color(0.92, 0.92, 1.0, 0.13))
+		_cv.draw_line(Vector2(0, 0), Vector2(0, -h), Color(1.0, 1.0, 1.0, 0.10 + 0.05 * sin(_t * 3.0)), 6.0)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

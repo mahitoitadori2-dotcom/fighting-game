@@ -17,7 +17,7 @@ const WOOD_DARK := Color(0.30, 0.19, 0.10)
 
 ## The Trainer. mood: "calm" / "happy" / "upset". seated = only what shows above a table edge
 ## matters (the legs are bent under it).
-static func trainer(c: CanvasItem, t: float, mood: String = "calm", seated: bool = false) -> void:
+static func trainer(c: Variant, t: float, mood: String = "calm", seated: bool = false) -> void:
 	# CONCEPT ART (2026-11-15): a SLIM body and very long limbs that TAPER TO POINTS (no hands, no
 	# feet - blades of blue), dark marks at the joints, a small round head. Still all blue, no eyes.
 	var breathe := sin(t * 1.8) * 1.2
@@ -64,7 +64,7 @@ static func trainer(c: CanvasItem, t: float, mood: String = "calm", seated: bool
 
 
 ## One of the Trainer's limbs: wide at the joint, tapering to a sharp point (concept art).
-static func _spike_limb(c: CanvasItem, a: Vector2, b: Vector2, w: float, col: Color) -> void:
+static func _spike_limb(c: Variant, a: Vector2, b: Vector2, w: float, col: Color) -> void:
 	var d := b - a
 	if d.length() < 2.0:
 		return
@@ -79,7 +79,7 @@ static func _spike_limb(c: CanvasItem, a: Vector2, b: Vector2, w: float, col: Co
 ## THE STORM HAND (boss of level 80): the Storm's whole HAND reaching down out of the sky - a
 ## palm of dark cloud, five fingers, lightning crawling over it. The wrist goes up off the screen.
 ## pose: idle / slam(_tele) / sweep(_tele) / fist(_tele) / zap(_tele). "short" = portraits.
-static func storm_hand(c: CanvasItem, st: Dictionary) -> void:
+static func storm_hand(c: Variant, st: Dictionary) -> void:
 	var t: float = st.get("t", 0.0)
 	var pose: String = st.get("pose", "idle")
 	var tele := pose.ends_with("_tele")
@@ -134,7 +134,7 @@ static func storm_hand(c: CanvasItem, st: Dictionary) -> void:
 
 ## THE HUT: old stone and wood, a CLOSED door, ancient runes glowing on it (the spells that keep
 ## the Storm away).
-static func hut(c: CanvasItem, o: Vector2, t: float) -> void:
+static func hut(c: Variant, o: Vector2, t: float) -> void:
 	var w := 260.0
 	var h := 190.0
 	c.draw_circle(o + Vector2(0, -h * 0.6), 220.0, Color(0.6, 0.85, 1.0, 0.06 + 0.03 * sin(t * 1.5)))     # The spell's dome
@@ -163,7 +163,7 @@ static func hut(c: CanvasItem, o: Vector2, t: float) -> void:
 
 
 ## The table with two chairs (left = the Trainer's, right = the free seat).
-static func table(c: CanvasItem, o: Vector2) -> void:
+static func table(c: Variant, o: Vector2) -> void:
 	for d: float in [-1.0, 1.0]:                                    # Chairs
 		var cx := o.x + d * 120.0
 		c.draw_rect(Rect2(cx - 22, o.y - 46, 44, 8), WOOD)

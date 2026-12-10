@@ -86,7 +86,7 @@ const _HEAD_PX := [
 static var _anim := {}
 
 
-static func draw(c: CanvasItem, p: Player) -> void:
+static func draw(c: Variant, p: Player) -> void:
 	p.anim_legs = true                                  # This art bends its knees (shared animation)
 	_anim = FighterArt.anim_of(p)
 	_draw_figure(c, p.anim_time, p.walk_phase, p.is_on_floor(), p.punch_ext, p.block_amt,
@@ -95,11 +95,11 @@ static func draw(c: CanvasItem, p: Player) -> void:
 
 
 ## Idle pose with no Player needed (Character Select / Main Menu).
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_figure(c, t, 0.0, true, 0.0, 0.0, 0.0, 0.0, false, false)
 
 
-static func _draw_figure(c: CanvasItem, t: float, ph: float, on_floor: bool, punch_ext: float,
+static func _draw_figure(c: Variant, t: float, ph: float, on_floor: bool, punch_ext: float,
 		b: float, drill_len: float, perfect_flash: float, arsenal: bool, onslaught_flash: bool) -> void:
 	if arsenal:
 		_tentacles(c, t)
@@ -197,7 +197,7 @@ static func _draw_figure(c: CanvasItem, t: float, ph: float, on_floor: bool, pun
 
 
 ## GREEN legs, dark gray knee caps + boots.
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool) -> void:
 	var base := GREEN_FAR if far else GREEN
 	var shade := GREEN_FAR_SHADE if far else GREEN_SHADE
 	var hi := GREEN if far else GREEN_HI
@@ -213,7 +213,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
 
 
 ## Dark gray arm segments, GREEN hands.
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool) -> void:
 	var base := DARK_SHADE if far else DARK
 	var shade := VISOR if far else DARK_SHADE
 	FighterArt.limb(c, shoulder, elbow, 8.5, base, shade, DARK_HI)          # Defined upper arm
@@ -234,7 +234,7 @@ static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2
 
 
 ## Plate seams (a zig-zag) and rivets along a limb segment.
-static func _plates(c: CanvasItem, a: Vector2, b: Vector2, w: float, col: Color) -> void:
+static func _plates(c: Variant, a: Vector2, b: Vector2, w: float, col: Color) -> void:
 	var d := b - a
 	if d.length() < 4.0:
 		return
@@ -258,7 +258,7 @@ static func _hex(center: Vector2, r: float) -> PackedVector2Array:
 
 
 ## Armaggedon Drill: extends from the stomach.
-static func _drill(c: CanvasItem, t: float, drill_len: float) -> void:
+static func _drill(c: Variant, t: float, drill_len: float) -> void:
 	if drill_len < 0.03:
 		return
 	var length := 86.0 * drill_len
@@ -283,7 +283,7 @@ static func _drill(c: CanvasItem, t: float, drill_len: float) -> void:
 
 
 ## Full Arsenal: mechanical tentacles behind the body.
-static func _tentacles(c: CanvasItem, t: float) -> void:
+static func _tentacles(c: Variant, t: float) -> void:
 	var bases := [2.3, 2.9, 3.75, 4.35]
 	for i in 4:
 		var pos := Vector2(-12, -84)

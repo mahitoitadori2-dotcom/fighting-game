@@ -104,7 +104,25 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+func _paint_all() -> void:
+	_cv.draw_line(Vector2(-34, 0), Vector2(30, 0), Color(GOLD_GLOW.r, GOLD_GLOW.g, GOLD_GLOW.b, 0.35), 12.0, FighterArt.AA)
+	_cv.draw_line(Vector2(-34, 0), Vector2(30, 0), Color(0, 0, 0), 6.0, FighterArt.AA)
+	FighterArt.beam_gradient(_cv, Vector2(-32, 0), 60.0, 2.5, GOLD, Color.WHITE)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
 func _draw() -> void:
-	draw_line(Vector2(-34, 0), Vector2(30, 0), Color(GOLD_GLOW.r, GOLD_GLOW.g, GOLD_GLOW.b, 0.35), 12.0, FighterArt.AA)
-	draw_line(Vector2(-34, 0), Vector2(30, 0), Color(0, 0, 0), 6.0, FighterArt.AA)
-	FighterArt.beam_gradient(self, Vector2(-32, 0), 60.0, 2.5, GOLD, Color.WHITE)
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

@@ -90,16 +90,16 @@ func _release() -> void:
 	_victim = null
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_victim(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_victim(c, {"t": t, "pose": "idle"})
 
 
 ## A person lying on its belly, head up, pulling itself forward with the arms.
-static func draw_victim(c: CanvasItem, s: Dictionary) -> void:
+static func draw_victim(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

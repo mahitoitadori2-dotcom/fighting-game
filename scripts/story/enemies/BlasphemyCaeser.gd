@@ -398,7 +398,7 @@ func _update_visuals(delta: float) -> void:
 # ============================================================
 # ART (facing right, origin = feet; art units, the node is scaled by ART_SCALE)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["swing"] = _swing_n
 	s["tf"] = _tf_t if _transforming else -1.0
@@ -407,11 +407,11 @@ func draw_model_on(c: CanvasItem) -> void:
 	draw_caeser(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_caeser(c, {"t": t, "pose": "idle", "tf": -1.0})
 
 
-static func draw_caeser(c: CanvasItem, s: Dictionary) -> void:
+static func draw_caeser(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -584,7 +584,7 @@ static func draw_caeser(c: CanvasItem, s: Dictionary) -> void:
 
 ## A face pushing out of the serpent's neck: pale gray flesh, hollow glowing eyes,
 ## screaming mouth, a burning laurel crown. k = how far it has emerged (0..1).
-static func _neck_face(c: CanvasItem, p: Vector2, k: float, t: float, dead: bool) -> void:
+static func _neck_face(c: Variant, p: Vector2, k: float, t: float, dead: bool) -> void:
 	var r := Vector2(16.0, 21.0) * (0.4 + 0.6 * k)
 	var oval := EnemyArt.ellipse_points(p, r.x, r.y, 18)
 	c.draw_colored_polygon(oval, SKIN)
@@ -604,7 +604,7 @@ static func _neck_face(c: CanvasItem, p: Vector2, k: float, t: float, dead: bool
 
 
 ## Muscular gray-flesh arm with clawed fingers.
-static func _flesh_arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, w: float, far: bool) -> void:
+static func _flesh_arm(c: Variant, shoulder: Vector2, hand: Vector2, w: float, far: bool) -> void:
 	if w <= 1.0:
 		return
 	var col := SKIN_SHADE if far else SKIN
@@ -620,7 +620,7 @@ static func _flesh_arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, w: float
 ## THE BLASPHEMY BLADE: a giant sword wrapped in living flesh - meat, veins, bone
 ## showing through, teeth along the edge. hand = grip, ang = blade direction,
 ## length 0..1 (how much of it is out of the throat).
-static func _blasphemy_blade(c: CanvasItem, hand: Vector2, ang: float, length: float, t: float) -> void:
+static func _blasphemy_blade(c: Variant, hand: Vector2, ang: float, length: float, t: float) -> void:
 	var d := Vector2.from_angle(ang)
 	var n := d.orthogonal()
 	var L := 230.0 * length
@@ -681,7 +681,7 @@ static func _blasphemy_blade(c: CanvasItem, hand: Vector2, ang: float, length: f
 
 
 ## Thick scaly tube through points (serpent body / neck), with a belly stripe.
-static func _body_tube(c: CanvasItem, pts_in: Array, w0: float, w1: float, t: float) -> void:
+static func _body_tube(c: Variant, pts_in: Array, w0: float, w1: float, t: float) -> void:
 	var line := PackedVector2Array()
 	for i in pts_in.size() - 1:
 		var a: Vector2 = pts_in[i]
@@ -703,7 +703,7 @@ static func _body_tube(c: CanvasItem, pts_in: Array, w0: float, w1: float, t: fl
 
 
 ## Burning golden laurel crown (worn by the face in the neck, phase 2 only).
-static func _laurel(c: CanvasItem, p: Vector2, w: float, t: float) -> void:
+static func _laurel(c: Variant, p: Vector2, w: float, t: float) -> void:
 	c.draw_arc(p + Vector2(0, 10), w * 0.6, PI * 1.05, PI * 1.95, 12, EnemyArt.BLACK, 7.0, FighterArt.AA)
 	c.draw_arc(p + Vector2(0, 10), w * 0.6, PI * 1.05, PI * 1.95, 12, GOLD, 4.0, FighterArt.AA)
 	for i in 7:

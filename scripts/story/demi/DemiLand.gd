@@ -64,16 +64,30 @@ class Stranger extends Node2D:
 	func _process(delta: float) -> void:
 		t += delta
 		queue_redraw()
-	func _draw() -> void:
-		draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -2), 30, 6, 14), Color(0, 0, 0, 0.35))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.05, 1.05))
-		StoryDialogue.draw_stranger(self, t)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	func _paint_all() -> void:
+		_cv.draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -2), 30, 6, 14), Color(0, 0, 0, 0.35))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.05, 1.05))
+		StoryDialogue.draw_stranger(_cv, t)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ============================================================
 # SETUP
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 func _ready() -> void:
 	super._ready()
 	level = level.duplicate(true)                        # Boss music etc. are set per fight

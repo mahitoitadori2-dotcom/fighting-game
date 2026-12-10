@@ -652,7 +652,7 @@ static func stranger_talk(stage: int, visit: int) -> Array:
 
 
 ## The stranger: a tall hood, a ragged cloak, two pale eyes and a swinging lantern (feet at 0, 0).
-static func draw_stranger(c: CanvasItem, t: float) -> void:
+static func draw_stranger(c: Variant, t: float) -> void:
 	var sway := sin(t * 1.3) * 2.0
 	var cloak := PackedVector2Array([Vector2(-26, 0), Vector2(-20, -52), Vector2(-16 + sway * 0.3, -96), Vector2(0 + sway * 0.5, -118),
 		Vector2(16 + sway * 0.3, -96), Vector2(22, -50), Vector2(28, 0), Vector2(14, -6), Vector2(4, 0), Vector2(-8, -5)])
@@ -695,7 +695,7 @@ static func portrait_scale(id: String) -> float:
 	return float(StoryBoard.FIGURE_SCALE.get(id, 0.3)) * 6.0      # The board's tile size, made big
 
 
-static func draw_portrait(c: CanvasItem, id: String, t: float) -> void:
+static func draw_portrait(c: Variant, id: String, t: float) -> void:
 	match id:
 		"warrior", "architect":
 			StoryLevels.hero_art(id).call("draw_portrait", c, t)

@@ -387,21 +387,21 @@ func _update_boxes() -> void:
 # ART - body (visuals, mirrored by facing, BEHIND the floor) + hands (_front, in front)
 # origin = floor point in the middle of the elevator
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["hands"] = _hand
 	s["facing"] = facing
 	draw_chorus_body(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	# Compact board figure: body + both hands close to it
 	draw_chorus_body(c, {"t": t, "pose": "idle", "hands": [Vector2(-190, -40), Vector2(190, -40)], "facing": 1, "short": true})
 	_draw_hand(c, Vector2(-190, -40), t, false, false, true)
 	_draw_hand(c, Vector2(190, -40), t, false, false, false)
 
 
-static func draw_chorus_body(c: CanvasItem, s: Dictionary) -> void:
+static func draw_chorus_body(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var dead: bool = s.get("dead", false)
 	var rage: bool = s.get("enraged", false)
@@ -512,7 +512,7 @@ func _draw_hands() -> void:
 
 
 ## One giant metal hand, palm down. p = bottom-centre of the hand.
-static func _draw_hand(c: CanvasItem, p: Vector2, t: float, flat: bool, rage: bool, left: bool) -> void:
+static func _draw_hand(c: Variant, p: Vector2, t: float, flat: bool, rage: bool, left: bool) -> void:
 	var glow := RAGE if rage else CORE
 	var side := -1.0 if left else 1.0
 	# Palm block

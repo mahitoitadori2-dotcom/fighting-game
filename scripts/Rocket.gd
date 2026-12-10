@@ -143,24 +143,42 @@ func _process(_delta: float) -> void:
 		queue_redraw()                                 # Culling: no redraw off-screen
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var out_col := Color(1.0, 0.5, 0.1) if is_onslaught else Color(1.0, 0.32, 0.15)
 	var flame := 16.0 + randf() * 8.0
-	draw_colored_polygon(PackedVector2Array([Vector2(-16, -5), Vector2(-16 - flame, 0), Vector2(-16, 5)]), out_col)
-	draw_colored_polygon(PackedVector2Array([Vector2(-16, -3), Vector2(-16 - flame * 0.6, 0), Vector2(-16, 3)]), Color(1, 0.92, 0.3))
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(-16, -5), Vector2(-16 - flame, 0), Vector2(-16, 5)]), out_col)
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(-16, -3), Vector2(-16 - flame * 0.6, 0), Vector2(-16, 3)]), Color(1, 0.92, 0.3))
 	# Fins
 	var fin := PackedVector2Array([Vector2(-16, -6), Vector2(-24, -14), Vector2(-6, -6)])
 	var fin2 := PackedVector2Array([Vector2(-16, 6), Vector2(-24, 14), Vector2(-6, 6)])
 	for f in [fin, fin2]:
-		draw_colored_polygon(f, Color(0.35, 0.38, 0.45))
+		_cv.draw_colored_polygon(f, Color(0.35, 0.38, 0.45))
 		var closed: PackedVector2Array = f.duplicate()
 		closed.append(f[0])
-		draw_polyline(closed, FighterArt.BLACK, 3.0, FighterArt.AA)
+		_cv.draw_polyline(closed, FighterArt.BLACK, 3.0, FighterArt.AA)
 	# Body + nose
-	FighterArt.rrect(self, Rect2(-18, -7, 34, 14), Color(0.93, 0.95, 0.97), Color(0.58, 0.62, 0.7), Color.WHITE, 6.0, 3.0)
+	FighterArt.rrect(_cv, Rect2(-18, -7, 34, 14), Color(0.93, 0.95, 0.97), Color(0.58, 0.62, 0.7), Color.WHITE, 6.0, 3.0)
 	var nose := PackedVector2Array([Vector2(14, -7), Vector2(30, 0), Vector2(14, 7)])
-	draw_colored_polygon(nose, Color(1.0, 0.45, 0.1) if is_onslaught else Color(0.9, 0.2, 0.2))
+	_cv.draw_colored_polygon(nose, Color(1.0, 0.45, 0.1) if is_onslaught else Color(0.9, 0.2, 0.2))
 	var nose_closed: PackedVector2Array = nose.duplicate()
 	nose_closed.append(nose[0])
-	draw_polyline(nose_closed, FighterArt.BLACK, 3.0, FighterArt.AA)
-	draw_circle(Vector2(2, 0), 3.0, Color(0.25, 0.85, 1.0))
+	_cv.draw_polyline(nose_closed, FighterArt.BLACK, 3.0, FighterArt.AA)
+	_cv.draw_circle(Vector2(2, 0), 3.0, Color(0.25, 0.85, 1.0))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

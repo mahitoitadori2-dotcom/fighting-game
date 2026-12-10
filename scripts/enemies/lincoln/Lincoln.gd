@@ -98,17 +98,17 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~60 x 190 with the hat)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["hat"] = hat_on
 	draw_lincoln(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_lincoln(c, {"t": t, "pose": "idle", "hat": true})
 
 
-static func draw_lincoln(c: CanvasItem, s: Dictionary) -> void:
+static func draw_lincoln(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -200,7 +200,7 @@ static func draw_lincoln(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(chest + Vector2(30, 0), 56.0, -1.6, 0.6, 14, Color(1, 1, 1, maxf(0.0, 0.8 - pt * 4.0)), 6.0, FighterArt.AA)
 
 
-static func _axe(c: CanvasItem, hand: Vector2, angle: float) -> void:
+static func _axe(c: Variant, hand: Vector2, angle: float) -> void:
 	var d := Vector2.from_angle(angle)
 	var top := hand + d * 40.0
 	var bottom := hand - d * 14.0

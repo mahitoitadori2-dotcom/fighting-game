@@ -44,6 +44,10 @@ static var _loaded := false
 const LITE_BELOW := 45.0
 const LITE_ABOVE := 56.0
 static var lite := false
+## PHONE TURBO (secret code, web on iPhone / Android only): lite mode always on, fewer sparks /
+## particles, 60 FPS cap, no smooth lines, fighters baked, raw input (less input lag), and the
+## object pools are emptied on every scene change (less memory -> no Safari page reloads).
+static var turbo := false
 var _fps_acc := 0.0
 var _fps_n := 0
 var _fps_t := 0.0
@@ -58,6 +62,8 @@ func _ready() -> void:
 	SecretCodes.boot(get_tree())                    # Secret codes: the Bug Tester overlay comes back if it was on
 	if not OS.has_feature("web"):
 		QoL.apply_fullscreen()                      # (A web page can only go fullscreen after a tap)
+	if OS.has_feature("web"):                        # Web: the story / boss music downloads in the background
+		get_tree().create_timer(3.0).timeout.connect(func() -> void: WebMusic.start(get_tree()))
 	if WebSaves.available() and not WebSoak.wanted():   # Web: the automatic save backup (WebSaves)
 		if not WebSaves.restore_backup_if_lost():
 			var bt := Timer.new()
@@ -122,6 +128,8 @@ func _process(delta: float) -> void:
 	_fps_acc = 0.0
 	_fps_n = 0
 	_fps_t = 0.0
+	if turbo:
+		return                                     # Turbo keeps lite mode on all the time
 	if not lite and avg < LITE_BELOW:
 		lite = true
 		OptimizationManager.MAX_PARTICLES = maxi(30, int(OptimizationManager.MAX_PARTICLES * 0.5))
@@ -196,7 +204,24 @@ static func apply(tree: SceneTree) -> void:
 	if cap < 0:
 		cap = 110 if (OS.has_feature("web_ios") or OS.has_feature("web_android")) else 200
 	OptimizationManager.MAX_PARTICLES = cap
+	if turbo:
+		lite = true
+		Engine.max_fps = 60
+		FighterArt.AA = false
+		OptimizationManager.MAX_PARTICLES = mini(cap, 50)
+		Input.use_accumulated_input = false          # Every touch is handled the frame it happens
+		if not tree.scene_changed.is_connected(_turbo_scene_changed):
+			tree.scene_changed.connect(_turbo_scene_changed)
 	MapDetail.refresh()
+
+
+static func turbo_allowed() -> bool:
+	return OS.has_feature("web_ios") or OS.has_feature("web_android")
+
+
+static func _turbo_scene_changed() -> void:
+	if turbo:
+		OptimizationManager.clear_pools()
 
 
 ## REAL only: soft bloom on bright things (fire, lights, sparks, impact flashes).
@@ -236,7 +261,7 @@ static func trail_length(n: int) -> int:
 
 ## Per-frame animated backgrounds: true on the frames they should redraw.
 static func bg_should_redraw() -> bool:
-	var every: int = _BG_EVERY[level] + (1 if lite else 0)
+	var every: int = _BG_EVERY[level] + (1 if lite else 0) + (1 if turbo else 0)
 	return every <= 1 or Engine.get_process_frames() % every == 0
 
 
@@ -248,3 +273,17 @@ static func bg_detail() -> bool:
 ## true on REGULAR and up: the full original backdrop detail.
 static func bg_full() -> bool:
 	return level >= REGULAR
+
+
+## Fighters / enemies are RECORDED into one mesh per redraw (MeshCanvas) instead of hundreds of
+## separate shapes: web, phones and FAST / POTATO. REGULAR / REAL on a PC draw straight (smoother edges).
+## bake_override: -1 = automatic, 0 = never, 1 = always (tests / A/B).
+static var bake_override := -1
+
+
+static func bake_art() -> bool:
+	if turbo:
+		return true
+	if bake_override >= 0:
+		return bake_override == 1
+	return OS.has_feature("web") or OS.has_feature("mobile") or level <= FAST

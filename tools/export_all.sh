@@ -44,7 +44,12 @@ for p in "${PLATFORMS[@]}"; do
     web)     rm -rf web/play;      export_one "Web"             web/play/index.html
              # The films are NOT in the web download (~85 MB less at start): served next to the game and
              # fetched when one is about to play (StoryCutscene.fetch_film).
-             mkdir -p web/play/films && cp art/cutscenes/*.ogv web/play/films/ ;;
+             mkdir -p web/play/films && cp art/cutscenes/*.ogv web/play/films/
+             # The story + boss music is NOT in the web download either (~30 MB less): its own pack, downloaded in
+             # the background once the menu is up (scripts/audio/WebMusic.gd).
+             python3 tools/web_music_files.py
+             "$GODOT" --headless --export-pack "WebMusic" web/play/music.pck
+             [ -s web/play/music.pck ] || { echo "ERROR: web/play/music.pck was not made" >&2; exit 1; } ;;
     windows) rm -rf build/windows; export_one "Windows Desktop" build/windows/UniversalBeatdown.exe ;;
     linux)   rm -rf build/linux;   export_one "Linux"           build/linux/UniversalBeatdown.x86_64 ;;
     macos)   rm -rf build/macos;   export_one "macOS"           build/macos/UniversalBeatdown.zip ;;

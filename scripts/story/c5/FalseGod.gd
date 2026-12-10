@@ -171,15 +171,15 @@ func _update_visuals(delta: float) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~240 x 400)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_false_god(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_false_god(c, {"t": t, "pose": "idle"})
 
 
-static func draw_false_god(c: CanvasItem, s: Dictionary) -> void:
+static func draw_false_god(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

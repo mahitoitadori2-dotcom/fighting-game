@@ -141,15 +141,15 @@ func _throw_scrap(to_x: float, damage: int) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~200 x 320)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_forge_mother(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_forge_mother(c, {"t": t, "pose": "idle"})
 
 
-static func draw_forge_mother(c: CanvasItem, s: Dictionary) -> void:
+static func draw_forge_mother(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

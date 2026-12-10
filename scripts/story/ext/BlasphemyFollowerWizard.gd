@@ -49,9 +49,9 @@ func _attack(p: EnemyPattern) -> void:
 			blink_to(global_position.x + away * 340.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	ExtArt.humanoid(c, art_state(), CFG)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.humanoid(c, {"t": t, "pose": "idle"}, CFG)

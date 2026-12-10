@@ -17,17 +17,17 @@ const GLASS := Color(0.70, 0.95, 1.0, 0.35)
 const BLACK := Color(0, 0, 0)
 
 
-static func draw(c: CanvasItem, f: Technician) -> void:
+static func draw(c: Variant, f: Technician) -> void:
 	f.anim_legs = true                                  # This art bends its knees (shared animation)
 	_figure(c, {"anim": FighterArt.anim_of(f),"t": f.anim_time, "ph": f.walk_phase, "floor": f.is_on_floor(), "punch": f.punch_ext,
 		"block": f.block_amt, "tool": f.tool_k, "coil": f.coil_flash, "heal": f.heal_glow})
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_figure(c, {"t": t})
 
 
-static func _figure(c: CanvasItem, s: Dictionary) -> void:
+static func _figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var ph: float = s.get("ph", 0.0)
 	var on_floor: bool = s.get("floor", true)
@@ -95,7 +95,7 @@ static func _figure(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(Vector2(10, -70), 50.0, -1.0, 1.0, 20, Color(CYAN.r, CYAN.g, CYAN.b, 0.85 * b), 6.0, FighterArt.AA)
 
 
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool) -> void:
 	var col := METAL_SHADE if far else METAL
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(50.0, 6.0))   # Real knee bend
 	FighterArt.limb(c, hip, knee, 10.0, col, METAL_SHADE, METAL_HI)
@@ -105,7 +105,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
 	FighterArt.rrect(c, Rect2(foot.x - 9.0, foot.y - 5.0, 22, 8), METAL_SHADE if far else METAL, BLACK, METAL_HI, 2.0, 3.0)
 
 
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool) -> void:
 	var col := METAL_SHADE if far else METAL
 	FighterArt.limb(c, shoulder, elbow, 8.0, col, METAL_SHADE, METAL_HI)
 	FighterArt.limb(c, elbow, hand, 7.0, col, METAL_SHADE, METAL_HI)
@@ -124,12 +124,12 @@ const _WRENCH_PX := [
 ]
 
 
-static func _wrench(c: CanvasItem, hand: Vector2, ang: float) -> void:
+static func _wrench(c: Variant, hand: Vector2, ang: float) -> void:
 	PixelSprite.draw_rotated(c, PackedStringArray(_WRENCH_PX), {
 		"K": BLACK, "h": METAL_HI.lerp(METAL, 0.4), "M": METAL,
 	}, hand, Vector2(1.5, 3.5), ang)
 
-static func _claw(c: CanvasItem, hand: Vector2) -> void:
+static func _claw(c: Variant, hand: Vector2) -> void:
 	c.draw_circle(hand, 7.0, BLACK)
 	c.draw_circle(hand, 5.0, RUST)
 	for k: float in [-1.0, 1.0]:

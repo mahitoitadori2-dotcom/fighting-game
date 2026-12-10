@@ -114,9 +114,9 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id in ["charge", "dive"]
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.lord(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.lord(c, {"t": t, "pose": "idle"})

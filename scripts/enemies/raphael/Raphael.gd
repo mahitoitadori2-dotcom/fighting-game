@@ -77,15 +77,15 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~130 x 160 with wings)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_angel(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_angel(c, {"t": t, "pose": "idle"})
 
 
-static func draw_angel(c: CanvasItem, s: Dictionary) -> void:
+static func draw_angel(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -171,7 +171,7 @@ static func draw_angel(c: CanvasItem, s: Dictionary) -> void:
 	EnemyArt.arm(c, shoulder, hand, 11.0, ARMOR, ARMOR_SHADE, Color.WHITE, SKIN)
 
 
-static func _wing(c: CanvasItem, root: Vector2, flap: float, far: bool) -> void:
+static func _wing(c: Variant, root: Vector2, flap: float, far: bool) -> void:
 	var base := WING_SHADE if far else WING
 	var pts := PackedVector2Array([root])
 	for i in 6:

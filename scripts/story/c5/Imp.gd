@@ -86,15 +86,15 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = bottom of the body, ~70 x 60)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_imp(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_imp(c, {"t": t, "pose": "idle"})
 
 
-static func draw_imp(c: CanvasItem, s: Dictionary) -> void:
+static func draw_imp(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var dead: bool = s.get("dead", false)
 	var flap := sin(t * 22.0) * 16.0

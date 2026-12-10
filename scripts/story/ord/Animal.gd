@@ -38,11 +38,11 @@ func _make_brain() -> EnemyAI:
 	return AnimalAI.new()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	OrdArt.animal(c, kind, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	OrdArt.animal(c, "deer", {"t": t})
 
 

@@ -86,12 +86,30 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var a := 1.0 - clampf((_age - lifetime * 0.6) / (lifetime * 0.4), 0.0, 1.0)
 	for i in 3:
 		var r := 22.0 + float(i) * 14.0 + _age * 30.0
 		var off := Vector2(-dir * float(i) * 10.0, 0)
 		var a0 := -0.9 if dir > 0.0 else PI - 0.9
-		draw_arc(off, r, a0, a0 + 1.8, 18, Color(0, 0, 0, a), 7.0, FighterArt.AA)
-		draw_arc(off, r, a0, a0 + 1.8, 18, Color(1, 1, 1, a), 4.0, FighterArt.AA)
-		draw_arc(off, r - 3.0, a0 + 0.2, a0 + 1.6, 14, Color(0.6, 0.85, 1.0, a * 0.7), 2.0, FighterArt.AA)
+		_cv.draw_arc(off, r, a0, a0 + 1.8, 18, Color(0, 0, 0, a), 7.0, FighterArt.AA)
+		_cv.draw_arc(off, r, a0, a0 + 1.8, 18, Color(1, 1, 1, a), 4.0, FighterArt.AA)
+		_cv.draw_arc(off, r - 3.0, a0 + 0.2, a0 + 1.6, 14, Color(0.6, 0.85, 1.0, a * 0.7), 2.0, FighterArt.AA)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

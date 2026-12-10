@@ -110,7 +110,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var w := width * _spread * 0.5
 	if w < 2.0:
 		return
@@ -127,11 +127,11 @@ func _draw() -> void:
 	for i in 20:
 		var u := 1.0 - float(i) / 19.0
 		pts.append(Vector2(lerpf(-w, w, u), 2.0))
-	draw_colored_polygon(pts, Color(OIL.r, OIL.g, OIL.b, a))
+	_cv.draw_colored_polygon(pts, Color(OIL.r, OIL.g, OIL.b, a))
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, Color(0, 0, 0, a), 3.0, FighterArt.AA)
-	draw_line(Vector2(-w * 0.5, -3), Vector2(-w * 0.1, -4), Color(OIL_SHINE.r, OIL_SHINE.g, OIL_SHINE.b, a), 2.0)
+	_cv.draw_polyline(closed, Color(0, 0, 0, a), 3.0, FighterArt.AA)
+	_cv.draw_line(Vector2(-w * 0.5, -3), Vector2(-w * 0.1, -4), Color(OIL_SHINE.r, OIL_SHINE.g, OIL_SHINE.b, a), 2.0)
 	# Pure red fire on top
 	if burning:
 		var n := int(w / 16.0)
@@ -140,4 +140,22 @@ func _draw() -> void:
 			var h := (22.0 + 12.0 * sin(_burn_age * 14.0 + float(i) * 1.9)) * a
 			var fl := PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x + 2, -h)])
 			if h > 2.0:
-				draw_polygon(fl, PackedColorArray([RED, RED, RED_DARK]))     # Pure red -> dark red
+				_cv.draw_polygon(fl, PackedColorArray([RED, RED, RED_DARK]))     # Pure red -> dark red
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

@@ -27,7 +27,7 @@ static func phase_of(pose: String) -> int:
 ##   robe: true = long robe instead of legs     tail: true = serpent tail instead of legs
 ##   oven: true = carries a burning oven on its back     glow: Color aura (radioactive...)
 ##   big_arm: true = one huge mutated arm      runes: true = glowing rune marks
-static func humanoid(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func humanoid(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -180,7 +180,7 @@ static func humanoid(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
 	_weapon(c, String(cfg.get("weapon", "none")), near_hand, ph, pt, t, cfg)
 
 
-static func _weapon(c: CanvasItem, kind: String, hand: Vector2, ph: int, pt: float, t: float, cfg: Dictionary) -> void:
+static func _weapon(c: Variant, kind: String, hand: Vector2, ph: int, pt: float, t: float, cfg: Dictionary) -> void:
 	var metal: Color = cfg.get("metal", Color(0.75, 0.75, 0.8))
 	var aim := Vector2(1, -1).normalized() if ph == 1 else (Vector2(1, 0.2).normalized() if ph == 2 else Vector2(0.3, -1).normalized())
 	match kind:
@@ -222,7 +222,7 @@ static func _weapon(c: CanvasItem, kind: String, hand: Vector2, ph: int, pt: flo
 
 ## 8-legged spider. cfg: body (Color), mark (Color), size (1 = ~70 px wide), eyes (Color),
 ## sac (bool, venom sac on the back), fang (Color).
-static func spider(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func spider(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -268,7 +268,7 @@ static func spider(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
 
 
 ## Small serpent: a wavy tube with a head. cfg: skin, belly, size.
-static func serpent(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func serpent(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -299,7 +299,7 @@ static func serpent(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
 
 
 ## Round rock (Saint Roller / Atomic Rock). cfg: rock, crack (Color glow), size, spin (radians).
-static func rock_ball(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func rock_ball(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var dead: bool = s.get("dead", false)
 	var k: float = cfg.get("size", 1.0)

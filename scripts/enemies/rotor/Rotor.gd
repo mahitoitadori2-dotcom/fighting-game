@@ -58,7 +58,7 @@ func _make_brain() -> EnemyAI:
 	return RotorAI.new()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	RotorArt.draw(c, self)
 
 

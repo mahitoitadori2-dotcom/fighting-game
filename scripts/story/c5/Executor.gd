@@ -221,17 +221,17 @@ func _cancel_pattern() -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~150 x 250 art units)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["fog"] = phase == 2
 	draw_executor(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_executor(c, {"t": t, "pose": "idle"})
 
 
-static func draw_executor(c: CanvasItem, s: Dictionary) -> void:
+static func draw_executor(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

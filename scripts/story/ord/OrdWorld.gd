@@ -146,7 +146,7 @@ static func _blocked(x: float) -> bool:
 	return false
 
 
-static func draw_prop(c: CanvasItem, p: Dictionary) -> void:
+static func draw_prop(c: Variant, p: Dictionary) -> void:
 	var s: float = p["s"]
 	var v: int = p["v"]
 	var o := Vector2(float(p["x"]), FLOOR_Y + 4.0 - float(p.get("y", 0.0)))
@@ -272,12 +272,26 @@ class PropStrip extends Node2D:
 	func _ready() -> void:
 		z_index = -1
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		for p in items:
-			OrdWorld.draw_prop(self, p)
+			OrdWorld.draw_prop(_cv, p)
 
 
 ## A solid rock LEDGE of the mountain (you land on top of it).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Ledge extends StaticBody2D:
 	var w := 400.0
 	var h := 90.0
@@ -293,17 +307,31 @@ class Ledge extends StaticBody2D:
 		add_child(col)
 		z_index = -1
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var r := Rect2(0, -h, w, h + 6.0)
-		draw_rect(r, Color(0.36, 0.36, 0.40))
-		draw_rect(Rect2(0, -h, w, 14.0), Color(0.94, 0.96, 1.0))                     # Snow on top
+		_cv.draw_rect(r, Color(0.36, 0.36, 0.40))
+		_cv.draw_rect(Rect2(0, -h, w, 14.0), Color(0.94, 0.96, 1.0))                     # Snow on top
 		for i in int(w / 60.0):
 			var x := 20.0 + float(i) * 60.0
-			draw_line(Vector2(x, -h + 30.0), Vector2(x + 18.0, -h + 60.0 + float(i % 3) * 10.0), Color(0.26, 0.26, 0.30), 3.0)
-		draw_rect(r, BLACK, false, 3.0)
+			_cv.draw_line(Vector2(x, -h + 30.0), Vector2(x + 18.0, -h + 60.0 + float(i % 3) * 10.0), Color(0.26, 0.26, 0.30), 3.0)
+		_cv.draw_rect(r, BLACK, false, 3.0)
 
 
 ## A CRAWL tunnel: a low slab of rock. Not solid (OrdLand pushes you back if you stand up).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Crawl extends Node2D:
 	var w := 300.0
 	var _t := 0.0
@@ -316,17 +344,31 @@ class Crawl extends Node2D:
 		if OptimizationManager.on_screen(global_position, 400.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var slab := Rect2(-10, -CRAWL_GAP - 900.0, w + 20.0, 900.0)              # An overhang of the cliff
-		draw_rect(slab, Color(0.30, 0.30, 0.34))
+		_cv.draw_rect(slab, Color(0.30, 0.30, 0.34))
 		for i in int(w / 30.0):
 			var x := float(i) * 30.0 + 10.0
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 8, -CRAWL_GAP - 1), Vector2(x + 8, -CRAWL_GAP - 1), Vector2(x, -CRAWL_GAP + 10)]), Color(0.30, 0.30, 0.34))
-		draw_rect(slab, BLACK, false, 3.0)
-		draw_line(Vector2(-10, -CRAWL_GAP), Vector2(w + 10, -CRAWL_GAP), Color(0.8, 0.9, 1.0, 0.35 + 0.2 * sin(_t * 4.0)), 2.0)
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(x - 8, -CRAWL_GAP - 1), Vector2(x + 8, -CRAWL_GAP - 1), Vector2(x, -CRAWL_GAP + 10)]), Color(0.30, 0.30, 0.34))
+		_cv.draw_rect(slab, BLACK, false, 3.0)
+		_cv.draw_line(Vector2(-10, -CRAWL_GAP), Vector2(w + 10, -CRAWL_GAP), Color(0.8, 0.9, 1.0, 0.35 + 0.2 * sin(_t * 4.0)), 2.0)
 
 
 ## A pedestal (summit: the Lightning Candle; town square: the well where you light it).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Pedestal extends Node2D:
 	var has_candle := true
 	var _t := 0.0
@@ -336,15 +378,29 @@ class Pedestal extends Node2D:
 		if OptimizationManager.on_screen(global_position, 300.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var r := Rect2(-30, -60, 60, 60)
-		FighterArt.rrect(self, r, Color(0.55, 0.55, 0.6), Color(0.35, 0.35, 0.4), Color(0.75, 0.75, 0.8), 4.0, 3.0)
+		FighterArt.rrect(_cv, r, Color(0.55, 0.55, 0.6), Color(0.35, 0.35, 0.4), Color(0.75, 0.75, 0.8), 4.0, 3.0)
 		if has_candle:
-			draw_line(Vector2(0, -60), Vector2(0, -420), Color(0.6, 0.85, 1.0, 0.10 + 0.05 * sin(_t * 3.0)), 30.0)
-			OrdArt.candle(self, Vector2(0, -64 + sin(_t * 2.0) * 3.0), 1.4, _t)
+			_cv.draw_line(Vector2(0, -60), Vector2(0, -420), Color(0.6, 0.85, 1.0, 0.10 + 0.05 * sin(_t * 3.0)), 30.0)
+			OrdArt.candle(_cv, Vector2(0, -64 + sin(_t * 2.0) * 3.0), 1.4, _t)
 
 
 ## The TOWN SQUARE well (light the candle here).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Well extends Node2D:
 	var _t := 0.0
 	var ready_glow := false
@@ -354,19 +410,33 @@ class Well extends Node2D:
 		if OptimizationManager.on_screen(global_position, 300.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var base := Rect2(-70, -60, 140, 60)
-		FighterArt.rrect(self, base, Color(0.62, 0.60, 0.56), Color(0.44, 0.42, 0.38), Color(0.78, 0.76, 0.72), 6.0, 3.0)
+		FighterArt.rrect(_cv, base, Color(0.62, 0.60, 0.56), Color(0.44, 0.42, 0.38), Color(0.78, 0.76, 0.72), 6.0, 3.0)
 		for d: float in [-1.0, 1.0]:
-			draw_line(Vector2(d * 60, -60), Vector2(d * 60, -150), Color(0.4, 0.28, 0.16), 7.0)
+			_cv.draw_line(Vector2(d * 60, -60), Vector2(d * 60, -150), Color(0.4, 0.28, 0.16), 7.0)
 		var roof := PackedVector2Array([Vector2(-84, -150), Vector2(0, -200), Vector2(84, -150)])
-		draw_colored_polygon(roof, Color(0.6, 0.22, 0.16))
-		FighterArt.outline(self, roof, 3.0)
+		_cv.draw_colored_polygon(roof, Color(0.6, 0.22, 0.16))
+		FighterArt.outline(_cv, roof, 3.0)
 		if ready_glow:
-			draw_circle(Vector2(0, -90), 80.0 + 6.0 * sin(_t * 4.0), Color(0.6, 0.85, 1.0, 0.15))
+			_cv.draw_circle(Vector2(0, -90), 80.0 + 6.0 * sin(_t * 4.0), Color(0.6, 0.85, 1.0, 0.15))
 
 
 ## The floating CRYSTAL of the Snow Desert (before the fight starts).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Crystal extends Node2D:
 	var _t := 0.0
 
@@ -375,22 +445,50 @@ class Crystal extends Node2D:
 		if OptimizationManager.on_screen(global_position, 400.0):
 			queue_redraw()
 
-	func _draw() -> void:
-		OrdArt.crystal_swarm(self, {"t": _t, "shards": 10})
+	func _paint_all() -> void:
+		OrdArt.crystal_swarm(_cv, {"t": _t, "shards": 10})
 
 
 ## Frozen creatures of Craterum in the Snow Desert.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Frozen extends Node2D:
 	var kind := "kharleming"
 
 	func _ready() -> void:
 		z_index = -1
 
-	func _draw() -> void:
-		OrdArt.frozen(self, kind, 0.0)
+	func _paint_all() -> void:
+		OrdArt.frozen(_cv, kind, 0.0)
 
 
 ## A TOWNSPERSON standing in the street (DOWN near one = talk).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Villager extends Node2D:
 	var look := 0
 	var fled := false
@@ -404,13 +502,27 @@ class Villager extends Node2D:
 		if OptimizationManager.on_screen(global_position, 200.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if not fled:
-			OrdArt.villager(self, look, _t)
+			OrdArt.villager(_cv, look, _t)
 
 
 ## The STORM over the town: a ring of dark cloud; `open` 0..1 tears a hole in it (Orbis Terrarum
 ## glowing behind). Lives in the world above the Town Square.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class StormSky extends Node2D:
 	var open := 0.0
 	var hand := 0.0                                  # 0..1: the Storm's hand reaching down
@@ -425,41 +537,55 @@ class StormSky extends Node2D:
 		if open > 0.0 or bridge > 0.0:
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if open <= 0.0 and bridge <= 0.0:
 			return
 		var c := Vector2(0, -950)
 		# The hole: light of Orbis Terrarum
-		draw_circle(c, 520.0 * open, Color(0.95, 0.92, 0.75, 0.25 * open))
-		draw_circle(c, 300.0 * open, Color(1.0, 0.98, 0.85, 0.55 * open))
+		_cv.draw_circle(c, 520.0 * open, Color(0.95, 0.92, 0.75, 0.25 * open))
+		_cv.draw_circle(c, 300.0 * open, Color(1.0, 0.98, 0.85, 0.55 * open))
 		for k in (3 if open > 0.05 else 0):            # A green island far away inside
-			draw_colored_polygon(EnemyArt.ellipse_points(c + Vector2(-60 + float(k) * 60.0, 40.0), 50.0 * open, 16.0 * open, 12), Color(0.35, 0.6, 0.35, 0.6 * open))
+			_cv.draw_colored_polygon(EnemyArt.ellipse_points(c + Vector2(-60 + float(k) * 60.0, 40.0), 50.0 * open, 16.0 * open, 12), Color(0.35, 0.6, 0.35, 0.6 * open))
 		# The storm wall around the hole
 		for i in 24:
 			var a := TAU * float(i) / 24.0 + _t * 0.15
 			var rr := 520.0 * maxf(open, 0.3) + 60.0 * sin(float(i) * 2.3 + _t)
-			draw_circle(c + Vector2(cos(a) * rr, sin(a) * rr * 0.5), 140.0, Color(0.14, 0.15, 0.22, 0.85))
+			_cv.draw_circle(c + Vector2(cos(a) * rr, sin(a) * rr * 0.5), 140.0, Color(0.14, 0.15, 0.22, 0.85))
 		for k in 4:
 			var a2 := _t * 2.0 + float(k) * 1.6
 			var p := c + Vector2(cos(a2) * 600.0, sin(a2) * 280.0)
 			if fmod(_t * 3.0 + float(k), 2.0) < 0.15:
-				draw_polyline(PackedVector2Array([p, p + Vector2(30, 80), p + Vector2(-10, 150), p + Vector2(20, 240)]), Color(0.8, 0.9, 1.0, 0.9), 4.0)
+				_cv.draw_polyline(PackedVector2Array([p, p + Vector2(30, 80), p + Vector2(-10, 150), p + Vector2(20, 240)]), Color(0.8, 0.9, 1.0, 0.9), 4.0)
 		# The Storm's HAND reaching down out of the hole (cutscene)
 		if hand > 0.0:
 			var tip := c + Vector2(0, 260.0 + 680.0 * hand)
-			draw_line(c + Vector2(0, 200), tip, OrdArt.BLACK, 190.0)
-			draw_line(c + Vector2(0, 200), tip, OrdArt.STORM, 170.0)
+			_cv.draw_line(c + Vector2(0, 200), tip, OrdArt.BLACK, 190.0)
+			_cv.draw_line(c + Vector2(0, 200), tip, OrdArt.STORM, 170.0)
 			for f in 5:
 				var fx := tip.x + (float(f) - 2.0) * 40.0
-				draw_line(Vector2(fx, tip.y), Vector2(fx + (float(f) - 2.0) * 10.0, tip.y + 120.0 + float(2 - absi(f - 2)) * 30.0), OrdArt.STORM_HI, 30.0)
+				_cv.draw_line(Vector2(fx, tip.y), Vector2(fx + (float(f) - 2.0) * 10.0, tip.y + 120.0 + float(2 - absi(f - 2)) * 30.0), OrdArt.STORM_HI, 30.0)
 		# The BRIDGE of light lowering from Orbis Terrarum to the ground
 		if bridge > 0.0:
 			var top := c + Vector2(80, 120)
 			var foot := Vector2(BRIDGE_X - OrdWorld.SQUARE_X, 0)
 			var end := top.lerp(foot, bridge)
-			draw_line(top, end, Color(1.0, 0.95, 0.75, 0.35), 70.0)
-			draw_line(top, end, Color(1.0, 0.98, 0.9, 0.9), 26.0)
+			_cv.draw_line(top, end, Color(1.0, 0.95, 0.75, 0.35), 70.0)
+			_cv.draw_line(top, end, Color(1.0, 0.98, 0.9, 0.9), 26.0)
 			var n := int(18.0 * bridge)
 			for i in n:
 				var q := top.lerp(end, float(i) / maxf(float(n), 1.0))
-				draw_line(q + Vector2(-20, -6), q + Vector2(20, 6), Color(0.85, 0.75, 0.45), 4.0)
+				_cv.draw_line(q + Vector2(-20, -6), q + Vector2(20, 6), Color(0.85, 0.75, 0.45), 4.0)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

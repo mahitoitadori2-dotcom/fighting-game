@@ -47,9 +47,9 @@ func _coal(p: EnemyPattern, x: float, flight: float) -> void:
 		func(pos: Vector2) -> void: pool_at(pos.x, 80.0, 2.5, "fire"))
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	ExtArt.humanoid(c, art_state(), CFG)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.humanoid(c, {"t": t, "pose": "idle"}, CFG)

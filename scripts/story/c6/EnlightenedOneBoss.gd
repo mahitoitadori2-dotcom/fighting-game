@@ -171,15 +171,15 @@ func on_form_changed(_new_form: int) -> void:
 # ============================================================
 # ART: the Enlightened One, floating, halo blazing (facing right, origin = feet)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_boss(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_boss(c, {"t": t, "pose": "idle", "form": 1})
 
 
-static func draw_boss(c: CanvasItem, s: Dictionary) -> void:
+static func draw_boss(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var form_v: int = s.get("form", 1)

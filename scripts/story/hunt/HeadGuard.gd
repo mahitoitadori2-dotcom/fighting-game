@@ -179,17 +179,17 @@ static func alive_count() -> int:
 	return n
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["weapon"] = weapon_name if _unarmed <= 0.0 else ""
 	draw_guard(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_guard(c, {"t": t, "weapon": "GREATAXE"})
 
 
-static func draw_guard(c: CanvasItem, s: Dictionary) -> void:
+static func draw_guard(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var wpn: String = s.get("weapon", "")
@@ -280,19 +280,33 @@ class CeilingHole extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var top := -560.0
 		var rng := RandomNumberGenerator.new()
 		rng.seed = _seed
 		var beam_a := clampf(1.0 - _t * 0.15, 0.25, 1.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-50, top), Vector2(50, top), Vector2(110, 0), Vector2(-110, 0)]), Color(1.0, 0.12, 0.08, 0.10 * beam_a))
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(-50, top), Vector2(50, top), Vector2(110, 0), Vector2(-110, 0)]), Color(1.0, 0.12, 0.08, 0.10 * beam_a))
 		var hole := PackedVector2Array()
 		for i in 12:
 			var a := TAU * float(i) / 12.0
 			hole.append(Vector2(0, top) + Vector2(cos(a) * rng.randf_range(50.0, 80.0), sin(a) * rng.randf_range(18.0, 34.0)))
-		draw_colored_polygon(hole, Color(0.05, 0.0, 0.0))
-		draw_polyline(hole + PackedVector2Array([hole[0]]), Color(0.55, 0.08, 0.06), 4.0)
+		_cv.draw_colored_polygon(hole, Color(0.05, 0.0, 0.0))
+		_cv.draw_polyline(hole + PackedVector2Array([hole[0]]), Color(0.55, 0.08, 0.06), 4.0)
 		for i in 6:                                                     # Dust still falling out of it
 			var dx := rng.randf_range(-60.0, 60.0)
 			var dy := fmod(_t * 220.0 + float(i) * 90.0, 560.0)
-			draw_circle(Vector2(dx, top + dy), 3.0, Color(0.4, 0.3, 0.28, clampf(1.0 - _t * 0.12, 0.0, 0.7)))
+			_cv.draw_circle(Vector2(dx, top + dy), 3.0, Color(0.4, 0.3, 0.28, clampf(1.0 - _t * 0.12, 0.0, 0.7)))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

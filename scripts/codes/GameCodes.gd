@@ -15,17 +15,22 @@ extends RefCounted
 ##                                 Story level beaten (asks first - it can't be undone)
 ##   XANXXE 1NT3GR1T13S: % 100.00  SSSDDDAAADDDWWWSAWD   THE BIGGEST ONE: the red control panel
 ##                                 (XanxxePanel) -> MADNESS (Madness.gd)
+##   Qu1ckS1lv3r 13 N0Lag  (none)  PHONE TURBO: ONLY in the web version on a phone (iPhone / Android).
+##                                 Smoothest settings: graphics FAST + lite mode always on, fewer
+##                                 sparks / particles, 60 FPS cap, raw touch input, memory freed on
+##                                 every screen change. Gameplay unchanged. On / off, saved.
 ##
 ## Typed codes ignore capital letters and spaces. Toggles are saved in user://codes.cfg.
 
 const PATH := "user://codes.cfg"
 ## Typed code (lowercase, no spaces) -> code id
 const TYPED := {"b0gt3ster": "bug_tester", "r0t0rmode": "rotor_mode", "fu11loopercen7": "full_100",
-	"xanxxe1nt3gr1t13s:%100.00": "xanxxe"}
+	"xanxxe1nt3gr1t13s:%100.00": "xanxxe",
+	"qu1cks1lv3r13n0lag": "phone_turbo"}
 ## PC order (U = W / Up, L = A / Left, D = S / Down, R = D / Right) -> code id
 const ORDERS := {"URURDLDL": "bug_tester", "RRUDRLUD": "rotor_mode", "LDRUDRUL": "full_100",
 	"DDDRRRLLLRRRUUUDLUR": "xanxxe"}
-const NAMES := {"bug_tester": "BUG TESTER", "rotor_mode": "ROTOR MODE", "full_100": "100% COMPLETE", "xanxxe": "XANXXE 1NT3GR1T13S"}
+const NAMES := {"bug_tester": "BUG TESTER", "rotor_mode": "ROTOR MODE", "full_100": "100% COMPLETE", "xanxxe": "XANXXE 1NT3GR1T13S", "phone_turbo": "PHONE TURBO"}
 
 static var bug_tester := false
 static var rotor_mode := false
@@ -42,12 +47,14 @@ static func load_codes() -> void:
 		return
 	bug_tester = bool(c.get_value("codes", "bug_tester", false))
 	rotor_mode = bool(c.get_value("codes", "rotor_mode", false))
+	GraphicsSettings.turbo = bool(c.get_value("codes", "phone_turbo", false)) and GraphicsSettings.turbo_allowed()
 
 
 static func save_codes() -> void:
 	var c := ConfigFile.new()
 	c.set_value("codes", "bug_tester", bug_tester)
 	c.set_value("codes", "rotor_mode", rotor_mode)
+	c.set_value("codes", "phone_turbo", GraphicsSettings.turbo)
 	c.save(PATH)
 
 
@@ -55,6 +62,8 @@ static func save_codes() -> void:
 static func boot(tree: SceneTree) -> void:
 	load_codes()
 	DebugOverlay.set_shown(tree, bug_tester)
+	if GraphicsSettings.turbo:
+		GraphicsSettings.set_level(GraphicsSettings.FAST, tree)
 
 
 ## A typed code -> its id ("" = not a code).
@@ -85,6 +94,18 @@ static func toggle(id: String, tree: SceneTree) -> String:
 			rotor_mode = not rotor_mode
 			save_codes()
 			return "ROTOR MODE: " + ("ON  -  you are Rotor in every Versus fight!" if rotor_mode else "OFF")
+		"phone_turbo":
+			if not GraphicsSettings.turbo_allowed():
+				return "PHONE TURBO only works in the web version on a phone."
+			GraphicsSettings.turbo = not GraphicsSettings.turbo
+			save_codes()
+			if GraphicsSettings.turbo:
+				GraphicsSettings.set_level(GraphicsSettings.FAST, tree)
+			else:
+				GraphicsSettings.lite = false
+				Input.use_accumulated_input = true
+				GraphicsSettings.apply(tree)
+			return "PHONE TURBO: " + ("ON  -  smoothest phone settings" if GraphicsSettings.turbo else "OFF")
 	return ""
 
 

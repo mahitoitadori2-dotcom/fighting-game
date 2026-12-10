@@ -811,15 +811,29 @@ class AltarGate extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
-		draw_rect(Rect2(-46, -220, 92, 220), Color(0.02, 0.0, 0.05))
-		draw_circle(Vector2(0, -110), 70.0 + 8.0 * pulse, Color(0.5, 0.2, 0.9, 0.15))
-		draw_rect(Rect2(-46, -220, 92, 220), Color(0.55, 0.3, 0.95, 0.6 + 0.4 * pulse), false, 5.0)
+		_cv.draw_rect(Rect2(-46, -220, 92, 220), Color(0.02, 0.0, 0.05))
+		_cv.draw_circle(Vector2(0, -110), 70.0 + 8.0 * pulse, Color(0.5, 0.2, 0.9, 0.15))
+		_cv.draw_rect(Rect2(-46, -220, 92, 220), Color(0.55, 0.3, 0.95, 0.6 + 0.4 * pulse), false, 5.0)
 		for i in 6:
 			var k := fmod(_t * 0.6 + float(i) / 6.0, 1.0)
-			draw_circle(Vector2(sin(float(i) * 2.0) * 28.0, -20.0 - k * 180.0), 3.0 * (1.0 - k), Color(0.8, 0.6, 1.0, 1.0 - k))
-		FighterArt.label(self, Vector2(0, -236), "LEAVE  ->", 18, Color(0.85, 0.7, 1.0))
+			_cv.draw_circle(Vector2(sin(float(i) * 2.0) * 28.0, -20.0 - k * 180.0), 3.0 * (1.0 - k), Color(0.8, 0.6, 1.0, 1.0 - k))
+		FighterArt.label(_cv, Vector2(0, -236), "LEAVE  ->", 18, Color(0.85, 0.7, 1.0))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 func _intro() -> void:

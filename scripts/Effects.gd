@@ -321,19 +321,33 @@ class HitSparkFx extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := _t / 0.22
 		var a := 1.0 - k
-		draw_circle(Vector2.ZERO, 14.0 * size_mult * (1.0 - k), Color(1, 1, 0.85, 0.8 * a))
+		_cv.draw_circle(Vector2.ZERO, 14.0 * size_mult * (1.0 - k), Color(1, 1, 0.85, 0.8 * a))
 		for sp in _sparks:
 			var d := Vector2.from_angle(sp.x)
 			var p0 := d * sp.y * _t
 			var p1 := p0 + d * sp.z * (1.0 - k * 0.5)
-			draw_line(p0, p1, Color(1.0, 0.85, 0.3, a), 4.0 * size_mult)
-			draw_line(p0, p1, Color(1, 1, 1, a), 2.0 * size_mult)
+			_cv.draw_line(p0, p1, Color(1.0, 0.85, 0.3, a), 4.0 * size_mult)
+			_cv.draw_line(p0, p1, Color(1, 1, 1, a), 2.0 * size_mult)
 
 
 ## Gold / red / void star-burst. Drawn ONCE; growth + fade are transform / modulate only.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class BurstFx extends Node2D:
 	const GOLD := 0
 	const RED := 1
@@ -370,27 +384,27 @@ class BurstFx extends Node2D:
 		scale = Vector2.ONE * (0.3 + 0.7 * (1.0 - pow(1.0 - k, 3.0)))
 		modulate.a = 1.0 - k * k
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var r := radius
 		match style:
 			GOLD:
-				draw_circle(Vector2.ZERO, r, Color(1.0, 0.9, 0.5, 0.35))
+				_cv.draw_circle(Vector2.ZERO, r, Color(1.0, 0.9, 0.5, 0.35))
 				for i in 10:
 					var ang := TAU * float(i) / 10.0
-					draw_line(Vector2.from_angle(ang) * r * 0.4, Vector2.from_angle(ang) * r * 1.1, Color(1.0, 0.82, 0.25), 4.0)
-				draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0, 0, 0), 3.0)
-				draw_circle(Vector2.ZERO, r * 0.3, Color.WHITE)
+					_cv.draw_line(Vector2.from_angle(ang) * r * 0.4, Vector2.from_angle(ang) * r * 1.1, Color(1.0, 0.82, 0.25), 4.0)
+				_cv.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0, 0, 0), 3.0)
+				_cv.draw_circle(Vector2.ZERO, r * 0.3, Color.WHITE)
 			RED:
 				var pts := _star(24, r, 0.6)
-				draw_colored_polygon(pts, Color(1.0, 0.0, 0.0))
+				_cv.draw_colored_polygon(pts, Color(1.0, 0.0, 0.0))
 				_close(pts, Color(0, 0, 0), 3.0)
-				draw_circle(Vector2.ZERO, r * 0.55, Color(0.6, 0.0, 0.0))
-				draw_circle(Vector2.ZERO, r * 0.25, Color(1.0, 0.45, 0.45))
+				_cv.draw_circle(Vector2.ZERO, r * 0.55, Color(0.6, 0.0, 0.0))
+				_cv.draw_circle(Vector2.ZERO, r * 0.25, Color(1.0, 0.45, 0.45))
 			_:
 				var pts := _star(16, r, 0.55)
-				draw_colored_polygon(pts, Color(0.06, 0.02, 0.10))
+				_cv.draw_colored_polygon(pts, Color(0.06, 0.02, 0.10))
 				_close(pts, Color(0.65, 0.35, 0.95), 3.0)
-				draw_circle(Vector2.ZERO, r * 0.3, Color(0.75, 0.5, 1.0))
+				_cv.draw_circle(Vector2.ZERO, r * 0.3, Color(0.75, 0.5, 1.0))
 
 	func _star(n: int, r: float, inner: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()
@@ -401,10 +415,24 @@ class BurstFx extends Node2D:
 	func _close(pts: PackedVector2Array, col: Color, w: float) -> void:
 		var c := pts.duplicate()
 		c.append(pts[0])
-		draw_polyline(c, col, w)
+		_cv.draw_polyline(c, col, w)
 
 
 ## Comic explosion. Drawn once (transform animation); the lingering-fire version redraws.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class ExplosionFx extends Node2D:
 	var pool_gen := 0
 	var radius := 80.0
@@ -470,7 +498,7 @@ class ExplosionFx extends Node2D:
 		if orange:
 			_star.draw_arc(Vector2.ZERO, r * 1.3, 0.0, TAU, 40, Color(1.0, 0.55, 0.1), 6.0)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if not fire:
 			return
 		var life := clampf(_t / (_dur + 0.8), 0.0, 1.0)
@@ -479,11 +507,25 @@ class ExplosionFx extends Node2D:
 			if h <= 1.0:
 				continue
 			var b := _flames[i] + Vector2(0, 20)
-			draw_colored_polygon(PackedVector2Array([b + Vector2(-9, 0), b + Vector2(9, 0), b + Vector2(0, -h)]), Color(1.0, 0.5, 0.1, 1.0 - life * 0.6))
-			draw_colored_polygon(PackedVector2Array([b + Vector2(-4, 0), b + Vector2(4, 0), b + Vector2(0, -h * 0.55)]), Color(1.0, 0.92, 0.3, 1.0 - life))
+			_cv.draw_colored_polygon(PackedVector2Array([b + Vector2(-9, 0), b + Vector2(9, 0), b + Vector2(0, -h)]), Color(1.0, 0.5, 0.1, 1.0 - life * 0.6))
+			_cv.draw_colored_polygon(PackedVector2Array([b + Vector2(-4, 0), b + Vector2(4, 0), b + Vector2(0, -h * 0.55)]), Color(1.0, 0.92, 0.3, 1.0 - life))
 
 
 ## Floating text. Drawn ONCE; rising + fading are position / modulate only.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class PopupFx extends Node2D:
 	var pool_gen := 0
 	var text := ""
@@ -511,12 +553,26 @@ class PopupFx extends Node2D:
 		if _t > 0.9:
 			recycle()
 
-	func _draw() -> void:
-		FighterArt.label(self, Vector2.ZERO, text, font_size, color)
+	func _paint_all() -> void:
+		FighterArt.label(_cv, Vector2.ZERO, text, font_size, color)
 
 
 ## Lightweight trail: a short buffer of world points drawn as two polylines
 ## (faint wide + bright core). Detaches when its target is recycled (pool_gen changes).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class TrailFx extends Node2D:
 	var pool_gen := 0
 	var target: Node2D
@@ -552,7 +608,7 @@ class TrailFx extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var n := _pts.size()
 		if n < 2:
 			return
@@ -562,11 +618,25 @@ class TrailFx extends Node2D:
 			local.append(to_local(_pts[i]))
 			var k := float(i) / float(n - 1)
 			cols.append(Color(color.r, color.g, color.b, color.a * 0.8 * k))
-		draw_polyline_colors(local, cols, width * 0.9)
+		_cv.draw_polyline_colors(local, cols, width * 0.9)
 		var core := PackedColorArray()
 		for c in cols:
 			core.append(Color(1, 1, 1, c.a * 0.6))
-		draw_polyline_colors(local, core, maxf(width * 0.3, 1.5))
+		_cv.draw_polyline_colors(local, core, maxf(width * 0.3, 1.5))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 class TimeStopFx extends CanvasLayer:
@@ -612,9 +682,23 @@ class RingFx extends Node2D:
 			queue_free()
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := clampf(_t / duration, 0.0, 1.0)
 		var zone_r := lerpf(90.0, 18.0, 1.0 - window / duration)
-		draw_arc(Vector2.ZERO, zone_r, 0.0, TAU, 40, Color(1, 1, 1, 0.9), 2.0, FighterArt.AA)
-		draw_arc(Vector2.ZERO, lerpf(90.0, 18.0, k), 0.0, TAU, 40, Color(1.0, 0.85, 0.15, 0.95), 5.0, FighterArt.AA)
-		FighterArt.label(self, Vector2(0, -100), "tap F when ring touches white", 12, Color(1, 1, 1, 0.8))
+		_cv.draw_arc(Vector2.ZERO, zone_r, 0.0, TAU, 40, Color(1, 1, 1, 0.9), 2.0, FighterArt.AA)
+		_cv.draw_arc(Vector2.ZERO, lerpf(90.0, 18.0, k), 0.0, TAU, 40, Color(1.0, 0.85, 0.15, 0.95), 5.0, FighterArt.AA)
+		FighterArt.label(_cv, Vector2(0, -100), "tap F when ring touches white", 12, Color(1, 1, 1, 0.8))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

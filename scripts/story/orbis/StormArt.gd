@@ -107,5 +107,5 @@ static func _debris(c, p: Vector2, r: float, rot: float, a: float) -> void:
 
 
 ## A portrait (feet at the origin, ~230 px tall at scale 1 - like the other dialogue portraits).
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw(c, Vector2(0, -90), 0.32, t)

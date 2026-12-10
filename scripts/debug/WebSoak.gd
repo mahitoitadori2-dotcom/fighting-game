@@ -12,12 +12,14 @@ static func wanted() -> bool:
 	if not OS.has_feature("web"):
 		return false
 	var q: Variant = JavaScriptBridge.eval("window.location.search", true)
-	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew") or String(q).contains("soak=phonebelly") or String(q).contains("soak=phoneall") or String(q).contains("soak=films") or String(q).contains("soak=backup") or String(q).contains("soak=phonefree") or String(q).contains("soak=art") or String(q).contains("soak=maps"))
+	return q is String and (String(q).contains("soak=1") or String(q).contains("soak=perf") or String(q).contains("soak=mobile") or String(q).contains("soak=hunt") or String(q).contains("soak=madui") or String(q).contains("soak=netguest") or String(q).contains("soak=shots") or String(q).contains("soak=bakeshots") or String(q).contains("soak=looks") or String(q).contains("soak=truehunt") or String(q).contains("soak=phonenew") or String(q).contains("soak=phonebelly") or String(q).contains("soak=phoneall") or String(q).contains("soak=films") or String(q).contains("soak=backup") or String(q).contains("soak=music") or String(q).contains("soak=phonefree") or String(q).contains("soak=art") or String(q).contains("soak=maps"))
 
 
 func _ready() -> void:
 	Unlocks.ignore_locks = true                         # Soak: every map + character open
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if String(JavaScriptBridge.eval("window.location.search", true)).contains("nobake"):
+		GraphicsSettings.bake_override = 0                  # &nobake: the old way (every shape its own draw call)
 	_run.call_deferred()
 
 
@@ -68,8 +70,21 @@ func _process(_d: float) -> void:
 
 
 func _perf(path: String, secs: float, tag: String) -> void:
+	# LOAD: time until the new screen's first frame + the worst frame while it settles (1.5 s)
+	var t0 := Time.get_ticks_usec()
 	get_tree().change_scene_to_file(path)
-	await _w(1.5)                                   # Let it load / settle (not measured)
+	await get_tree().scene_changed
+	await get_tree().process_frame
+	var load_ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	var worst := 0.0
+	var tp := Time.get_ticks_usec()
+	var t_end := tp + 1500000
+	while Time.get_ticks_usec() < t_end:
+		await get_tree().process_frame
+		var now_us := Time.get_ticks_usec()
+		worst = maxf(worst, float(now_us - tp) / 1000.0)
+		tp = now_us
+	print("PERF LOAD %-21s first frame %6.0f ms, worst settle frame %5.0f ms" % [tag, load_ms, worst])
 	_frames.clear()
 	_proc = 0.0
 	_phys = 0.0
@@ -105,6 +120,63 @@ func _perf_report(tag: String) -> void:
 ## ?soak=perfth: THE TRUE HUNT only - disaster levels with ledges, and the Monstrosity at a full crowd.
 ## ?soak=perfsplit (/nolags 2026-11-26): WHERE do a Story level's draw calls come from? Hides one kind of
 ## thing at a time and prints the average draw calls / primitives without it.
+## ?soak=perfmenu (2026-12-09): what costs the time on the MENUS (they sat at ~30 fps on phones).
+## Per screen: which canvas items redraw how often, then each top-level piece hidden in turn.
+func _run_perf_menu() -> void:
+	await _w(3.0)
+	for path: String in ["res://scenes/MainMenu.tscn", "res://scenes/CharacterSelect.tscn", "res://scenes/StoryMenu.tscn", "res://scenes/MapCatalogue.tscn"]:
+		get_tree().change_scene_to_file(path)
+		await _w(3.0)
+		var sc := get_tree().current_scene
+		var tag := path.get_file().get_basename()
+		var cnt := {}
+		var conns: Array = []
+		for ci in get_tree().root.find_children("*", "CanvasItem", true, false):
+			var key := String(sc.get_path_to(ci)).right(50) + " " + (String(ci.get_script().get_global_name()) if ci.get_script() != null else ci.get_class())
+			var cb := func() -> void: cnt[key] = int(cnt.get(key, 0)) + 1
+			ci.draw.connect(cb)
+			conns.append([ci, cb])
+		var f0 := Engine.get_process_frames()
+		await _w(2.0)
+		var frames := Engine.get_process_frames() - f0
+		for c2: Array in conns:
+			if is_instance_valid(c2[0]):
+				(c2[0] as CanvasItem).draw.disconnect(c2[1])
+		var keys := cnt.keys()
+		keys.sort_custom(func(a: String, b: String) -> bool: return int(cnt[a]) > int(cnt[b]))
+		print("PERF menu %s  %d frames; canvas items redrawn: %d" % [tag, frames, keys.size()])
+		for k3: String in keys.slice(0, 12):
+			print("PERF menu %s  redraw %3d x  %s" % [tag, cnt[k3], k3])
+		var np := 0
+		for nd in get_tree().root.find_children("*", "", true, false):
+			if nd.is_processing():
+				np += 1
+		var base := await _time_avg(2.0)
+		print("PERF menu %s  all  frame=%5.1fms proc=%5.2fms draws=%5.0f  (%d nodes processing)" % [tag, base.x, base.y, base.z, np])
+		var parts: Array = []
+		for ch in sc.get_children():
+			if ch is CanvasLayer:
+				parts.append(ch)
+				for g in ch.get_children():
+					if g is CanvasItem:
+						parts.append(g)
+			elif ch is CanvasItem:
+				parts.append(ch)
+		for n: Node in parts:
+			if not is_instance_valid(n) or not bool(n.get("visible")):
+				continue
+			var pm := n.process_mode
+			n.set("visible", false)
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			var a := await _time_avg(1.5)
+			if is_instance_valid(n):
+				n.set("visible", true)
+				n.process_mode = pm
+			await _w(0.3)
+			print("PERF menu %s  -%-34s saves %5.1f ms frame, %5.1f ms code, %4.0f draws" % [tag, String(n.name).left(34), base.x - a.x, base.y - a.y, base.z - a.z])
+	print("PERF done")
+
+
 func _run_perf_split() -> void:
 	await _w(3.0)
 	StoryProgress.load_progress()
@@ -537,6 +609,32 @@ func _run_perf_belly() -> void:
 	StoryProgress.load_progress()
 	StoryProgress.unlocked_level = 178
 	StoryManager.autoplay = true
+	var q0 := String(JavaScriptBridge.eval("window.location.search", true))
+	if q0.contains("bakeab"):                           # &bakeab: fighters drawn straight vs recorded into one mesh
+		for lap in 2:
+			for bk in [0, 1]:
+				GraphicsSettings.bake_override = bk
+				for lv in [171, 174, 176]:
+					StoryProgress.current_level = lv
+					StoryManager.boss_retry = 0
+					Fighter.art_us = 0
+					var f0 := Engine.get_process_frames()
+					await _perf(StoryManager.ARENA_SCENE, 12.0, "BAKE %d %s" % [lv, "mesh " if bk == 1 else "plain"])
+					print("PERF   fighter art %.2f ms/frame" % (float(Fighter.art_us) / 1000.0 / maxf(1.0, float(Engine.get_process_frames() - f0))))
+		GraphicsSettings.bake_override = -1
+		print("PERF done")
+		return
+	if q0.contains("pixab"):                            # &pixab: the pixel-art pass on / off, same machine load
+		for lap in 2:
+			for pix in [true, false]:
+				PixelArt.enabled = pix
+				for lv in [171, 174]:
+					StoryProgress.current_level = lv
+					StoryManager.boss_retry = 0
+					await _perf(StoryManager.ARENA_SCENE, 12.0, "PIX %d %s" % [lv, "on " if pix else "off"])
+		PixelArt.enabled = true
+		print("PERF done")
+		return
 	for lv in [171, 172, 175, 176, 178]:
 		StoryProgress.current_level = lv
 		StoryManager.boss_retry = 0
@@ -689,6 +787,30 @@ func _run_mobile() -> void:
 
 
 ## ?soak=shots: a few backdrops on screen (screenshots by the driver) - for checking how maps look.
+## ?soak=bakeshots[&nobake] (2026-12-09): the same screens drawn as meshes / the old way, for a side-by-side look.
+func _run_bake_shots() -> void:
+	await _w(3.0)
+	var sfx := "plain" if GraphicsSettings.bake_override == 0 else "mesh"
+	GraphicsSettings.set_level(GraphicsSettings.FAST, get_tree())
+	for sc: String in ["res://scenes/MainMenu.tscn", "res://scenes/CharacterSelect.tscn", "res://scenes/StoryMenu.tscn"]:
+		get_tree().change_scene_to_file(sc)
+		await _w(3.0)
+		print("MOBILE shot bk_%s_%s" % [sc.get_file().get_basename().to_lower(), sfx])
+		await _w(0.6)
+	StoryProgress.load_progress()
+	StoryProgress.unlocked_level = 178
+	StoryManager.autoplay = true
+	for lv in [48, 171, 174]:
+		StoryProgress.current_level = lv
+		StoryManager.boss_retry = 0
+		get_tree().change_scene_to_file(StoryManager.ARENA_SCENE)
+		await _w(9.0 if lv == 174 else 6.0)
+		print("MOBILE shot bk_lv%d_%s" % [lv, sfx])
+		await _w(0.6)
+	StoryManager.autoplay = false
+	print("MOBILE done")
+
+
 func _run_shots() -> void:
 	await _w(2.0)
 	StoryManager.autoplay = true
@@ -929,10 +1051,61 @@ func _run_phone_new() -> void:
 	print("MOBILE done")
 
 
+## ?soak=music (2026-12-08): the story / boss music comes in its own pack after the start (WebMusic).
+func _run_music() -> void:
+	var t0 := Time.get_ticks_msec()
+	print("MOBILE MUSIC at start: story track in the game=%s  pending=%s" % [ResourceLoader.exists(WebMusic.PROBE), WebMusic.pending()])
+	SoundManager.play_music("story_magma")                     # Asked for before the pack is in
+	print("MOBILE MUSIC asked for story_magma: playing=%s (should be false for now)" % SoundManager._current_music().playing)
+	await _wait_for(func() -> bool: return WebMusic.is_in(), 90.0)
+	print("MOBILE MUSIC pack in=%s after %.1f s  track exists=%s" % [WebMusic.is_in(), (Time.get_ticks_msec() - t0) / 1000.0, ResourceLoader.exists(WebMusic.PROBE)])
+	await _w(1.0)
+	print("MOBILE MUSIC story_magma now playing=%s  %s" % [SoundManager._current_music().playing, "PASS" if SoundManager._current_music().playing and SoundManager._music_name == "story_magma" else "FAIL"])
+	SoundManager.play_music("boss_jj_spar")
+	await _w(0.5)
+	print("MOBILE MUSIC boss_jj_spar playing=%s  %s" % [SoundManager._current_music().playing, "PASS" if SoundManager._current_music().playing else "FAIL"])
+	SoundManager.play_music("menu")
+	await _w(0.5)
+	print("MOBILE MUSIC menu (main download) playing=%s" % SoundManager._current_music().playing)
+	print("MOBILE done")
+
+
 ## ?soak=backup (2026-12-08): the automatic save backup in localStorage (WebSaves): save, back up,
 ## lose the main saves, and see the backup put them back.
 func _run_backup() -> void:
 	await _w(2.0)
+	# The reward-ad hook: off by default; with a fake ad network the result comes back
+	print("MOBILE ADS available with no ad network: %s (should be false)" % WebAds.available())
+	JavaScriptBridge.eval("window.ubAds = { ready: true, show: function (done) { setTimeout(function () { done(true); }, 300); } };", true)
+	var res := {"got": null}
+	WebAds.show_reward(func(w: bool) -> void: res["got"] = w)
+	await _w(1.0)
+	print("MOBILE ADS fake ad: available=%s watched=%s  %s" % [WebAds.available(), str(res["got"]), "PASS" if res["got"] == true else "FAIL"])
+	# The Shop: ad colours hidden with no ad network, a WATCH AD button with one (fake ad), NEON unlocked + on
+	JavaScriptBridge.eval("window.ubAds = { ready: false, show: function (done) { done(false); } };", true)
+	get_tree().change_scene_to_file("res://scenes/DailyMenu.tscn")
+	await _w(1.5)
+	print("MOBILE ADS shop with no ad network: ad button shown=%s (should be false)" % (_find_button_prefix(get_tree().current_scene, "WATCH AD") != null))
+	JavaScriptBridge.eval("window.ubAds = { ready: true, show: function (done) { setTimeout(function () { done(true); }, 300); } };", true)
+	get_tree().change_scene_to_file("res://scenes/DailyMenu.tscn")
+	await _w(1.5)
+	var wb := _find_button_prefix(get_tree().current_scene, "WATCH AD")
+	print("MOBILE ADS shop with an ad network: ad button=%s" % (wb.text if wb != null else "none"))
+	if wb != null:
+		var sc := wb.get_parent()
+		while sc != null and not (sc is ScrollContainer):
+			sc = sc.get_parent()
+		if sc != null:
+			(sc as ScrollContainer).ensure_control_visible(wb)
+			await _w(0.4)
+		_ctl_target("WATCHAD", wb)                                # A real tap on the phone
+		await _w(2.5)
+	Daily.load_data()
+	print("MOBILE ADS after the ad: owned neon=%s  equipped=%s  %s" % [Daily.owned.has("neon"), Daily.equipped, "PASS" if Daily.owned.has("neon") and Daily.equipped == "neon" else "FAIL"])
+	print("MOBILE shot ad_shop")
+	await _w(2.0)
+	get_tree().change_scene_to_file(CharacterRoster.MAIN_MENU)
+	await _w(1.0)
 	StoryProgress.load_progress()
 	StoryProgress.unlocked_level = 42
 	StoryProgress.save_progress()
@@ -954,14 +1127,14 @@ func _run_backup() -> void:
 	if cfg.load("user://story.cfg") == OK:
 		lv = int(cfg.get_value("story", "unlocked_level", -1))
 	print("MOBILE BACKUP restored=%s  story.cfg there=%s  unlocked level=%d  %s" % [ok, FileAccess.file_exists("user://story.cfg"), lv, "PASS" if ok and lv == 42 else "FAIL"])
-	# The reward-ad hook: off by default; with a fake ad network the result comes back
-	print("MOBILE ADS available with no ad network: %s (should be false)" % WebAds.available())
-	JavaScriptBridge.eval("window.ubAds = { ready: true, show: function (done) { setTimeout(function () { done(true); }, 300); } };", true)
-	var res := {"got": null}
-	WebAds.show_reward(func(w: bool) -> void: res["got"] = w)
-	await _w(1.0)
-	print("MOBILE ADS fake ad: available=%s watched=%s  %s" % [WebAds.available(), str(res["got"]), "PASS" if res["got"] == true else "FAIL"])
 	print("MOBILE done")
+
+
+func _find_button_prefix(root: Node, prefix: String) -> Button:
+	for b in root.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with(prefix) and (b as Button).is_visible_in_tree():
+			return b as Button
+	return null
 
 
 ## ?soak=films (2026-12-08): the web films come from the server (not the game download): prefetch, a
@@ -1571,7 +1744,10 @@ func _run_maps() -> void:
 	get_tree().paused = false
 	get_tree().unload_current_scene()
 	await _w(0.5)
-	for key in ["wastes", "geode", "enlightened", "sewers", "throne", "spider_lair", "thornwood", "ruins"]:
+	var keys := ["wastes", "geode", "enlightened", "sewers", "throne", "spider_lair", "thornwood", "ruins"]
+	if String(JavaScriptBridge.eval("window.location.search", true)).contains("belly"):
+		keys = ["belly_sewer_end", "belly_stomach", "belly_fire", "belly_halls"]     # (&belly: the Belly maps)
+	for key in keys:
 		var m: Dictionary = StoryLevels.MAPS.get(key, {})
 		var root := Node2D.new()
 		get_tree().root.add_child(root)
@@ -2115,6 +2291,9 @@ func _run() -> void:
 	if q is String and String(q).contains("soak=films"):
 		await _run_films()
 		return
+	if q is String and String(q).contains("soak=music"):
+		await _run_music()
+		return
 	if q is String and String(q).contains("soak=backup"):
 		await _run_backup()
 		return
@@ -2144,6 +2323,12 @@ func _run() -> void:
 		return
 	if q is String and String(q).contains("soak=perfbellysplit"):
 		await _run_perf_belly_split()
+		return
+	if q is String and String(q).contains("soak=bakeshots"):
+		await _run_bake_shots()
+		return
+	if q is String and String(q).contains("soak=perfmenu"):
+		await _run_perf_menu()
 		return
 	if q is String and String(q).contains("soak=perfsplit"):
 		await _run_perf_split()

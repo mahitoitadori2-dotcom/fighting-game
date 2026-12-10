@@ -15,11 +15,11 @@ const BEARD := Color(0.88, 0.88, 0.90)
 const STORM := Color(0.70, 0.90, 1.0)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_king(c, t, 0.0)
 
 
-static func draw_king(c: CanvasItem, t: float, hurt: float) -> void:
+static func draw_king(c: Variant, t: float, hurt: float) -> void:
 	var sway := sin(t * 1.6) * 1.5 * (1.0 - hurt)
 	var lean := hurt * 10.0
 	# Robe (a long bell down to the floor) + silver trim

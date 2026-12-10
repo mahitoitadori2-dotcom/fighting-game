@@ -50,7 +50,7 @@ func _ready() -> void:
 	light_box.hit_landed.connect(_on_light_hit)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	EnlightenedOneArt.draw(c, self)
 
 

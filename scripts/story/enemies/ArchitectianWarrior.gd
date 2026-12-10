@@ -146,20 +146,20 @@ func art_state() -> Dictionary:
 # ============================================================
 # ART (facing right, origin = feet, ~90 x 160)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_warrior(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_warrior(c, {"t": t, "pose": "idle"})
 
 
 ## Board tile / roster portrait of a weapon variant ("bow", "greatshield"...).
-static func draw_portrait_weapon(c: CanvasItem, t: float, w: String) -> void:
+static func draw_portrait_weapon(c: Variant, t: float, w: String) -> void:
 	draw_warrior(c, {"t": t, "pose": "idle", "weapon": w})
 
 
-static func draw_warrior(c: CanvasItem, s: Dictionary) -> void:
+static func draw_warrior(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -215,7 +215,7 @@ static func draw_warrior(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## White breastplate with green trim and a gear emblem + helmet (white dome, dark visor, green slit).
-static func _draw_body(c: CanvasItem, chest: Vector2, t: float, dead: bool) -> void:
+static func _draw_body(c: Variant, chest: Vector2, t: float, dead: bool) -> void:
 	var plate := PackedVector2Array([chest + Vector2(-22, -28), chest + Vector2(24, -28), chest + Vector2(20, 36), chest + Vector2(-20, 36)])
 	c.draw_polygon(plate, PackedColorArray([WHITE, WHITE, WHITE_SHADE, WHITE_SHADE]))
 	c.draw_line(chest + Vector2(-22, -26), chest + Vector2(24, -26), GREEN, 4.0)
@@ -234,7 +234,7 @@ static func _draw_body(c: CanvasItem, chest: Vector2, t: float, dead: bool) -> v
 	c.draw_line(head + Vector2(0, -16), head + Vector2(-8, -26), GREEN, 4.0)     # Crest
 
 
-static func _gear(c: CanvasItem, p: Vector2, r: float, col: Color, rot: float) -> void:
+static func _gear(c: Variant, p: Vector2, r: float, col: Color, rot: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 16:
 		var a := rot + TAU * float(i) / 16.0

@@ -49,7 +49,7 @@ const BEAM_CORE := Color(0.02, 0.0, 0.05)
 const BLACK := Color(0, 0, 0)
 
 
-static func draw(c: CanvasItem, w: Warrior) -> void:
+static func draw(c: Variant, w: Warrior) -> void:
 	w.anim_legs = true                                  # This art bends its knees (shared animation)
 	_draw_figure(c, {
 		"anim": FighterArt.anim_of(w),
@@ -64,11 +64,11 @@ static func draw(c: CanvasItem, w: Warrior) -> void:
 
 
 ## Idle pose for menus / Character Select.
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_figure(c, {"t": t})
 
 
-static func _draw_figure(c: CanvasItem, s: Dictionary) -> void:
+static func _draw_figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var ph: float = s.get("ph", 0.0)
 	var on_floor: bool = s.get("floor", true)
@@ -190,7 +190,7 @@ static func _draw_figure(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # BODY PARTS
 # ============================================================
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool, royal: float) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool, royal: float) -> void:
 	var base := VOID_SHADE if far else VOID
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(47.0, 7.0))   # Real knee bend
 	FighterArt.limb(c, hip, knee, 12.0, base, VOID_SHADE, VOID_HI)
@@ -214,7 +214,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool, royal: f
 		c.draw_circle(mid, 6.0, Color(ROYAL.r, ROYAL.g, ROYAL.b, royal))
 
 
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, royal: float) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, royal: float) -> void:
 	var base := VOID_SHADE if far else VOID
 	FighterArt.limb(c, shoulder, elbow, 9.0, base, VOID_SHADE, VOID_HI)
 	FighterArt.limb(c, elbow, hand, 10.0, base, VOID_SHADE, VOID_HI)
@@ -235,7 +235,7 @@ static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2
 
 
 ## Dark bands across a limb segment (the striped arms / legs of the concept art).
-static func _bands(c: CanvasItem, a: Vector2, b: Vector2, n: int, w: float) -> void:
+static func _bands(c: Variant, a: Vector2, b: Vector2, n: int, w: float) -> void:
 	var d := b - a
 	if d.length() < 2.0:
 		return
@@ -245,7 +245,7 @@ static func _bands(c: CanvasItem, a: Vector2, b: Vector2, n: int, w: float) -> v
 		c.draw_line(p + side, p - side, VOID_SHADE, 3.0)
 
 
-static func _drip(c: CanvasItem, top: Vector2, length: float) -> void:
+static func _drip(c: Variant, top: Vector2, length: float) -> void:
 	var tip := top + Vector2(0, length)
 	c.draw_colored_polygon(PackedVector2Array([top + Vector2(-3, 0), top + Vector2(3, 0), tip]), VOID_SHADE)
 	c.draw_circle(tip, 2.4, VOID_SHADE)
@@ -271,14 +271,14 @@ const _HELMET_PX := [
 ]
 
 
-static func _helmet(c: CanvasItem, t: float) -> void:
+static func _helmet(c: Variant, t: float) -> void:
 	var glow := 0.55 + 0.45 * sin(t * 3.0)
 	PixelSprite.draw(c, PackedStringArray(_HELMET_PX), {
 		"K": BLACK, "S": SILVER, "D": SILVER_SHADE, "H": SILVER_HI, "V": VOID_SHADE,
 		"G": VOID_SHADE.lerp(VOID_GLOW.lerp(Color.WHITE, 0.3), glow),
 	}, Vector2(-15, -135))
 
-static func _void_face(c: CanvasItem, t: float, charge: float) -> void:
+static func _void_face(c: Variant, t: float, charge: float) -> void:
 	var hc := Vector2(3, -113)
 	c.draw_circle(hc, 17.5, BLACK)
 	c.draw_circle(hc, 15.0, VOID)
@@ -297,7 +297,7 @@ static func _void_face(c: CanvasItem, t: float, charge: float) -> void:
 			c.draw_line(fc + o, fc + o * 0.6, Color(0.75, 0.5, 1.0, charge), 2.0)
 
 
-static func _shoulder_pad(c: CanvasItem, royal: float) -> void:
+static func _shoulder_pad(c: Variant, royal: float) -> void:
 	var pts := PackedVector2Array([
 		Vector2(-9, -96), Vector2(-2, -106), Vector2(10, -107), Vector2(19, -99),
 		Vector2(18, -89), Vector2(4, -87), Vector2(-8, -90)])
@@ -327,7 +327,7 @@ const _BLADE_PTS := [
 	Vector2(18, 6), Vector2(10, 5)]
 
 
-static func _sword(c: CanvasItem, hand: Vector2, ang: float, sc: float = 1.0) -> void:
+static func _sword(c: Variant, hand: Vector2, ang: float, sc: float = 1.0) -> void:
 	if sc != 1.0:
 		_sword_scaled(c, hand, ang, sc)
 		return
@@ -335,7 +335,7 @@ static func _sword(c: CanvasItem, hand: Vector2, ang: float, sc: float = 1.0) ->
 
 
 ## Bigger blade (Sword Power): same shape stretched along the blade, a bit thicker.
-static func _sword_scaled(c: CanvasItem, hand: Vector2, ang: float, sc: float) -> void:
+static func _sword_scaled(c: Variant, hand: Vector2, ang: float, sc: float) -> void:
 	var k := Vector2(sc, 1.0 + (sc - 1.0) * 0.6)
 	var blade := PackedVector2Array()
 	for p in _BLADE_PTS:
@@ -365,18 +365,18 @@ const _SWORD_PX := [
 ]
 
 
-static func _sword_base(c: CanvasItem, hand: Vector2, ang: float) -> void:
+static func _sword_base(c: Variant, hand: Vector2, ang: float) -> void:
 	PixelSprite.draw_rotated(c, PackedStringArray(_SWORD_PX), {
 		"K": BLACK, "g": GRIP, "B": BLADE, "b": BLADE_SHADE, "E": BLADE_EDGE,
 	}, hand, Vector2(2.5, 2.5), ang)
 
-static func _swing_trail(c: CanvasItem, swing: float) -> void:
+static func _swing_trail(c: Variant, swing: float) -> void:
 	var a := (swing - 0.6) / 0.4
 	c.draw_arc(Vector2(10, -88), 62.0, -1.6, 0.4, 16, Color(1, 1, 1, 0.5 * a), 10.0, FighterArt.AA)
 	c.draw_arc(Vector2(10, -88), 62.0, -1.2, 0.4, 16, Color(0.75, 0.6, 1.0, 0.6 * a), 4.0, FighterArt.AA)
 
 
-static func _snap_sparks(c: CanvasItem, hand: Vector2, t: float) -> void:
+static func _snap_sparks(c: Variant, hand: Vector2, t: float) -> void:
 	for i in 6:
 		var a := TAU * float(i) / 6.0 + t * 4.0
 		c.draw_line(hand + Vector2.from_angle(a) * 10.0, hand + Vector2.from_angle(a) * 22.0, Color(0.85, 0.7, 1.0), 3.0)
@@ -385,7 +385,7 @@ static func _snap_sparks(c: CanvasItem, hand: Vector2, t: float) -> void:
 # ============================================================
 # MOVE VISUALS
 # ============================================================
-static func _tentacle(c: CanvasItem, t: float, from: Vector2, to: Vector2) -> void:
+static func _tentacle(c: Variant, t: float, from: Vector2, to: Vector2) -> void:
 	var pts := PackedVector2Array()
 	var n := 16
 	var dir := (to - from).normalized()
@@ -408,7 +408,7 @@ static func _tentacle(c: CanvasItem, t: float, from: Vector2, to: Vector2) -> vo
 	c.draw_circle(to, 5.5, VOID)
 
 
-static func _beam(c: CanvasItem, t: float, k: float, length: float) -> void:
+static func _beam(c: Variant, t: float, k: float, length: float) -> void:
 	var o := Vector2(16, -112)
 	var hh := 26.0 * (0.55 + 0.45 * k)
 	var top := PackedVector2Array()
@@ -437,7 +437,7 @@ static func _beam(c: CanvasItem, t: float, k: float, length: float) -> void:
 	c.draw_circle(o, hh * 0.6, Color(0.85, 0.7, 1.0))
 
 
-static func _spike_wave(c: CanvasItem, wv: Dictionary) -> void:
+static func _spike_wave(c: Variant, wv: Dictionary) -> void:
 	var age: float = wv["age"]
 	var k := age / 0.35
 	var grow := 1.0 - pow(1.0 - clampf(k / 0.45, 0.0, 1.0), 3.0)
@@ -455,7 +455,7 @@ static func _spike_wave(c: CanvasItem, wv: Dictionary) -> void:
 			FighterArt.curved_spike(c, base, tip, 7.0, Color(VOID_HI.r, VOID_HI.g, VOID_HI.b, alpha), Color(VOID.r, VOID.g, VOID.b, alpha), 0.3, 2.5)
 
 
-static func _shadow_aura(c: CanvasItem, t: float, a: float) -> void:
+static func _shadow_aura(c: Variant, t: float, a: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 20:
 		var ang := TAU * float(i) / 20.0
@@ -464,7 +464,7 @@ static func _shadow_aura(c: CanvasItem, t: float, a: float) -> void:
 	c.draw_colored_polygon(pts, Color(0.02, 0.0, 0.04, 0.55 * a))
 
 
-static func _shadow_body(c: CanvasItem, t: float, a: float) -> void:
+static func _shadow_body(c: Variant, t: float, a: float) -> void:
 	# Body melts into a solid shadow silhouette with glowing eyes
 	var pts := PackedVector2Array()
 	for i in 18:

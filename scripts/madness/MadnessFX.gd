@@ -232,15 +232,29 @@ class Spray extends Node2D:
 		if _t > 1.0:
 			queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := clampf(1.3 - _t, 0.0, 1.0)
 		for d in _drops:
 			var p: Vector2 = d[0]
 			var v: Vector2 = d[1]
-			draw_line(p, p - v.normalized() * float(d[2]) * 2.2, Color(0.75, 0.0, 0.0, a), float(d[2]))
+			_cv.draw_line(p, p - v.normalized() * float(d[2]) * 2.2, Color(0.75, 0.0, 0.0, a), float(d[2]))
 
 
 ## A blood splat on the floor (stays; the oldest go when there are too many).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Splat extends Node2D:
 	var r := 20.0
 	var _seed := 0
@@ -250,7 +264,7 @@ class Splat extends Node2D:
 		add_to_group("madness_splat")
 		_seed = randi()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = _seed
 		var pts := PackedVector2Array()
@@ -258,13 +272,27 @@ class Splat extends Node2D:
 			var a := TAU * float(i) / 16.0
 			var rr := r * rng.randf_range(0.55, 1.15)
 			pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.2))
-		draw_colored_polygon(pts, Color(0.55, 0.0, 0.0, 0.9))
+		_cv.draw_colored_polygon(pts, Color(0.55, 0.0, 0.0, 0.9))
 		for k in 3:
-			draw_circle(Vector2(rng.randf_range(-r * 1.6, r * 1.6), rng.randf_range(-3.0, 3.0)), rng.randf_range(2.0, 5.0), Color(0.55, 0.0, 0.0, 0.85))
+			_cv.draw_circle(Vector2(rng.randf_range(-r * 1.6, r * 1.6), rng.randf_range(-3.0, 3.0)), rng.randf_range(2.0, 5.0), Color(0.55, 0.0, 0.0, 0.85))
 
 
 ## HACK: a red terminal feed in the bottom-left corner, INTEGRITY (= the hero's health) in the
 ## top-right, and "C O R R U P T E D" stamped across the screen on big glitch bursts.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Hack extends CanvasLayer:
 	const FEED := ["XANXXE://reality.sys  ACCESS DENIED", "ERR 0x00DEAD: REALITY_NOT_FOUND", "inject  >>  /halo/broken  [OK]",
 		"SEGFAULT at 0x%04X", "mem.dump  %s", "user.integrity --set 0", "WARNING: sanity buffer overflow",

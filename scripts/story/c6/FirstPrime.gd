@@ -126,15 +126,15 @@ func _on_attack_update(p: EnemyPattern, _delta: float) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~120 x 260)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_prime(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_prime(c, {"t": t, "pose": "idle"})
 
 
-static func draw_prime(c: CanvasItem, s: Dictionary) -> void:
+static func draw_prime(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var casting := pose_v.begins_with("cast")

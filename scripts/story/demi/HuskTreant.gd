@@ -38,9 +38,9 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("rumble", -8.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	DemiArt.treant(c, art_state(), CFG)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	DemiArt.treant(c, {"t": t, "pose": "idle"}, CFG)

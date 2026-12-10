@@ -170,15 +170,15 @@ func art_state() -> Dictionary:
 # ============================================================
 # ART (facing right, origin = feet, ~150 x 260 with the boulder)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_sisyphus(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_sisyphus(c, {"t": t, "pose": "idle", "boulder": true})
 
 
-static func draw_sisyphus(c: CanvasItem, s: Dictionary) -> void:
+static func draw_sisyphus(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -319,7 +319,7 @@ static func draw_sisyphus(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(Vector2(0, 0), 40.0 + pt * 500.0, PI, TAU, 24, Color(1.0, 0.6, 0.2, 1.0 - pt / 0.35), 9.0, FighterArt.AA)
 
 
-static func _arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, far: bool, t: float) -> void:
+static func _arm(c: Variant, shoulder: Vector2, hand: Vector2, far: bool, t: float) -> void:
 	var col := STONE.darkened(0.15) if far else STONE
 	var elbow := shoulder.lerp(hand, 0.5) + Vector2(-6, 8)
 	FighterArt.limb(c, shoulder, elbow, 22.0, col, STONE_SHADE, STONE.lightened(0.2))
@@ -344,7 +344,7 @@ static func _arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, far: bool, t: 
 		c.draw_line(hand + Vector2(4, -8 + float(k) * 7.0), hand + Vector2(14, -8 + float(k) * 7.0), STONE_SHADE.darkened(0.3), 2.0)
 
 
-static func draw_boulder(c: CanvasItem, p: Vector2, r: float, rot: float) -> void:
+static func draw_boulder(c: Variant, p: Vector2, r: float, rot: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 11:
 		var a := TAU * float(i) / 11.0 + rot

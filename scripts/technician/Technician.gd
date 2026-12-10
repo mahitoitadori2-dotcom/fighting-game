@@ -43,7 +43,7 @@ func _ready() -> void:
 	super._ready()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	TechnicianArt.draw(c, self)
 
 

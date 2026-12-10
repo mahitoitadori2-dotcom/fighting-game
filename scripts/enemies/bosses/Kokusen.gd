@@ -697,15 +697,15 @@ func art_state() -> Dictionary:
 	return s
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_kokusen(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_kokusen(c, {"t": t, "pose": "idle"})
 
 
-static func draw_kokusen(c: CanvasItem, s: Dictionary) -> void:
+static func draw_kokusen(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -853,7 +853,7 @@ static func draw_kokusen(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## Wide black bell sleeve from the shoulder, crimson clawed hand at the end.
-static func _sleeve(c: CanvasItem, sh: Vector2, hand: Vector2, far: bool, t: float) -> void:
+static func _sleeve(c: Variant, sh: Vector2, hand: Vector2, far: bool, t: float) -> void:
 	var col := ROBE.darkened(0.3) if far else ROBE
 	var elbow := sh.lerp(hand, 0.5) + Vector2(0, 10)
 	FighterArt.limb(c, sh, elbow, 15.0, col, ROBE_FOLD, ROBE_HI)

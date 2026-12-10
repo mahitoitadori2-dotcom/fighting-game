@@ -421,7 +421,7 @@ static func _hex(center: Vector2, r: float, rot: float = 0.0) -> PackedVector2Ar
 # ============================================================
 # DRAWING
 # ============================================================
-func _draw() -> void:
+func _paint_all() -> void:
 	if _poly.size() < 3:
 		return
 	if solid:
@@ -434,8 +434,8 @@ func _draw() -> void:
 		var w: float = d["w"]
 		var l: float = d["len"]
 		var spike := PackedVector2Array([p + Vector2(-w, 0), p + Vector2(w, 0), p + Vector2(0, l)])
-		draw_colored_polygon(spike, CRYSTAL)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-w * 0.2, 0), p + Vector2(w, 0), p + Vector2(0, l)]), CRYSTAL_SHADE)
+		_cv.draw_colored_polygon(spike, CRYSTAL)
+		_cv.draw_colored_polygon(PackedVector2Array([p + Vector2(-w * 0.2, 0), p + Vector2(w, 0), p + Vector2(0, l)]), CRYSTAL_SHADE)
 		_outline(spike, 3.5)
 
 	# Rock body + strata
@@ -443,28 +443,28 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	for p in _poly:
 		cols.append(STONE.lerp(STONE_DEEP, clampf(p.y / depth, 0.0, 1.0) * 0.8))
-	draw_polygon(_poly, cols)
+	_cv.draw_polygon(_poly, cols)
 	# Strata, deep bands and the paved top layer: baked into ONE mesh (they span the whole floor -
 	# in an open world that was hundreds of draw calls every frame)
 	var bm := _body_mesh()
 	if bm != null:
-		draw_mesh(bm, null)
+		_cv.draw_mesh(bm, null)
 	for p in _body_fallback:                                    # (Shapes that could not be triangulated)
-		draw_colored_polygon(p[0], p[1])
+		_cv.draw_colored_polygon(p[0], p[1])
 	var hw := width * 0.5
-	draw_rect(Rect2(-hw + 10, CAP - 7, width - 20, 7), STONE_TOP_SHADE)
-	draw_line(Vector2(-hw + 14, 4), Vector2(hw - 14, 4), STONE_TOP_HI, 4.0)
+	_cv.draw_rect(Rect2(-hw + 10, CAP - 7, width - 20, 7), STONE_TOP_SHADE)
+	_cv.draw_line(Vector2(-hw + 14, 4), Vector2(hw - 14, 4), STONE_TOP_HI, 4.0)
 	# The small DETAILS (grain, pebbles, cracks, crystals, slab joints): drawn here for a normal
 	# arena, or by CHUNKS for a very wide floor so the ones off screen are skipped (DemiLand).
 	if _chunks.is_empty():
-		_draw_details(self, -INF, INF)
-	draw_line(Vector2(-hw + 6, CAP), Vector2(hw - 6, CAP), OUTLINE if ground_theme >= 1 else CRACK, 4.0)
+		_draw_details(_cv, -INF, INF)
+	_cv.draw_line(Vector2(-hw + 6, CAP), Vector2(hw - 6, CAP), OUTLINE if ground_theme >= 1 else CRACK, 4.0)
 	if ground_theme >= 1:      # Thin glowing rim light along the walkable edge
-		draw_line(Vector2(-hw + 14, 2), Vector2(hw - 14, 2), Color(CRACK.r, CRACK.g, CRACK.b, 0.6), 2.0)
+		_cv.draw_line(Vector2(-hw + 14, 2), Vector2(hw - 14, 2), Color(CRACK.r, CRACK.g, CRACK.b, 0.6), 2.0)
 
 	# Thick black cartoon outline (solid ground: only along the walkable top)
 	if solid:
-		draw_line(Vector2(-hw - SOLID_SIDE, 0), Vector2(hw + SOLID_SIDE, 0), OUTLINE, 7.0)
+		_cv.draw_line(Vector2(-hw - SOLID_SIDE, 0), Vector2(hw + SOLID_SIDE, 0), OUTLINE, 7.0)
 	else:
 		_outline(_poly, 7.0)
 	if ground_theme == 14:      # Void: bones and skulls half sunk in the floor
@@ -473,15 +473,15 @@ func _draw() -> void:
 		while bx < hw - 60.0:
 			var by := CAP + 18.0 + float(bi % 3) * 22.0
 			if bi % 3 == 0:
-				draw_circle(Vector2(bx, by), 11.0, Color(0.36, 0.33, 0.40))
-				draw_circle(Vector2(bx - 4, by - 1), 3.0, Color(0, 0, 0))
-				draw_circle(Vector2(bx + 4, by - 1), 3.0, Color(0, 0, 0))
+				_cv.draw_circle(Vector2(bx, by), 11.0, Color(0.36, 0.33, 0.40))
+				_cv.draw_circle(Vector2(bx - 4, by - 1), 3.0, Color(0, 0, 0))
+				_cv.draw_circle(Vector2(bx + 4, by - 1), 3.0, Color(0, 0, 0))
 			else:
 				var a := 0.6 * float(bi % 5) - 1.2
 				var d := Vector2.from_angle(a) * 22.0
-				draw_line(Vector2(bx, by) - d, Vector2(bx, by) + d, Color(0.36, 0.33, 0.40), 5.0)
-				draw_circle(Vector2(bx, by) - d, 4.0, Color(0.36, 0.33, 0.40))
-				draw_circle(Vector2(bx, by) + d, 4.0, Color(0.36, 0.33, 0.40))
+				_cv.draw_line(Vector2(bx, by) - d, Vector2(bx, by) + d, Color(0.36, 0.33, 0.40), 5.0)
+				_cv.draw_circle(Vector2(bx, by) - d, 4.0, Color(0.36, 0.33, 0.40))
+				_cv.draw_circle(Vector2(bx, by) + d, 4.0, Color(0.36, 0.33, 0.40))
 			bx += 95.0
 			bi += 1
 	elif ground_theme == 6:
@@ -492,15 +492,15 @@ func _draw() -> void:
 		var i := 0
 		while x0 < hw - 10.0:
 			var w := minf(tile, hw - 10.0 - x0)
-			draw_rect(Rect2(x0, 2, w, CAP - 8.0), Color(0.12, 0.12, 0.14) if (i % 2 == 0) == (x0 < 0.0) else Color(0.92, 0.92, 0.95))
+			_cv.draw_rect(Rect2(x0, 2, w, CAP - 8.0), Color(0.12, 0.12, 0.14) if (i % 2 == 0) == (x0 < 0.0) else Color(0.92, 0.92, 0.95))
 			x0 += tile
 			i += 1
-		draw_line(Vector2(0, 0), Vector2(0, CAP), Color(1.0, 0.85, 0.4), 3.0)
+		_cv.draw_line(Vector2(0, 0), Vector2(0, CAP), Color(1.0, 0.85, 0.4), 3.0)
 	elif ground_theme == 8:      # Sewer: wet sheen + slime drips over the lip
-		draw_line(Vector2(-hw + 14, 9), Vector2(hw - 14, 9), Color(0.6, 0.9, 0.55, 0.25), 3.0)
+		_cv.draw_line(Vector2(-hw + 14, 9), Vector2(hw - 14, 9), Color(0.6, 0.9, 0.55, 0.25), 3.0)
 		var x := -hw + 60.0
 		while x < hw - 40.0:
-			draw_line(Vector2(x, CAP), Vector2(x, CAP + 10.0 + fmod(x * 0.37, 14.0)), Color(0.45, 0.8, 0.35, 0.7), 4.0)
+			_cv.draw_line(Vector2(x, CAP), Vector2(x, CAP + 10.0 + fmod(x * 0.37, 14.0)), Color(0.45, 0.8, 0.35, 0.7), 4.0)
 			x += 140.0
 
 
@@ -574,7 +574,7 @@ func _process(_delta: float) -> void:
 
 ## Details between x0 and x1, drawn on canvas c (the floor itself or one of its chunks).
 ## FAST / POTATO graphics skip the barely visible rock grain (hundreds of draw calls).
-func _draw_details(c: CanvasItem, x0: float, x1: float) -> void:
+func _draw_details(c: Variant, x0: float, x1: float) -> void:
 	# PERFORMANCE (2026-11-16): the rock grain (~430 dots per 1200 px) and the pebbles (3 circles
 	# each) were one draw call EACH - about 600 per chunk, ~2700 per Versus arena. They are now
 	# baked into ONE mesh per chunk (built once, rebuilt when the theme / graphics level changes).
@@ -731,14 +731,14 @@ func _draw_solid_fill() -> void:
 	var top_c := STONE
 	var mid_c := STONE.lerp(STONE_DEEP, 0.8)
 	var deep_c := mid_c.darkened(0.55)
-	draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, depth), Vector2(x0, depth)]),
+	_cv.draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, depth), Vector2(x0, depth)]),
 		PackedColorArray([top_c, top_c, mid_c, mid_c]))
-	draw_polygon(PackedVector2Array([Vector2(x0, depth), Vector2(x1, depth), Vector2(x1, SOLID_DEPTH), Vector2(x0, SOLID_DEPTH)]),
+	_cv.draw_polygon(PackedVector2Array([Vector2(x0, depth), Vector2(x1, depth), Vector2(x1, SOLID_DEPTH), Vector2(x0, SOLID_DEPTH)]),
 		PackedColorArray([mid_c, mid_c, deep_c, deep_c]))
 	# Paved cap continues to the walls
-	draw_rect(Rect2(x0, 0, SOLID_SIDE, CAP), STONE_TOP)
-	draw_rect(Rect2(hw, 0, SOLID_SIDE, CAP), STONE_TOP)
-	draw_line(Vector2(x0, CAP), Vector2(x1, CAP), OUTLINE, 4.0)
+	_cv.draw_rect(Rect2(x0, 0, SOLID_SIDE, CAP), STONE_TOP)
+	_cv.draw_rect(Rect2(hw, 0, SOLID_SIDE, CAP), STONE_TOP)
+	_cv.draw_line(Vector2(x0, CAP), Vector2(x1, CAP), OUTLINE, 4.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 913
 	# Strata lines
@@ -749,22 +749,22 @@ func _draw_solid_fill() -> void:
 		while x <= x1:
 			pts.append(Vector2(x, y + rng.randf_range(-6.0, 6.0)))
 			x += 80.0
-		draw_polyline(pts, Color(STONE_DARK.r, STONE_DARK.g, STONE_DARK.b, 0.8), rng.randf_range(6.0, 14.0), FighterArt.AA)
+		_cv.draw_polyline(pts, Color(STONE_DARK.r, STONE_DARK.g, STONE_DARK.b, 0.8), rng.randf_range(6.0, 14.0), FighterArt.AA)
 		y += rng.randf_range(60.0, 110.0)
 	# Embedded stones + glowing seams of the theme colour
 	for i in 70:
 		var p := Vector2(rng.randf_range(x0 + 40.0, x1 - 40.0), rng.randf_range(CAP + 30.0, 1000.0))
 		var r := rng.randf_range(4.0, 12.0)
-		draw_circle(p, r + 2.0, OUTLINE)
-		draw_circle(p, r, PEBBLE_LIGHT.darkened(clampf(p.y / 1400.0, 0.0, 0.6)))
+		_cv.draw_circle(p, r + 2.0, OUTLINE)
+		_cv.draw_circle(p, r, PEBBLE_LIGHT.darkened(clampf(p.y / 1400.0, 0.0, 0.6)))
 	for i in 10:
 		var p := Vector2(rng.randf_range(x0 + 60.0, x1 - 60.0), rng.randf_range(CAP + 60.0, 700.0))
 		var line := PackedVector2Array([p])
 		for j in 4:
 			p += Vector2(rng.randf_range(-24.0, 24.0), rng.randf_range(14.0, 30.0))
 			line.append(p)
-		draw_polyline(line, Color(CRACK.r, CRACK.g, CRACK.b, 0.25), CRACK_WIDTH * 3.0, FighterArt.AA)
-		draw_polyline(line, CRACK, CRACK_WIDTH, FighterArt.AA)
+		_cv.draw_polyline(line, Color(CRACK.r, CRACK.g, CRACK.b, 0.25), CRACK_WIDTH * 3.0, FighterArt.AA)
+		_cv.draw_polyline(line, CRACK, CRACK_WIDTH, FighterArt.AA)
 
 
 ## Elevator platform: yellow/black hazard stripes on the lip + steel cables up the shaft.
@@ -773,17 +773,35 @@ func _draw_elevator_extras() -> void:
 	var y0 := CAP + 2.0
 	var x := -hw + 14.0
 	while x < hw - 30.0:
-		draw_colored_polygon(PackedVector2Array([Vector2(x, y0), Vector2(x + 18.0, y0), Vector2(x + 30.0, y0 + 16.0), Vector2(x + 12.0, y0 + 16.0)]), Color(0.95, 0.75, 0.1))
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(x, y0), Vector2(x + 18.0, y0), Vector2(x + 30.0, y0 + 16.0), Vector2(x + 12.0, y0 + 16.0)]), Color(0.95, 0.75, 0.1))
 		x += 36.0
-	draw_line(Vector2(-hw + 8, y0 + 17.0), Vector2(hw - 8, y0 + 17.0), OUTLINE, 3.0)
+	_cv.draw_line(Vector2(-hw + 8, y0 + 17.0), Vector2(hw - 8, y0 + 17.0), OUTLINE, 3.0)
 	for cx in [-hw * 0.62, -hw * 0.2, hw * 0.2, hw * 0.62]:
-		draw_line(Vector2(cx, 0), Vector2(cx, -2200), OUTLINE, 9.0)
-		draw_line(Vector2(cx, 0), Vector2(cx, -2200), Color(0.45, 0.45, 0.5), 4.0)
-		draw_circle(Vector2(cx, -4), 9.0, Color(0.3, 0.3, 0.33))
-		draw_arc(Vector2(cx, -4), 9.0, 0.0, TAU, 12, OUTLINE, 3.0)
+		_cv.draw_line(Vector2(cx, 0), Vector2(cx, -2200), OUTLINE, 9.0)
+		_cv.draw_line(Vector2(cx, 0), Vector2(cx, -2200), Color(0.45, 0.45, 0.5), 4.0)
+		_cv.draw_circle(Vector2(cx, -4), 9.0, Color(0.3, 0.3, 0.33))
+		_cv.draw_arc(Vector2(cx, -4), 9.0, 0.0, TAU, 12, OUTLINE, 3.0)
 
 
 func _outline(pts: PackedVector2Array, w: float) -> void:
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, OUTLINE, w, FighterArt.AA)
+	_cv.draw_polyline(closed, OUTLINE, w, FighterArt.AA)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

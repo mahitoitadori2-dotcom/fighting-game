@@ -228,7 +228,7 @@ static func billboard(parent: Node3D, draw: Callable, pos: Vector3, world_h: flo
 ## Billboard of a hero's idle portrait ("warrior" / "architect" / "anti").
 static func hero(parent: Node3D, hero_id: String, pos: Vector3, world_h: float = 2.0) -> Sprite3D:
 	var art := StoryLevels.hero_art(hero_id)
-	return billboard(parent, func(c: CanvasItem, t: float) -> void: art.call("draw_portrait", c, t), pos, world_h)
+	return billboard(parent, func(c: Variant, t: float) -> void: art.call("draw_portrait", c, t), pos, world_h)
 
 
 ## Billboard of a Story enemy / boss portrait (StoryLevels id), sized by its figure scale.
@@ -236,14 +236,14 @@ static func enemy(parent: Node3D, id: String, pos: Vector3, world_h: float = 2.4
 	var base := StoryLevels.base_id(id)
 	var fs: float = AchievementArt.ENEMY_SCALE.get(base, StoryBoard.FIGURE_SCALE.get(base, 0.3))
 	var sc := fs * 300.0 / 62.0                             # Same sizing as the achievement art
-	return billboard(parent, func(c: CanvasItem, t: float) -> void: StoryLevels.draw_portrait(c, id, t),
+	return billboard(parent, func(c: Variant, t: float) -> void: StoryLevels.draw_portrait(c, id, t),
 		pos, world_h, Vector2i(320, 320), sc)
 
 
 ## Billboard of any roster entry's art (Versus characters / enemies, for the menus).
 static func roster(parent: Node3D, art: Script, pos: Vector3, world_h: float = 2.0) -> Sprite3D:
 	var h := float(art.get_script_constant_map().get("PORTRAIT_H", 135.0))
-	return billboard(parent, func(c: CanvasItem, t: float) -> void: art.call("draw_portrait", c, t),
+	return billboard(parent, func(c: Variant, t: float) -> void: art.call("draw_portrait", c, t),
 		pos, world_h, Vector2i(220, 280), 1.6 * 135.0 / h)
 
 

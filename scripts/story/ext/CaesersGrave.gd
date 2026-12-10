@@ -139,29 +139,43 @@ class Soul extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := 1.0 - clampf((_t - life + 0.3) / 0.3, 0.0, 1.0)
 		var back := -vel.normalized() if vel.length() > 1.0 else Vector2.DOWN
 		for i in 4:
-			draw_circle(back * float(i) * 9.0, 12.0 - float(i) * 2.5, Color(SOUL.r, SOUL.g, SOUL.b, (0.45 - float(i) * 0.1) * a))
-		draw_circle(Vector2.ZERO, 11.0, Color(SOUL.r, SOUL.g, SOUL.b, 0.85 * a))
-		draw_circle(Vector2(-3, -2), 2.2, Color(0.05, 0.1, 0.05, a))
-		draw_circle(Vector2(3, -2), 2.2, Color(0.05, 0.1, 0.05, a))
-		draw_circle(Vector2(0, 4), 2.6, Color(0.05, 0.1, 0.05, a))
+			_cv.draw_circle(back * float(i) * 9.0, 12.0 - float(i) * 2.5, Color(SOUL.r, SOUL.g, SOUL.b, (0.45 - float(i) * 0.1) * a))
+		_cv.draw_circle(Vector2.ZERO, 11.0, Color(SOUL.r, SOUL.g, SOUL.b, 0.85 * a))
+		_cv.draw_circle(Vector2(-3, -2), 2.2, Color(0.05, 0.1, 0.05, a))
+		_cv.draw_circle(Vector2(3, -2), 2.2, Color(0.05, 0.1, 0.05, a))
+		_cv.draw_circle(Vector2(0, 4), 2.6, Color(0.05, 0.1, 0.05, a))
 
 
 # ============================================================
 # ART (facing right, origin = feet, ~180 x 230)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
+func draw_model_on(c: Variant) -> void:
 	draw_grave(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_grave(c, {"t": t, "pose": "idle"})
 
 
-static func draw_grave(c: CanvasItem, s: Dictionary) -> void:
+static func draw_grave(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

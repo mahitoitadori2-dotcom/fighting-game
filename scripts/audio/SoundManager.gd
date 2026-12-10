@@ -74,6 +74,7 @@ var _last_played := {}                  # sfx name -> msec
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
 var _music_name := ""
+var _music_waiting := ""                 # Web: the track asked for before the music pack arrived (WebMusic)
 var _music_tween: Tween
 var _fades := {}                        # AudioStreamPlayer -> its fade-out Tween
 var _target_pitch := 1.0
@@ -219,7 +220,9 @@ func play_music(music_name: String) -> void:
 		_music_tween.kill()
 	_fade_out(old)
 	if stream == null:
+		_music_waiting = music_name if WebMusic.pending() else ""   # (Web: plays when the music pack is in)
 		return                                          # Missing track: just fade out the old one
+	_music_waiting = ""
 	MusicLog.heard(music_name)                          # (opens it in the Extras' MUSIC ROOM)
 	_set_loop(stream)
 	if _fades.has(nxt):
@@ -531,5 +534,18 @@ func _load(dir: String, file_name: String, exts: Array) -> AudioStream:
 			stream = load(path) as AudioStream
 			if stream != null:
 				break
+	if stream == null and dir == MUSIC_DIR and WebMusic.pending():
+		return null                                     # (Web: still downloading - don't remember it as missing)
 	_cache[key] = stream
 	return stream
+
+
+## WEB: the story / boss music pack has arrived (WebMusic) - start the track that is wanted right now.
+func music_pack_arrived() -> void:
+	for k: String in _cache.keys():
+		if _cache[k] == null:
+			_cache.erase(k)
+	if _music_waiting != "" and _music_waiting == _music_name:
+		var want := _music_waiting
+		_music_name = ""
+		play_music(want)

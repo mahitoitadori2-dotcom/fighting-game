@@ -78,20 +78,20 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~80 x 170)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_guard(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_guard(c, {"t": t, "pose": "idle"})
 
 
 ## Board tile / roster portrait of a weapon variant ("bow", "greatshield"...).
-static func draw_portrait_weapon(c: CanvasItem, t: float, w: String) -> void:
+static func draw_portrait_weapon(c: Variant, t: float, w: String) -> void:
 	draw_guard(c, {"t": t, "pose": "idle", "weapon": w})
 
 
-static func draw_guard(c: CanvasItem, s: Dictionary) -> void:
+static func draw_guard(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -157,12 +157,12 @@ static func draw_guard(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_line(Vector2(40, -80), Vector2(110, -80), Color(1, 1, 0.8, 0.5), 3.0)
 
 
-static func _draw_body(c: CanvasItem, chest: Vector2, head: Vector2, t: float, dead: bool) -> void:
+static func _draw_body(c: Variant, chest: Vector2, head: Vector2, t: float, dead: bool) -> void:
 	_draw_torso(c, chest)
 	_draw_helm(c, head, t, dead)
 
 
-static func _draw_torso(c: CanvasItem, chest: Vector2) -> void:
+static func _draw_torso(c: Variant, chest: Vector2) -> void:
 	var torso := PackedVector2Array([chest + Vector2(-22, -26), chest + Vector2(24, -26), chest + Vector2(20, 30), chest + Vector2(-20, 30)])
 	c.draw_polygon(torso, PackedColorArray([WHITE_HI, WHITE, WHITE_SHADE, WHITE_SHADE]))
 	FighterArt.outline(c, torso, 4.0)
@@ -175,7 +175,7 @@ static func _draw_torso(c: CanvasItem, chest: Vector2) -> void:
 
 
 ## Helm: smooth golden mask, glowing eye slit, white plume, halo.
-static func _draw_helm(c: CanvasItem, head: Vector2, t: float, dead: bool) -> void:
+static func _draw_helm(c: Variant, head: Vector2, t: float, dead: bool) -> void:
 	c.draw_colored_polygon(PackedVector2Array([head + Vector2(-16, -8), head + Vector2(-30, -22 + sin(t * 3.0) * 2.0), head + Vector2(-12, -18)]), WHITE)
 	FighterArt.ball(c, head, 16.0, GOLD, GOLD_SHADE, GOLD_HI)
 	if dead:

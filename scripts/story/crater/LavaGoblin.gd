@@ -33,9 +33,9 @@ func _attack(p: EnemyPattern) -> void:
 			melee(dmg(p), Vector2(160, -100), Vector2(34, -40), Vector2(60, 40), "goblin_poke")
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.goblin(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.goblin(c, {"t": t, "pose": "idle"})

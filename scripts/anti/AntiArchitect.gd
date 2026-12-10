@@ -35,7 +35,7 @@ func _ready() -> void:
 		cooldown_totals[id] = 1.0
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	AntiArchitectArt.draw(c, self)
 
 

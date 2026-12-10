@@ -598,7 +598,7 @@ static func enemy_script(id: String) -> Script:
 
 
 ## Draws an enemy's portrait (weapon variants included) at the canvas' current transform.
-static func draw_portrait(c: CanvasItem, id: String, t: float) -> void:
+static func draw_portrait(c: Variant, id: String, t: float) -> void:
 	if id.begins_with("figure_") or id.begins_with("spar_"):           # Jester / Joker (shadow or revealed)
 		PranksterArt.draw(c, "joker" if id.ends_with("joker") else "jester", {"t": t, "pose": "idle", "shadow": id.begins_with("figure_")})
 		return

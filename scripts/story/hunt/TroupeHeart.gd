@@ -140,14 +140,14 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("roar", -4.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["reach_k"] = _reach_k
 	s["reach"] = Vector2((_goal_x - global_position.x) * float(facing), 0.0)
 	HuntArt.troupe_heart(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	c.draw_set_transform(Vector2(0, 30), 0.0, Vector2(0.7, 0.7))
 	HuntArt.troupe_heart(c, {"t": t})
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -35,6 +35,14 @@ const PALETTES := {
 	"royal": ["ROYAL", Color(0.8, 0.62, 1.0), 100],
 	"shadow": ["SHADOW", Color(0.42, 0.40, 0.52), 120],
 }
+## AD PALETTES (2026-12-08, web only): not for sale - each OPTIONAL reward ad the player chooses to watch
+## unlocks the next one (WebAds). Cosmetic only, like the rest of the shop. id -> [name, colour]
+const AD_PALETTES := {
+	"neon": ["NEON", Color(0.55, 1.0, 0.92)],
+	"sunset": ["SUNSET", Color(1.0, 0.72, 0.50)],
+	"ocean": ["OCEAN", Color(0.52, 0.70, 1.0)],
+	"rose": ["ROSE", Color(1.0, 0.66, 0.86)],
+}
 
 static var marks := 0
 static var owned: Array = []
@@ -174,6 +182,33 @@ static func buy(id: String) -> bool:
 	return true
 
 
+## Shop or ad palette: [name, colour, ...], or [] if there is no such palette.
+static func palette_spec(id: String) -> Array:
+	if PALETTES.has(id):
+		return PALETTES[id]
+	return AD_PALETTES.get(id, [])
+
+
+## The next ad palette not owned yet ("" = all four are owned).
+static func next_ad_palette() -> String:
+	load_data()
+	for id: String in AD_PALETTES:
+		if not owned.has(id):
+			return id
+	return ""
+
+
+## A reward ad was watched to the end: the next ad palette is yours (and put on). Returns its id or "".
+static func ad_unlock() -> String:
+	var id := next_ad_palette()
+	if id == "":
+		return ""
+	owned.append(id)
+	equipped = id
+	save_data()
+	return id
+
+
 static func equip(id: String) -> void:
 	load_data()
 	equipped = id if owned.has(id) else ""
@@ -183,9 +218,10 @@ static func equip(id: String) -> void:
 ## The equipped palette on your Versus fighter (ArenaManager, human P1 only).
 static func apply_palette(f: Fighter) -> void:
 	load_data()
-	if f == null or equipped == "" or not PALETTES.has(equipped):
+	var spec := palette_spec(equipped)
+	if f == null or equipped == "" or spec.is_empty():
 		return
-	var col: Color = PALETTES[equipped][1]
+	var col: Color = spec[1]
 	if f.pixel_group != null:
 		f.pixel_group.modulate = col
 	else:

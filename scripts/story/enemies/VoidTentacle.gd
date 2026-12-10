@@ -86,17 +86,17 @@ func _update_visuals(delta: float) -> void:
 # ============================================================
 # ART (origin = where it comes out of the floor, ~60 x 200)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["squeeze"] = _squeeze_t > 0.0
 	draw_tentacle(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_tentacle(c, {"t": t, "pose": "idle"})
 
 
-static func draw_tentacle(c: CanvasItem, s: Dictionary) -> void:
+static func draw_tentacle(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

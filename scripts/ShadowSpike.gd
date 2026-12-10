@@ -111,7 +111,25 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	# Black spike with a purple rim, pointing along +X
-	draw_circle(Vector2(-6, 0), 10.0, Color(0.55, 0.25, 0.85, 0.25))
-	FighterArt.curved_spike(self, Vector2(-10, 0), Vector2(18, 0), 7.0, Color(0.30, 0.12, 0.45), Color(0.03, 0.01, 0.06), 0.2, 2.5)
+	_cv.draw_circle(Vector2(-6, 0), 10.0, Color(0.55, 0.25, 0.85, 0.25))
+	FighterArt.curved_spike(_cv, Vector2(-10, 0), Vector2(18, 0), 7.0, Color(0.30, 0.12, 0.45), Color(0.03, 0.01, 0.06), 0.2, 2.5)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

@@ -133,6 +133,19 @@ const PAWN_SHADE := Color(0.28, 0.14, 0.52)
 var _board: Control
 var _clip: Control                 # Cuts the scrolling content off at the board's edge
 var _cv: Control                   # The scrolling content (same coordinates as _board)
+## What the board / content code draws on: the Control itself, or a MeshCanvas recorder on web /
+## phones / FAST (GraphicsSettings.bake_art) - ~400 shapes became a few draw calls.
+var _pen_b: Variant
+var _pen_c: Variant
+var _keep_b: Array = []
+var _keep_c: Array = []
+
+
+func _baked(ci: CanvasItem, painter: Callable) -> Array:
+	if GraphicsSettings.bake_art():
+		return MeshCanvas.paint(ci, painter)
+	painter.call(ci)
+	return []
 var _scroll := 0.0                 # px the current Colosseum strip is scrolled to the left
 var _scroll_target := 0.0
 var _over := 0.0                   # Overscroll while dragging past an end (< 0 left, > 0 right)
@@ -208,7 +221,10 @@ func _build_ui() -> void:
 	_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_board.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_board)
-	_board.draw.connect(_draw_board)
+	_board.draw.connect(func() -> void: _keep_b = _baked(_board, func(c: Variant) -> void:
+		_pen_b = c
+		_draw_board()
+		_pen_b = _board))
 	_board.gui_input.connect(_on_board_input)
 	# Scrolling content: _clip (board-sized, clips) > _cv (screen-sized, same coords as _board)
 	_clip = Control.new()
@@ -218,7 +234,10 @@ func _build_ui() -> void:
 	_cv = Control.new()
 	_cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clip.add_child(_cv)
-	_cv.draw.connect(_draw_content)
+	_cv.draw.connect(func() -> void: _keep_c = _baked(_cv, func(c: Variant) -> void:
+		_pen_c = c
+		_draw_content()
+		_pen_c = _cv))
 
 	var top := VBoxContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -523,7 +542,10 @@ func _process(delta: float) -> void:
 	# second - the board's idle animations are slow (sweep 2026-11-14: the board ran at ~60 FPS).
 	_redraw_acc += delta
 	var moving := _dragging or _hop_t >= 0.0 or _land_t < 0.6 or absf(_scroll - _scroll_target) > 0.5 or absf(_over) > 0.5
-	var redraw := moving or _redraw_acc >= 1.0 / 30.0
+	# PHONES (2026-12-08): on FAST / POTATO the idle board redraws 12 times a second (it cost ~17 ms a redraw
+	# even on a PC, so 30 a second was every frame on a phone); scrolling / hops stay every frame.
+	var idle_hz := 30.0 if GraphicsSettings.bg_full() else 12.0
+	var redraw := moving or _redraw_acc >= 1.0 / idle_hz
 	if redraw:
 		_redraw_acc = 0.0
 		_cv.queue_redraw()
@@ -826,7 +848,7 @@ func _is_boss(n: int) -> bool:
 # ============================================================
 func _draw_board() -> void:
 	var r := _board_rect()
-	var c := _board
+	var c: Variant = _pen_b
 	# Wooden frame + painted board surface
 	var frame := FighterArt.rrect_points(r.grow(16.0), 22.0)
 	c.draw_colored_polygon(frame, WOOD)
@@ -877,7 +899,7 @@ func _board_colors() -> Array:
 ## spaces, the extension signs and the pawn. Only what is on screen is drawn.
 func _draw_content() -> void:
 	var r := _board_rect()
-	var c := _cv
+	var c: Variant = _pen_c
 	# Zone labels: one per run of levels in the same area, alternating top / bottom
 	_zone_labels(r)
 	# A GATE at the start of every part (its name on a banner)
@@ -930,7 +952,7 @@ func _ext_badge_pos(k: String) -> Vector2:
 ## BOSS EXTENSIONS: a small sign next to each boss space that has one ("BC" + arrow down / up),
 ## locked until that boss is beaten, with check marks for the cleared levels.
 func _ext_badges() -> void:
-	var c := _cv
+	var c: Variant = _pen_c
 	for k in StoryLevels.EXT_ORDER:
 		if not _visible_x(_space_pos(int(StoryLevels.EXTENSIONS[k]["parent"])).x):
 			continue
@@ -957,7 +979,7 @@ func _ext_badges() -> void:
 
 
 func _draw_scenery(r: Rect2) -> void:
-	var c := _board
+	var c: Variant = _pen_b
 	# Lava river across the wastes
 	var river := PackedVector2Array()
 	for i in 12:
@@ -991,7 +1013,7 @@ func _draw_scenery(r: Rect2) -> void:
 ## Colosseum 2 page: the elevator shaft (bottom left), the white city of the Enlightened
 ## (top), the sewer pipes (bottom middle) and the magma temple of Blasphemy (right).
 func _draw_scenery_2(r: Rect2) -> void:
-	var c := _board
+	var c: Variant = _pen_b
 	# Elevator shaft rising out of a lava glow
 	var sx := r.position.x + r.size.x * 0.10
 	c.draw_rect(Rect2(sx - 34.0, r.position.y + r.size.y * 0.25, 68.0, r.size.y * 0.75), Color(0.12, 0.12, 0.15, 0.8))
@@ -1027,7 +1049,7 @@ func _draw_scenery_2(r: Rect2) -> void:
 
 ## Colosseum 3+ pages: a few landmark doodles per page.
 func _draw_scenery_n(r: Rect2) -> void:
-	var c := _board
+	var c: Variant = _pen_b
 	if _page == 3:
 		# Burning throne (bottom left)
 		var th := r.position + Vector2(r.size.x * 0.12, r.size.y * 0.62)
@@ -1275,7 +1297,7 @@ func _zone_labels(r: Rect2) -> void:
 		var col: Color = MAP_TILE.get(String(run[3]), Color(0.8, 0.7, 0.6))
 		col = col.lightened(0.55)
 		col.a = 0.9
-		FighterArt.label(_cv, Vector2(x, y), String(run[0]), 18, col)
+		FighterArt.label(_pen_c, Vector2(x, y), String(run[0]), 18, col)
 
 
 func _road(a: Vector2, b: Vector2, lit: bool, alpha: float = 1.0) -> void:
@@ -1288,8 +1310,8 @@ func _road(a: Vector2, b: Vector2, lit: bool, alpha: float = 1.0) -> void:
 
 
 func c_dot(p: Vector2, lit: bool, alpha: float) -> void:
-	_cv.draw_circle(p, 6.0, Color(0, 0, 0, 0.8 * alpha))
-	_cv.draw_circle(p, 4.0, Color(GOLD.r, GOLD.g, GOLD.b, alpha) if lit else Color(0.55, 0.45, 0.4, alpha))
+	_pen_c.draw_circle(p, 6.0, Color(0, 0, 0, 0.8 * alpha))
+	_pen_c.draw_circle(p, 4.0, Color(GOLD.r, GOLD.g, GOLD.b, alpha) if lit else Color(0.55, 0.45, 0.4, alpha))
 
 
 ## The OPEN-WORLD level (DemiLand) is a RECTANGLE on the board: a little map of the land.
@@ -1299,7 +1321,7 @@ func _world_rect(n: int) -> Rect2:
 
 
 func _world_space(n: int) -> void:
-	var c := _cv
+	var c: Variant = _pen_c
 	var r := _world_rect(n)
 	var unlocked := n <= StoryProgress.unlocked_level
 	var cleared := StoryProgress.level_cleared(n)
@@ -1351,7 +1373,7 @@ func _space(n: int) -> void:
 	if StoryLevels.is_open_world(n):
 		_world_space(n)
 		return
-	var c := _cv
+	var c: Variant = _pen_c
 	var p := _space_pos(n)
 	var boss := _is_boss(n)
 	var s := BOSS_TILE if boss else TILE
@@ -1434,7 +1456,7 @@ func _final_page() -> bool:
 ## The GATE at the start of part p: two stone posts, a lintel and a banner with the part's
 ## name. Locked parts get a dark, chained gate.
 func _gate(p: int) -> void:
-	var c := _cv
+	var c: Variant = _pen_c
 	var r := _board_rect()
 	var x := _to_board(Vector2(_gate_x(p), 0.0)).x
 	if not _visible_x(x, 160.0):
@@ -1467,7 +1489,7 @@ func _gate(p: int) -> void:
 
 
 func _lock(p: Vector2) -> void:
-	var c := _cv
+	var c: Variant = _pen_c
 	c.draw_arc(p + Vector2(0, -8), 10.0, PI, TAU, 12, Color(0, 0, 0), 6.0)
 	c.draw_arc(p + Vector2(0, -8), 10.0, PI, TAU, 12, Color(0.6, 0.6, 0.6), 3.0)
 	var body := FighterArt.rrect_points(Rect2(p.x - 14, p.y - 8, 28, 22), 4.0)
@@ -1478,7 +1500,7 @@ func _lock(p: Vector2) -> void:
 
 ## Classic board-game pawn in the Warrior's purple, with a little void mask.
 func _pawn(p: Vector2) -> void:
-	var c := _cv
+	var c: Variant = _pen_c
 	var squash := 1.0
 	if _land_t < 0.25:
 		squash = 1.0 - 0.25 * sin(_land_t / 0.25 * PI)

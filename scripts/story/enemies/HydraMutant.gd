@@ -62,15 +62,15 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~140 x 190)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_hydra(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_hydra(c, {"t": t, "pose": "idle"})
 
 
-static func draw_hydra(c: CanvasItem, s: Dictionary) -> void:
+static func draw_hydra(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

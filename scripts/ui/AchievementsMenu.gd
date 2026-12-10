@@ -94,25 +94,43 @@ func _build() -> void:
 	ic.add_child(_info_state)
 
 
+## FASTER OPEN (2026-12-09): ~300 cards were built in ONE frame (0.7 s on a phone before the screen
+## showed). Now the first BATCH appears at once and the rest are added a batch per frame; the styles
+## are shared instead of two new ones per card.
+const BATCH := 24
+var _fill_id := 0
+
+
 func _fill() -> void:
 	for ch in _grid.get_children():
 		ch.queue_free()
 	_hovered = null
+	_fill_id += 1
+	var my_id := _fill_id
 	var first: Button = null
+	var none := StyleBoxEmpty.new()
+	var ring := UiStyle.box(Color(0, 0, 0, 0), UiStyle.ACCENT_BLUE, 4, 18, 0.0)
+	ring.draw_center = false
+	ring.shadow_size = 0
+	var made := 0
 	for d in Achievements.defs():
 		if _filter != "" and String(d["cat"]) != _filter:
 			continue
+		if made > 0 and made % BATCH == 0:
+			if first != null and made == BATCH:
+				UiStyle.focus_later(first)
+				_refresh_header()
+			await get_tree().process_frame
+			if my_id != _fill_id or not is_inside_tree():
+				return                                       # A new tab was picked / the menu closed
+		made += 1
 		var got := Achievements.is_unlocked(String(d["id"]))
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(CARD, CARD)
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var none := StyleBoxEmpty.new()
 		for st in ["normal", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(st, none)
-		var ring := UiStyle.box(Color(0, 0, 0, 0), UiStyle.ACCENT_BLUE, 4, 18, 0.0)
-		ring.draw_center = false
-		ring.shadow_size = 0
 		b.add_theme_stylebox_override("hover", ring)
 		b.add_theme_stylebox_override("focus", ring)
 		var card := AchievementCard.new()
@@ -130,7 +148,7 @@ func _fill() -> void:
 		_grid.add_child(b)
 		if first == null:
 			first = b
-	if first != null:
+	if first != null and made <= BATCH:
 		UiStyle.focus_later(first)
 	_refresh_header()
 

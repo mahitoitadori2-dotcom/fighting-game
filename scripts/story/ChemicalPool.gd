@@ -146,7 +146,7 @@ func _recycle() -> void:
 	OptimizationManager.release(self)
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var k := clampf(_age / FADE_IN, 0.0, 1.0) * (1.0 - clampf((_age - (lifetime - FADE_OUT)) / FADE_OUT, 0.0, 1.0))
 	if k <= 0.0:
 		return
@@ -155,24 +155,24 @@ func _draw() -> void:
 	var dark := LAVA_DARK if lava else (VOID_DARK if void_goo else GREEN_DARK)
 	var hi := LAVA_HI if lava else (VOID_HI if void_goo else GREEN_HI)
 	# Glow + puddle
-	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, hw * 1.15, Color(main.r, main.g, main.b, (0.3 if lava else 0.18) * k))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.22))
+	_cv.draw_circle(Vector2.ZERO, hw * 1.15, Color(main.r, main.g, main.b, (0.3 if lava else 0.18) * k))
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var pts := PackedVector2Array()
 	for i in 18:
 		var a := TAU * float(i) / 18.0
 		var wob := 1.0 + 0.08 * sin(float(i) * 2.3 + _age * 3.0)
 		pts.append(Vector2(cos(a) * hw * wob, -3.0 + sin(a) * 9.0 * wob))
-	draw_colored_polygon(pts, Color(dark.r, dark.g, dark.b, 0.9 * k))
+	_cv.draw_colored_polygon(pts, Color(dark.r, dark.g, dark.b, 0.9 * k))
 	var inner := PackedVector2Array()
 	for p in pts:
 		inner.append(p * 0.72 + Vector2(0, -1))
-	draw_colored_polygon(inner, Color(main.r, main.g, main.b, 0.9 * k))
+	_cv.draw_colored_polygon(inner, Color(main.r, main.g, main.b, 0.9 * k))
 	if lava:                                        # Bright molten core
 		var core := PackedVector2Array()
 		for p in pts:
 			core.append(p * 0.4 + Vector2(0, -1))
-		draw_colored_polygon(core, Color(hi.r, hi.g, hi.b, 0.8 * k))
+		_cv.draw_colored_polygon(core, Color(hi.r, hi.g, hi.b, 0.8 * k))
 	# Bubbles popping
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed
@@ -180,10 +180,28 @@ func _draw() -> void:
 		var bx := rng.randf_range(-hw * 0.7, hw * 0.7)
 		var ph := fmod(_age * rng.randf_range(0.8, 1.6) + rng.randf(), 1.0)
 		var br := 2.0 + ph * 4.0
-		draw_arc(Vector2(bx, -4.0 - ph * 10.0), br, 0.0, TAU, 10, Color(hi.r, hi.g, hi.b, (1.0 - ph) * k), 1.5)
+		_cv.draw_arc(Vector2(bx, -4.0 - ph * 10.0), br, 0.0, TAU, 10, Color(hi.r, hi.g, hi.b, (1.0 - ph) * k), 1.5)
 	# Rising fumes (lava: embers)
 	for i in 3:
 		var fx := -hw * 0.5 + float(i) * hw * 0.5
 		var fy := -12.0 - fmod(_age * 20.0 + float(i) * 13.0, 40.0)
 		var fume := Color(1.0, 0.6, 0.2, 0.5 * k) if lava else Color(0.6, 1.0, 0.3, 0.12 * k)
-		draw_circle(Vector2(fx + sin(_age * 2.0 + float(i)) * 6.0, fy), 2.5 if lava else 5.0, fume)
+		_cv.draw_circle(Vector2(fx + sin(_age * 2.0 + float(i)) * 6.0, fy), 2.5 if lava else 5.0, fume)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

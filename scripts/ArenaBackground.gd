@@ -70,12 +70,15 @@ func static_mesh(kind: String) -> ArrayMesh:
 class Layer extends Node2D:
 	var bg: ArenaBackground
 	var kind := ""
+	var _keep: Array = []
 
 	func _draw() -> void:
 		if kind in bg._static_kinds:
 			var m := bg.static_mesh(kind)              # Static layer: ONE baked mesh = one draw call
 			if m != null:
 				draw_mesh(m, null)
+		elif GraphicsSettings.bake_art():          # Moving layer: recorded into one mesh per redraw
+			_keep = MeshCanvas.paint(self, func(c: Variant) -> void: bg.paint_layer(c, kind))
 		else:
 			bg.paint_layer(self, kind)
 

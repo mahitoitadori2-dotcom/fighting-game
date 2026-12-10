@@ -9,7 +9,7 @@ const BLACK := Color(0, 0, 0)
 
 
 ## Two walking legs (far leg darker). hip_y < 0, feet end on y = 0.
-static func legs(c: CanvasItem, s: Dictionary, hip_y: float, spread: float, w: float,
+static func legs(c: Variant, s: Dictionary, hip_y: float, spread: float, w: float,
 		col: Color, shade: Color, hi: Color, shoe: Color, shoe_len: float = 14.0) -> void:
 	var stride := 0.0
 	if s.get("moving", false) and s.get("floor", true):
@@ -29,7 +29,7 @@ static func legs(c: CanvasItem, s: Dictionary, hip_y: float, spread: float, w: f
 		FighterArt.outline(c, sh, 3.0)
 
 
-static func arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, w: float, col: Color, shade: Color, hi: Color,
+static func arm(c: Variant, shoulder: Vector2, hand: Vector2, w: float, col: Color, shade: Color, hi: Color,
 		hand_col: Color, hand_r: float = 6.5) -> void:
 	var elbow := shoulder.lerp(hand, 0.5) + Vector2(-3, 4)
 	FighterArt.limb(c, shoulder, elbow, w, col, shade, hi)
@@ -37,7 +37,7 @@ static func arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, w: float, col: 
 	FighterArt.ball(c, hand, hand_r, hand_col, hand_col.darkened(0.3), hand_col.lightened(0.3))
 
 
-static func eye(c: CanvasItem, p: Vector2, r: float, iris: Color, look: Vector2 = Vector2(0.8, 0.2)) -> void:
+static func eye(c: Variant, p: Vector2, r: float, iris: Color, look: Vector2 = Vector2(0.8, 0.2)) -> void:
 	c.draw_circle(p, r + 1.2, BLACK)
 	c.draw_circle(p, r, Color.WHITE)
 	c.draw_circle(p + look, r * 0.6, iris)
@@ -53,7 +53,7 @@ static func star_points(center: Vector2, r: float, n: int = 5, inner: float = 0.
 	return pts
 
 
-static func star(c: CanvasItem, center: Vector2, r: float, col: Color, outline_w: float = 2.5) -> void:
+static func star(c: Variant, center: Vector2, r: float, col: Color, outline_w: float = 2.5) -> void:
 	var pts := star_points(center, r)
 	c.draw_colored_polygon(pts, col)
 	FighterArt.outline(c, pts, outline_w)
@@ -67,7 +67,7 @@ static func ellipse_points(center: Vector2, rx: float, ry: float, n: int = 24) -
 	return pts
 
 
-static func ellipse(c: CanvasItem, center: Vector2, rx: float, ry: float, col: Color, outline_w: float = 4.0) -> void:
+static func ellipse(c: Variant, center: Vector2, rx: float, ry: float, col: Color, outline_w: float = 4.0) -> void:
 	var pts := ellipse_points(center, rx, ry)
 	c.draw_colored_polygon(pts, col)
 	if outline_w > 0.0:
@@ -75,14 +75,14 @@ static func ellipse(c: CanvasItem, center: Vector2, rx: float, ry: float, col: C
 
 
 ## Soft pulsing glow (enraged aura, holy light...).
-static func aura(c: CanvasItem, center: Vector2, r: float, col: Color, t: float) -> void:
+static func aura(c: Variant, center: Vector2, r: float, col: Color, t: float) -> void:
 	var p := 0.5 + 0.5 * sin(t * 8.0)
 	c.draw_circle(center, r + 5.0 * p, Color(col.r, col.g, col.b, 0.14 + 0.08 * p))
 	c.draw_circle(center, r * 0.7, Color(col.r, col.g, col.b, 0.1))
 
 
 ## Swirly K.O. eye.
-static func ko_eye(c: CanvasItem, p: Vector2, r: float, t: float) -> void:
+static func ko_eye(c: Variant, p: Vector2, r: float, t: float) -> void:
 	c.draw_circle(p, r + 1.0, BLACK)
 	c.draw_circle(p, r, Color.WHITE)
 	var pts := PackedVector2Array()

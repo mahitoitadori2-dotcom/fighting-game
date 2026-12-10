@@ -40,15 +40,15 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("whoosh", -6.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_trader(c, art_state(), mask)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_trader(c, {"t": t}, "square")
 
 
-static func draw_trader(c: CanvasItem, s: Dictionary, p_mask: String) -> void:
+static func draw_trader(c: Variant, s: Dictionary, p_mask: String) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var arm_f := 0.0

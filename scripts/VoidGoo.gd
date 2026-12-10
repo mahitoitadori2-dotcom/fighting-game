@@ -75,7 +75,7 @@ func _tick(f: Fighter, delta: float) -> void:
 	CombatManager.apply_hit(h, f)
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var a := 1.0
 	if _age > duration - 1.0:
 		a = clampf(duration - _age, 0.0, 1.0)          # Fade out in the last second
@@ -95,9 +95,27 @@ func _draw() -> void:
 		var k := clampf(-p.y / height, 0.0, 1.0)
 		cols.append(Color(0.02, 0.0, 0.04, 0.97 * a).lerp(Color(0.34, 0.14, 0.48, 0.95 * a), k))
 	if w > 2.0:
-		draw_polygon(pts, cols)
-	draw_polyline(FighterArt.wobble(pts.slice(1, n + 2), Vector2(0, 0), 1.2), Color(0.6, 0.32, 0.85, a), 3.0, FighterArt.AA)
+		_cv.draw_polygon(pts, cols)
+	_cv.draw_polyline(FighterArt.wobble(pts.slice(1, n + 2), Vector2(0, 0), 1.2), Color(0.6, 0.32, 0.85, a), 3.0, FighterArt.AA)
 	for i in 5:
 		var bx := sin(float(i) * 2.3 + _age * 0.7) * w * 0.8
 		var by := -height * (0.25 + 0.55 * fmod(_age * 0.6 + float(i) * 0.37, 1.0))
-		draw_circle(Vector2(bx, by), 3.0 + float(i % 3), Color(0.55, 0.3, 0.8, 0.8 * a))
+		_cv.draw_circle(Vector2(bx, by), 3.0 + float(i % 3), Color(0.55, 0.3, 0.8, 0.8 * a))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

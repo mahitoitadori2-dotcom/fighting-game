@@ -125,15 +125,15 @@ func _on_hit_landed(victim: Fighter, hit: HitData, result: String) -> void:
 # ============================================================
 # ART  (facing right, origin = feet, about 110 x 95)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_frog(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_frog(c, {"t": t, "pose": "idle"})
 
 
-static func draw_frog(c: CanvasItem, s: Dictionary) -> void:
+static func draw_frog(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

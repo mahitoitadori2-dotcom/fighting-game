@@ -48,7 +48,7 @@ func _ready() -> void:
 	damaged.connect(_on_damaged)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	FireLordArt.draw(c, self)
 
 

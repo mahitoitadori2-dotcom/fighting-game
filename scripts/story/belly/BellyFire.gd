@@ -197,19 +197,28 @@ class Campfire extends Node2D:
 		if GraphicsSettings.bg_should_redraw():
 			queue_redraw()
 
+	var _keep: Array = []
+
 	func _draw() -> void:
+		if GraphicsSettings.bake_art():
+			_keep = MeshCanvas.paint(self, _paint)
+		else:
+			_keep = []
+			_paint(self)
+
+	func _paint(c: Variant) -> void:
 		var fl := 1.0 + 0.08 * sin(_t * 13.0) + 0.05 * sin(_t * 7.3)
-		draw_circle(Vector2(0, -20), 220.0 * fl, Color(1.0, 0.5, 0.15, 0.07))
-		draw_circle(Vector2(0, -20), 110.0 * fl, Color(1.0, 0.6, 0.2, 0.10))
+		c.draw_circle(Vector2(0, -20), 220.0 * fl, Color(1.0, 0.5, 0.15, 0.07))
+		c.draw_circle(Vector2(0, -20), 110.0 * fl, Color(1.0, 0.6, 0.2, 0.10))
 		for i in 7:                                                   # Stones around it
 			var a := PI + float(i) / 6.0 * PI
-			draw_circle(Vector2(cos(a) * 44.0, 4.0 + sin(a) * 6.0), 9.0, Color(0.25, 0.24, 0.22))
-		draw_line(Vector2(-34, 0), Vector2(30, -12), Color(0.30, 0.18, 0.08), 9.0)
-		draw_line(Vector2(-30, -12), Vector2(34, 0), Color(0.26, 0.15, 0.07), 9.0)
+			c.draw_circle(Vector2(cos(a) * 44.0, 4.0 + sin(a) * 6.0), 9.0, Color(0.25, 0.24, 0.22))
+		c.draw_line(Vector2(-34, 0), Vector2(30, -12), Color(0.30, 0.18, 0.08), 9.0)
+		c.draw_line(Vector2(-30, -12), Vector2(34, 0), Color(0.26, 0.15, 0.07), 9.0)
 		var w := 5.0 * sin(_t * 11.0)
 		var s := 34.0 * fl
-		draw_colored_polygon(PackedVector2Array([Vector2(-s, -4), Vector2(-s * 0.5 + w, -s * 1.5), Vector2(w, -s * 2.4), Vector2(s * 0.5 + w, -s * 1.4), Vector2(s, -4)]), Color(1.0, 0.45, 0.10))
-		draw_colored_polygon(PackedVector2Array([Vector2(-s * 0.5, -4), Vector2(w * 0.5, -s * 1.5), Vector2(s * 0.5, -4)]), Color(1.0, 0.85, 0.35))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-s, -4), Vector2(-s * 0.5 + w, -s * 1.5), Vector2(w, -s * 2.4), Vector2(s * 0.5 + w, -s * 1.4), Vector2(s, -4)]), Color(1.0, 0.45, 0.10))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-s * 0.5, -4), Vector2(w * 0.5, -s * 1.5), Vector2(s * 0.5, -4)]), Color(1.0, 0.85, 0.35))
 		for i in 4:                                                   # Sparks rising
 			var k := fmod(_t * 0.8 + float(i) * 0.25, 1.0)
-			draw_circle(Vector2(sin(_t * 3.0 + float(i) * 2.0) * 16.0, -40.0 - k * 120.0), 2.5 * (1.0 - k), Color(1.0, 0.8, 0.3, 1.0 - k))
+			c.draw_circle(Vector2(sin(_t * 3.0 + float(i) * 2.0) * 16.0, -40.0 - k * 120.0), 2.5 * (1.0 - k), Color(1.0, 0.8, 0.3, 1.0 - k))

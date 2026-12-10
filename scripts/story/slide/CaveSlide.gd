@@ -785,7 +785,7 @@ func _run(delta: float) -> void:
 # ============================================================
 # DRAWING
 # ============================================================
-func _draw() -> void:
+func _paint_all() -> void:
 	var vs := get_viewport_rect().size
 	var shake := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * QoL.shake_mult()
 	var cam := _cam + shake
@@ -794,7 +794,7 @@ func _draw() -> void:
 	var glow: Color = _cfg["glow"]
 	# Background (screen space): dark gradient + far rock columns (parallax)
 	for i in 8:                                              # Soft gradient (no hard line)
-		draw_rect(Rect2(0, vs.y * float(i) / 8.0, vs.x, vs.y / 8.0 + 1.0), (sky[0] as Color).lerp(sky[1], float(i) / 7.0))
+		_cv.draw_rect(Rect2(0, vs.y * float(i) / 8.0, vs.x, vs.y / 8.0 + 1.0), (sky[0] as Color).lerp(sky[1], float(i) / 7.0))
 	if road:
 		_draw_road(vs, cam)
 		return
@@ -802,18 +802,18 @@ func _draw() -> void:
 	for i in 6:
 		var bx := float(i) * 420.0 - par
 		var top := vs.y * (0.10 + 0.08 * sin(float(i) * 1.7 + floor(cam.x * 0.25 / 420.0)))
-		draw_colored_polygon(PackedVector2Array([Vector2(bx, -10), Vector2(bx + 150, -10), Vector2(bx + 110, top + 160), Vector2(bx + 70, top + 230), Vector2(bx + 40, top + 150)]), sky[1].darkened(0.4))
-		draw_colored_polygon(PackedVector2Array([Vector2(bx + 200, vs.y + 10), Vector2(bx + 260, vs.y * 0.62), Vector2(bx + 300, vs.y * 0.70), Vector2(bx + 360, vs.y + 10)]), sky[0].lightened(0.06))
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(bx, -10), Vector2(bx + 150, -10), Vector2(bx + 110, top + 160), Vector2(bx + 70, top + 230), Vector2(bx + 40, top + 150)]), sky[1].darkened(0.4))
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(bx + 200, vs.y + 10), Vector2(bx + 260, vs.y * 0.62), Vector2(bx + 300, vs.y * 0.70), Vector2(bx + 360, vs.y + 10)]), sky[0].lightened(0.06))
 	# Glowing crystals / worms in the far wall
 	var par2 := fmod(cam.x * 0.5, 300.0)
 	for i in 8:
 		var gx := float(i) * 300.0 - par2 + 80.0
 		var gy := vs.y * (0.2 + 0.5 * fmod(float(i) * 0.37 + floor(cam.x * 0.5 / 300.0) * 0.21, 1.0))
 		var a := 0.35 + 0.25 * sin(_t * 2.0 + float(i))
-		draw_circle(Vector2(gx, gy), 10.0, Color(glow.r, glow.g, glow.b, a * 0.35))
-		draw_circle(Vector2(gx, gy), 3.5, Color(glow.r, glow.g, glow.b, a))
+		_cv.draw_circle(Vector2(gx, gy), 10.0, Color(glow.r, glow.g, glow.b, a * 0.35))
+		_cv.draw_circle(Vector2(gx, gy), 3.5, Color(glow.r, glow.g, glow.b, a))
 	# The world (tunnel)
-	draw_set_transform(-cam, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(-cam, 0.0, Vector2.ONE)
 	var x0 := cam.x - 60.0
 	var x1 := cam.x + vs.x + 60.0
 	_draw_rock_bands(x0, x1, rock, glow, vs)
@@ -826,11 +826,11 @@ func _draw() -> void:
 		_draw_crystal(float(_checks[i]), i <= _check_i, glow)
 	_draw_exit()
 	for d in _dust:
-		draw_circle(d[0], 3.0, Color(glow.r, glow.g, glow.b, clampf(float(d[2]) * 2.0, 0.0, 1.0)))
+		_cv.draw_circle(d[0], 3.0, Color(glow.r, glow.g, glow.b, clampf(float(d[2]) * 2.0, 0.0, 1.0)))
 	_draw_hero()
 	if run:
 		_draw_hunters(x0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## THE ROAD TO PEACE: the storm all around, Orbis Terrarum glowing above, the bridge of light.
@@ -840,10 +840,10 @@ func _draw_road(vs: Vector2, cam: Vector2) -> void:
 	# Orbis Terrarum: an island in the sky, top right, closer the further you run
 	var ip := Vector2(vs.x * 0.78, vs.y * (0.22 - 0.06 * prog))
 	var isz := 70.0 + 170.0 * prog
-	draw_circle(ip, isz * 1.6, Color(1.0, 0.95, 0.75, 0.10 + 0.08 * prog))
-	draw_colored_polygon(PackedVector2Array([ip + Vector2(-isz, 0), ip + Vector2(isz, 0), ip + Vector2(isz * 0.3, isz * 0.7), ip + Vector2(-isz * 0.4, isz * 0.6)]), Color(0.36, 0.28, 0.24))
-	draw_colored_polygon(EnemyArt.ellipse_points(ip + Vector2(0, -isz * 0.08), isz, isz * 0.22, 18), Color(0.38, 0.65, 0.34))
-	draw_rect(Rect2(ip + Vector2(-isz * 0.12, -isz * 0.42), Vector2(isz * 0.24, isz * 0.34)), Color(0.55, 0.42, 0.28))   # The hut
+	_cv.draw_circle(ip, isz * 1.6, Color(1.0, 0.95, 0.75, 0.10 + 0.08 * prog))
+	_cv.draw_colored_polygon(PackedVector2Array([ip + Vector2(-isz, 0), ip + Vector2(isz, 0), ip + Vector2(isz * 0.3, isz * 0.7), ip + Vector2(-isz * 0.4, isz * 0.6)]), Color(0.36, 0.28, 0.24))
+	_cv.draw_colored_polygon(EnemyArt.ellipse_points(ip + Vector2(0, -isz * 0.08), isz, isz * 0.22, 18), Color(0.38, 0.65, 0.34))
+	_cv.draw_rect(Rect2(ip + Vector2(-isz * 0.12, -isz * 0.42), Vector2(isz * 0.24, isz * 0.34)), Color(0.55, 0.42, 0.28))   # The hut
 	# Storm clouds (two parallax layers) + lightning
 	for layer in 2:
 		var spd := 0.15 + 0.2 * float(layer)
@@ -851,15 +851,15 @@ func _draw_road(vs: Vector2, cam: Vector2) -> void:
 		for i in 8:
 			var cx := float(i) * 260.0 - par
 			var cy := vs.y * (0.08 + 0.75 * float(layer)) + 30.0 * sin(float(i) * 1.7 + floor(cam.x * spd / 260.0))
-			draw_circle(Vector2(cx, cy), 120.0 + 30.0 * float(layer), Color(0.14, 0.15, 0.24, 0.75 - 0.15 * float(layer)))
+			_cv.draw_circle(Vector2(cx, cy), 120.0 + 30.0 * float(layer), Color(0.14, 0.15, 0.24, 0.75 - 0.15 * float(layer)))
 	# The STORM ITSELF (its true shape) drifting through the clouds, watching you run
-	StormArt.draw(self, Vector2(vs.x * 0.30 - fmod(cam.x * 0.02, vs.x * 0.6), vs.y * 0.24), 0.55, _t, 0.55)
+	StormArt.draw(_cv, Vector2(vs.x * 0.30 - fmod(cam.x * 0.02, vs.x * 0.6), vs.y * 0.24), 0.55, _t, 0.55)
 	if fmod(_t * 1.3, 3.0) < 0.12:
 		var lx := vs.x * fmod(_t * 0.37, 1.0)
-		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.8, 0.85, 1.0, 0.10))
-		draw_polyline(PackedVector2Array([Vector2(lx, 0), Vector2(lx + 30, vs.y * 0.15), Vector2(lx - 10, vs.y * 0.3), Vector2(lx + 25, vs.y * 0.45)]), Color(0.9, 0.95, 1.0), 3.0)
+		_cv.draw_rect(Rect2(Vector2.ZERO, vs), Color(0.8, 0.85, 1.0, 0.10))
+		_cv.draw_polyline(PackedVector2Array([Vector2(lx, 0), Vector2(lx + 30, vs.y * 0.15), Vector2(lx - 10, vs.y * 0.3), Vector2(lx + 25, vs.y * 0.45)]), Color(0.9, 0.95, 1.0), 3.0)
 	# The world: the bridge
-	draw_set_transform(-cam, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(-cam, 0.0, Vector2.ONE)
 	var x0 := cam.x - 60.0
 	var x1 := cam.x + vs.x + 60.0
 	# The deck, in pieces between the broken gaps (level 80)
@@ -887,20 +887,20 @@ func _draw_road(vs: Vector2, cam: Vector2) -> void:
 		var deck := top.duplicate()
 		for i in range(top.size() - 1, -1, -1):
 			deck.append(top[i] + Vector2(0, 34))
-		draw_colored_polygon(deck, Color(0.92, 0.84, 0.58))
-		draw_polyline(top, Color(1.0, 0.98, 0.85), 4.0)
+		_cv.draw_colored_polygon(deck, Color(0.92, 0.84, 0.58))
+		_cv.draw_polyline(top, Color(1.0, 0.98, 0.85), 4.0)
 	for cc in cuts:                                             # Planks falling into the Storm below
 		for k in 3:
 			var fx := float(cc[0]) + (float(cc[1]) - float(cc[0])) * (0.25 + 0.25 * float(k))
 			var fy := floor_y(fx) + 60.0 + fmod(_t * 120.0 + float(k) * 70.0, 300.0)
-			draw_line(Vector2(fx - 18, fy), Vector2(fx + 18, fy + 6), Color(0.80, 0.70, 0.45, 0.8), 6.0)
+			_cv.draw_line(Vector2(fx - 18, fy), Vector2(fx + 18, fy + 6), Color(0.80, 0.70, 0.45, 0.8), 6.0)
 	var bx := floorf(x0 / 90.0) * 90.0                         # Planks + glowing posts of the rail
 	while bx < x1:
 		var fy := floor_y(bx)
-		draw_line(Vector2(bx, fy + 2), Vector2(bx, fy + 32), Color(0.70, 0.60, 0.38), 3.0)
+		_cv.draw_line(Vector2(bx, fy + 2), Vector2(bx, fy + 32), Color(0.70, 0.60, 0.38), 3.0)
 		if int(bx / 90.0) % 4 == 0:
-			draw_line(Vector2(bx, fy), Vector2(bx, fy - 46), Color(0.85, 0.75, 0.48), 5.0)
-			draw_circle(Vector2(bx, fy - 50), 6.0, Color(1.0, 0.95, 0.7, 0.8))
+			_cv.draw_line(Vector2(bx, fy), Vector2(bx, fy - 46), Color(0.85, 0.75, 0.48), 5.0)
+			_cv.draw_circle(Vector2(bx, fy - 50), 6.0, Color(1.0, 0.95, 0.7, 0.8))
 		bx += 90.0
 	for i in _checks.size():
 		_draw_crystal(float(_checks[i]), i <= _check_i, glow)
@@ -913,42 +913,42 @@ func _draw_road(vs: Vector2, cam: Vector2) -> void:
 			continue
 		_draw_particle(p, Vector2(ppx, floor_y(ppx) - _part_h(p)))
 	for d in _dust:
-		draw_circle(d[0], 3.0, Color(0.85, 0.92, 1.0, clampf(float(d[2]) * 2.0, 0.0, 1.0)))
+		_cv.draw_circle(d[0], 3.0, Color(0.85, 0.92, 1.0, clampf(float(d[2]) * 2.0, 0.0, 1.0)))
 	if partner != "" and _started:                           # The other hero, running right behind you
 		_partner_h = lerpf(_partner_h, maxf(h, 0.0), minf(get_process_delta_time() * 7.0, 1.0))
 		var qx := px - 150.0
 		var qp := Vector2(qx, floor_y(qx) - _partner_h - absf(sin(_t * 13.0 + 1.0)) * 6.0)
 		var lean := atan(ROAD_SLOPE if _down else -ROAD_SLOPE) + 0.1
-		draw_set_transform(qp - _cam, lean, Vector2(0.9, 0.9))
+		_cv.draw_set_transform(qp - _cam, lean, Vector2(0.9, 0.9))
 		StoryLevels.hero_art(partner).call("draw_portrait", self, _t * 0.3)
 		if partner == "architect":                           # The Architect's bridge sword
 			_draw_road_sword(Vector2(18, -62), -0.9)
-		draw_set_transform(-_cam, 0.0, Vector2.ONE)
+		_cv.draw_set_transform(-_cam, 0.0, Vector2.ONE)
 		if _trainer_runs:                                    # Level 80: the Trainer, right behind them
 			var tx := px - 290.0
 			var tp := Vector2(tx, floor_y(tx) - _partner_h - absf(sin(_t * 12.0 + 2.0)) * 6.0)
-			draw_set_transform(tp - _cam, lean, Vector2(0.9, 0.9))
-			OrbisArt.trainer(self, _t, "upset")
-			draw_set_transform(-_cam, 0.0, Vector2.ONE)
+			_cv.draw_set_transform(tp - _cam, lean, Vector2(0.9, 0.9))
+			OrbisArt.trainer(_cv, _t, "upset")
+			_cv.draw_set_transform(-_cam, 0.0, Vector2.ONE)
 	_draw_hero()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_particle(p: Dictionary, c: Vector2) -> void:
 	if p["kind"] == "orb":                                       # A rolling ball of storm
-		draw_circle(c, 34.0, Color(0.5, 0.6, 1.0, 0.15))
-		draw_circle(c, 24.0, Color(0, 0, 0))
-		draw_circle(c, 21.0, Color(0.20, 0.22, 0.34))
+		_cv.draw_circle(c, 34.0, Color(0.5, 0.6, 1.0, 0.15))
+		_cv.draw_circle(c, 24.0, Color(0, 0, 0))
+		_cv.draw_circle(c, 21.0, Color(0.20, 0.22, 0.34))
 		var a := -_t * 8.0
 		for k in 3:
 			var q := c + Vector2.from_angle(a + float(k) * 2.1) * 12.0
-			draw_line(c, q, Color(0.8, 0.9, 1.0, 0.8), 2.0)
+			_cv.draw_line(c, q, Color(0.8, 0.9, 1.0, 0.8), 2.0)
 	else:                                                        # A shard of lightning flying at you
-		draw_circle(c, 26.0, Color(0.7, 0.85, 1.0, 0.18))
+		_cv.draw_circle(c, 26.0, Color(0.7, 0.85, 1.0, 0.18))
 		var pts := PackedVector2Array([c + Vector2(-26, -6), c + Vector2(-4, -12), c + Vector2(-8, -2), c + Vector2(26, 4), c + Vector2(2, 10), c + Vector2(6, 2)])
-		draw_colored_polygon(pts, Color(0.85, 0.93, 1.0))
-		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.3, 0.45, 0.9), 2.0)
-		draw_line(c + Vector2(26, 4), c + Vector2(70, 2), Color(0.8, 0.9, 1.0, 0.35), 3.0)      # Trail
+		_cv.draw_colored_polygon(pts, Color(0.85, 0.93, 1.0))
+		_cv.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.3, 0.45, 0.9), 2.0)
+		_cv.draw_line(c + Vector2(26, 4), c + Vector2(70, 2), Color(0.8, 0.9, 1.0, 0.35), 3.0)      # Trail
 
 
 ## The Architect's sword (THE ROAD TO PEACE only): green blade, silver crossguard, silver handle.
@@ -958,15 +958,15 @@ func _draw_road_sword(hand: Vector2, ang: float) -> void:
 	var grip0 := hand - dirv * 12.0
 	var guard := hand + dirv * 4.0
 	var tip := guard + dirv * 62.0
-	draw_line(grip0, guard, Color(0, 0, 0), 7.0)
-	draw_line(grip0, guard, Color(0.80, 0.83, 0.88), 4.0)                    # Silver handle
-	draw_circle(grip0, 4.0, Color(0.85, 0.88, 0.92))
+	_cv.draw_line(grip0, guard, Color(0, 0, 0), 7.0)
+	_cv.draw_line(grip0, guard, Color(0.80, 0.83, 0.88), 4.0)                    # Silver handle
+	_cv.draw_circle(grip0, 4.0, Color(0.85, 0.88, 0.92))
 	var blade := PackedVector2Array([guard + side * 5.0, tip + side * 2.0 - dirv * 10.0, tip, tip - side * 2.0 - dirv * 10.0, guard - side * 5.0])
-	draw_colored_polygon(blade, Color(0.22, 0.86, 0.28))                       # Green blade
-	draw_line(guard, tip - dirv * 6.0, Color(0.72, 1.0, 0.62), 1.5)
-	draw_polyline(blade + PackedVector2Array([blade[0]]), Color(0, 0, 0), 2.0)
-	draw_line(guard + side * 13.0, guard - side * 13.0, Color(0, 0, 0), 7.0)
-	draw_line(guard + side * 12.0, guard - side * 12.0, Color(0.85, 0.88, 0.93), 4.0)   # Silver crossguard
+	_cv.draw_colored_polygon(blade, Color(0.22, 0.86, 0.28))                       # Green blade
+	_cv.draw_line(guard, tip - dirv * 6.0, Color(0.72, 1.0, 0.62), 1.5)
+	_cv.draw_polyline(blade + PackedVector2Array([blade[0]]), Color(0, 0, 0), 2.0)
+	_cv.draw_line(guard + side * 13.0, guard - side * 13.0, Color(0, 0, 0), 7.0)
+	_cv.draw_line(guard + side * 12.0, guard - side * 12.0, Color(0.85, 0.88, 0.93), 4.0)   # Silver crossguard
 
 
 ## Floor and roof: rock polygons following the tunnel, cut at the chasms.
@@ -987,13 +987,13 @@ func _draw_rock_bands(x0: float, x1: float, rock: Color, glow: Color, vs: Vector
 		x += step
 	roof.append(Vector2(x1 + step, floor_y(x1) - TUNNEL_H - 900.0))
 	roof.append(Vector2(xs, floor_y(xs) - TUNNEL_H - 900.0))
-	draw_colored_polygon(roof, rock.darkened(0.25))
+	_cv.draw_colored_polygon(roof, rock.darkened(0.25))
 	# Stalactites on the roof
 	var sx := floorf(x0 / 230.0) * 230.0
 	while sx < x1:
 		var ry := floor_y(sx) - TUNNEL_H - 18.0 * sin(sx / 170.0) - 30.0 * sin(sx / 610.0)
 		var ln := 30.0 + 40.0 * fmod(absf(sin(sx * 0.013)), 1.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(sx - 16, ry - 4), Vector2(sx + 16, ry - 4), Vector2(sx + 2, ry + ln)]), rock.darkened(0.25))
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(sx - 16, ry - 4), Vector2(sx + 16, ry - 4), Vector2(sx + 2, ry + ln)]), rock.darkened(0.25))
 		sx += 230.0
 	# Floor pieces between chasms
 	var seg_start := x0
@@ -1017,12 +1017,12 @@ func _draw_rock_bands(x0: float, x1: float, rock: Color, glow: Color, vs: Vector
 		var edge := floor_pts.duplicate()
 		floor_pts.append(Vector2(b, floor_y(b) + vs.y))
 		floor_pts.append(Vector2(a, floor_y(a) + vs.y))
-		draw_colored_polygon(floor_pts, rock)
-		draw_polyline(edge, rock.lightened(0.25), 4.0)
+		_cv.draw_colored_polygon(floor_pts, rock)
+		_cv.draw_polyline(edge, rock.lightened(0.25), 4.0)
 	# Chasm glow
 	for c in cuts:
 		var mx := (float(c[0]) + float(c[1])) * 0.5
-		draw_circle(Vector2(mx, floor_y(mx) + 260.0), (float(c[1]) - float(c[0])) * 0.6, Color(glow.r, glow.g, glow.b, 0.08))
+		_cv.draw_circle(Vector2(mx, floor_y(mx) + 260.0), (float(c[1]) - float(c[0])) * 0.6, Color(glow.r, glow.g, glow.b, 0.08))
 
 
 func _draw_obstacle(o: Dictionary, rock: Color, glow: Color) -> void:
@@ -1037,23 +1037,23 @@ func _draw_obstacle(o: Dictionary, rock: Color, glow: Color) -> void:
 				for i in 4:
 					var rx := ox + float(i) * 18.0
 					var rr := PackedVector2Array([Vector2(rx - 10, floor_y(rx) + 4), Vector2(rx - 4, floor_y(rx) - 16 - float(i % 2) * 10.0), Vector2(rx + 10, floor_y(rx) + 4)])
-					draw_colored_polygon(rr, rock.lightened(0.1))
+					_cv.draw_colored_polygon(rr, rock.lightened(0.1))
 				return
 			var top_y := fy0 - TUNNEL_H - 60.0
 			for i in 3:                                      # Three basalt columns
 				var cx := ox + float(i) * 19.0
 				var col := Rect2(cx, top_y, 18.0, floor_y(cx + 9.0) - top_y + 4.0)
-				draw_rect(col, Color(0.10, 0.09, 0.10).lightened(0.05 * float(i % 2)))
-				draw_rect(col, Color(0, 0, 0), false, 2.5)
+				_cv.draw_rect(col, Color(0.10, 0.09, 0.10).lightened(0.05 * float(i % 2)))
+				_cv.draw_rect(col, Color(0, 0, 0), false, 2.5)
 			# Glowing cracks: smash here
 			var cr := PackedVector2Array([Vector2(ox + 6, fy0 - 300), Vector2(ox + 30, fy0 - 240), Vector2(ox + 18, fy0 - 170), Vector2(ox + 44, fy0 - 110), Vector2(ox + 26, fy0 - 40)])
-			draw_polyline(cr, Color(glow.r, glow.g, glow.b, 0.6 + 0.3 * sin(_t * 8.0)), 3.0)
+			_cv.draw_polyline(cr, Color(glow.r, glow.g, glow.b, 0.6 + 0.3 * sin(_t * 8.0)), 3.0)
 		"rock":
 			var pts := PackedVector2Array([Vector2(ox - 6, floor_y(ox) + 6), Vector2(ox + w * 0.1, base - oh * 0.7), Vector2(ox + w * 0.35, base - oh),
 				Vector2(ox + w * 0.7, base - oh * 0.92), Vector2(ox + w + 4, base - oh * 0.35), Vector2(ox + w + 8, floor_y(ox + w) + 6)])
-			draw_colored_polygon(pts, rock.lightened(0.12))
-			draw_polyline(pts, Color(0, 0, 0, 0.6), 3.0)
-			draw_line(Vector2(ox + w * 0.3, base - oh * 0.8), Vector2(ox + w * 0.55, base - oh * 0.5), rock.lightened(0.3), 2.0)
+			_cv.draw_colored_polygon(pts, rock.lightened(0.12))
+			_cv.draw_polyline(pts, Color(0, 0, 0, 0.6), 3.0)
+			_cv.draw_line(Vector2(ox + w * 0.3, base - oh * 0.8), Vector2(ox + w * 0.55, base - oh * 0.5), rock.lightened(0.3), 2.0)
 		"spikes":
 			var n := maxi(int(w / 26.0), 2)
 			for i in n:
@@ -1061,40 +1061,40 @@ func _draw_obstacle(o: Dictionary, rock: Color, glow: Color) -> void:
 				var sw := w / float(n)
 				var fy := floor_y(sx + sw * 0.5)
 				var tri := PackedVector2Array([Vector2(sx, fy + 4), Vector2(sx + sw * 0.5, fy - oh), Vector2(sx + sw, fy + 4)])
-				draw_colored_polygon(tri, rock.lightened(0.35))
-				draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2]]), Color(0, 0, 0, 0.7), 2.5)
+				_cv.draw_colored_polygon(tri, rock.lightened(0.35))
+				_cv.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2]]), Color(0, 0, 0, 0.7), 2.5)
 		"ceil":
 			# A slab hanging from the roof down to CEIL_GAP above the floor, teeth at its bottom
 			var l := floor_y(ox)
 			var r := floor_y(ox + w)
 			var slab := PackedVector2Array([Vector2(ox, l - TUNNEL_H - 40.0), Vector2(ox + w, r - TUNNEL_H - 40.0), Vector2(ox + w, r - oh), Vector2(ox, l - oh)])
-			draw_colored_polygon(slab, rock.darkened(0.05))
-			draw_polyline(PackedVector2Array([slab[2], slab[3]]), Color(glow.r, glow.g, glow.b, 0.5 + 0.3 * sin(_t * 6.0)), 3.0)
+			_cv.draw_colored_polygon(slab, rock.darkened(0.05))
+			_cv.draw_polyline(PackedVector2Array([slab[2], slab[3]]), Color(glow.r, glow.g, glow.b, 0.5 + 0.3 * sin(_t * 6.0)), 3.0)
 			var n2 := maxi(int(w / 34.0), 2)
 			for i in n2:
 				var tx := ox + w * (float(i) + 0.5) / float(n2)
 				var ty := floor_y(tx) - oh
-				draw_colored_polygon(PackedVector2Array([Vector2(tx - 10, ty - 2), Vector2(tx + 10, ty - 2), Vector2(tx, ty + 14)]), rock.darkened(0.05))
+				_cv.draw_colored_polygon(PackedVector2Array([Vector2(tx - 10, ty - 2), Vector2(tx + 10, ty - 2), Vector2(tx, ty + 14)]), rock.darkened(0.05))
 
 
 func _draw_crystal(x: float, lit: bool, glow: Color) -> void:
 	var fy := floor_y(x)
 	var a := 0.9 if lit else 0.35
-	draw_circle(Vector2(x, fy - 60.0), 46.0 + 6.0 * sin(_t * 3.0), Color(glow.r, glow.g, glow.b, 0.12 * a + (0.12 if lit else 0.0)))
+	_cv.draw_circle(Vector2(x, fy - 60.0), 46.0 + 6.0 * sin(_t * 3.0), Color(glow.r, glow.g, glow.b, 0.12 * a + (0.12 if lit else 0.0)))
 	var c := PackedVector2Array([Vector2(x, fy - 120.0), Vector2(x + 20, fy - 60.0), Vector2(x, fy), Vector2(x - 20, fy - 60.0)])
-	draw_colored_polygon(c, Color(glow.r, glow.g, glow.b, a))
-	draw_polyline(PackedVector2Array([c[0], c[1], c[2], c[3], c[0]]), Color(1, 1, 1, 0.6 * a), 2.0)
+	_cv.draw_colored_polygon(c, Color(glow.r, glow.g, glow.b, a))
+	_cv.draw_polyline(PackedVector2Array([c[0], c[1], c[2], c[3], c[0]]), Color(1, 1, 1, 0.6 * a), 2.0)
 
 
 ## The WHITE WALL at the end of every slide level: a wall of pure light across the tunnel.
 func _draw_exit() -> void:
 	var fy := floor_y(_len)
 	var wx := _len + 60.0
-	draw_circle(Vector2(wx, fy - 200.0), 420.0, Color(1.0, 1.0, 1.0, 0.08))
-	draw_circle(Vector2(wx, fy - 200.0), 260.0, Color(1.0, 1.0, 1.0, 0.12))
-	draw_rect(Rect2(wx, fy - TUNNEL_H - 200.0, 2400.0, TUNNEL_H + 600.0), Color(1, 1, 1))
+	_cv.draw_circle(Vector2(wx, fy - 200.0), 420.0, Color(1.0, 1.0, 1.0, 0.08))
+	_cv.draw_circle(Vector2(wx, fy - 200.0), 260.0, Color(1.0, 1.0, 1.0, 0.12))
+	_cv.draw_rect(Rect2(wx, fy - TUNNEL_H - 200.0, 2400.0, TUNNEL_H + 600.0), Color(1, 1, 1))
 	for i in 6:                                              # Soft glowing edge
-		draw_rect(Rect2(wx - 12.0 * float(i + 1), fy - TUNNEL_H - 200.0, 12.0, TUNNEL_H + 600.0), Color(1, 1, 1, 0.5 - 0.08 * float(i)))
+		_cv.draw_rect(Rect2(wx - 12.0 * float(i + 1), fy - TUNNEL_H - 200.0, 12.0, TUNNEL_H + 600.0), Color(1, 1, 1, 0.5 - 0.08 * float(i)))
 
 
 ## THE MAGMA RUN: the lava flood + the Kharleming swarm, `gap` behind you.
@@ -1114,28 +1114,28 @@ func _draw_hunters(x0: float) -> void:
 		var y := floor_y(hx) + 10.0 - k * (TUNNEL_H + 20.0)
 		front.append(Vector2(hx + 40.0 * sin(k * 9.0 + _t * 7.0) + 30.0 * sin(k * 3.0 - _t * 3.0) - k * 80.0, y))
 	front.append(Vector2(back, floor_y(back) - TUNNEL_H - 300.0))
-	draw_colored_polygon(front, lava)
+	_cv.draw_colored_polygon(front, lava)
 	var edge := front.slice(1, front.size() - 1)
-	draw_polyline(edge, hot, 6.0)
-	draw_circle(Vector2(hx, floor_y(hx) - TUNNEL_H * 0.5), 300.0, Color(0.6, 0.75, 1.0, 0.10) if storm else Color(1.0, 0.4, 0.1, 0.10))
+	_cv.draw_polyline(edge, hot, 6.0)
+	_cv.draw_circle(Vector2(hx, floor_y(hx) - TUNNEL_H * 0.5), 300.0, Color(0.6, 0.75, 1.0, 0.10) if storm else Color(1.0, 0.4, 0.1, 0.10))
 	if acid:                                                 # Bubbles in the acid
 		for k in 6:
 			var bx := hx - 60.0 - float(k) * 90.0
 			var by := floor_y(bx) - 30.0 - fmod(_t * 160.0 + float(k) * 70.0, TUNNEL_H * 0.8)
-			draw_circle(Vector2(bx + 12.0 * sin(_t * 4.0 + float(k)), by), 10.0 + float(k % 3) * 4.0, Color(0.85, 1.0, 0.4, 0.55))
+			_cv.draw_circle(Vector2(bx + 12.0 * sin(_t * 4.0 + float(k)), by), 10.0 + float(k % 3) * 4.0, Color(0.85, 1.0, 0.4, 0.55))
 		return
 	if storm:                                                # Lightning inside the Storm's front
 		for k in 3:
 			if fmod(_t * 3.0 + float(k) * 0.7, 1.0) < 0.3:
 				var by := floor_y(hx) - 40.0 - float(k) * 120.0
-				draw_polyline(PackedVector2Array([Vector2(hx - 120, by), Vector2(hx - 60, by - 30), Vector2(hx - 80, by - 60), Vector2(hx - 10, by - 90)]), hot, 3.0)
+				_cv.draw_polyline(PackedVector2Array([Vector2(hx - 120, by), Vector2(hx - 60, by - 30), Vector2(hx - 80, by - 60), Vector2(hx - 10, by - 90)]), hot, 3.0)
 		return
 	for i in 3:                                              # Kharlemings riding the wave
 		var kx := hx + 10.0 - float(i) * 70.0 + 18.0 * sin(_t * 5.0 + float(i))
 		var ky := floor_y(kx) - 30.0 - float(i) * 120.0 - 20.0 * absf(sin(_t * 6.0 + float(i) * 2.0))
-		draw_set_transform(Vector2(kx, ky) - _cam, 0.0, Vector2(0.9, 0.9))
-		Kharleming.draw_bot(self, {"t": _t * 3.0 + float(i), "pose": "idle", "moving": true})
-		draw_set_transform(-_cam, 0.0, Vector2.ONE)
+		_cv.draw_set_transform(Vector2(kx, ky) - _cam, 0.0, Vector2(0.9, 0.9))
+		Kharleming.draw_bot(_cv, {"t": _t * 3.0 + float(i), "pose": "idle", "moving": true})
+		_cv.draw_set_transform(-_cam, 0.0, Vector2.ONE)
 
 
 func _draw_hero() -> void:
@@ -1159,17 +1159,17 @@ func _draw_hero() -> void:
 		rot = -0.15 + clampf(-vy / 3000.0, -0.3, 0.3)
 	if _invuln > 0.0 and fmod(_t, 0.16) < 0.08:
 		return                                               # Blink after a restart
-	draw_set_transform(pos - _cam, rot, sc)
+	_cv.draw_set_transform(pos - _cam, rot, sc)
 	StoryLevels.hero_art(hero).call("draw_portrait", self, _t * 0.3)
 	if road and hero == "architect":                         # His sword - only on the bridge
 		var swing := -0.9
 		if _atk_t > 0.0:
 			swing = lerpf(-2.2, 0.6, 1.0 - _atk_t / 0.22)
 		_draw_road_sword(Vector2(18, -62), swing)
-	draw_set_transform(-_cam, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(-_cam, 0.0, Vector2.ONE)
 	if _atk_t > 0.0:                                         # The smash: a white arc in front
 		var k := 1.0 - _atk_t / 0.22
-		draw_arc(pos + Vector2(40, -70), 70.0, -1.4 + k * 1.2, 0.2 + k * 1.2, 12, Color(1, 1, 1, 0.8 * (1.0 - k)), 8.0)
+		_cv.draw_arc(pos + Vector2(40, -70), 70.0, -1.4 + k * 1.2, 0.2 + k * 1.2, 12, Color(1, 1, 1, 0.8 * (1.0 - k)), 8.0)
 
 
 # ============================================================
@@ -1255,3 +1255,21 @@ func _draw_hud() -> void:
 		FighterArt.label(c, Vector2(c.size.x - 110.0, 52.0), "%.1f" % clock, 40, col)
 	if _white > 0.0:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(1, 1, 1, _white))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

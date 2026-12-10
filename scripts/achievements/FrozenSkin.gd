@@ -30,14 +30,14 @@ static func worn_by(f: Fighter) -> bool:
 	return StoryProgress.frozen_skins and StoryProgress.story_skin == "frozen"
 
 
-static func draw_architect(c: CanvasItem, p: Player) -> void:
+static func draw_architect(c: Variant, p: Player) -> void:
 	ArchitectArt.set_palette(ARCHITECT)
 	ArchitectArt.draw(c, p)
 	ArchitectArt.set_palette(ArchitectArt.NORMAL_PALETTE)
 	_fur(c, p.anim_time, Vector2(4, -104))
 
 
-static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
+static func draw_warrior(c: Variant, w: Warrior) -> void:
 	WarriorArt.set_palette(WARRIOR)
 	WarriorArt.draw(c, w)
 	WarriorArt.set_palette(WarriorArt.NORMAL_PALETTE)
@@ -45,7 +45,7 @@ static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
 
 
 ## Portraits (menus, the catalogue): same look, no fighter needed.
-static func draw_portrait(c: CanvasItem, hero: String, t: float) -> void:
+static func draw_portrait(c: Variant, hero: String, t: float) -> void:
 	if hero == "architect":
 		ArchitectArt.set_palette(ARCHITECT)
 		ArchitectArt.draw_portrait(c, t)
@@ -59,7 +59,7 @@ static func draw_portrait(c: CanvasItem, hero: String, t: float) -> void:
 
 
 ## The fur-lined hood around the face + a fur hem at the waist.
-static func _fur(c: CanvasItem, t: float, head: Vector2) -> void:
+static func _fur(c: Variant, t: float, head: Vector2) -> void:
 	for i in 14:                                                  # Hood rim: fluffy tufts in a ring
 		var a := -PI * 0.95 + PI * 1.9 * float(i) / 13.0
 		var r := 21.0 + 1.5 * sin(t * 2.0 + float(i))

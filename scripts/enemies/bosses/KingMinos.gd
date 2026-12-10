@@ -147,15 +147,15 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = floor under him, ~150 x 250). He floats.
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_minos(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_minos(c, {"t": t, "pose": "idle"})
 
 
-static func draw_minos(c: CanvasItem, s: Dictionary) -> void:
+static func draw_minos(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -276,7 +276,7 @@ static func draw_minos(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## Thick tube along a polyline: black outline, shaded body, lit stripe.
-static func _thick(c: CanvasItem, pts: PackedVector2Array, w: float, shade: Color, base: Color) -> void:
+static func _thick(c: Variant, pts: PackedVector2Array, w: float, shade: Color, base: Color) -> void:
 	var widths := []
 	for i in pts.size():
 		widths.append(lerpf(w * 0.45, w, float(i) / float(pts.size() - 1)))
@@ -289,7 +289,7 @@ static func _thick(c: CanvasItem, pts: PackedVector2Array, w: float, shade: Colo
 
 
 ## Long skeletal arm: thin bones, knobbly joints, clawed bony hand.
-static func _bone_arm(c: CanvasItem, shoulder: Vector2, hand: Vector2, far: bool, rage: bool, t: float) -> void:
+static func _bone_arm(c: Variant, shoulder: Vector2, hand: Vector2, far: bool, rage: bool, t: float) -> void:
 	var col := BONE.darkened(0.2) if far else BONE
 	var elbow := shoulder.lerp(hand, 0.5) + Vector2(-8, 10)
 	FighterArt.limb(c, shoulder, elbow, 9.0, col, col.darkened(0.25), Color.WHITE)

@@ -93,17 +93,17 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "leap" and _leap > 0.0
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["kind"] = kind
 	draw_dweller(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_dweller(c, {"t": t, "pose": "idle", "kind": "grub"})
 
 
-static func draw_dweller(c: CanvasItem, s: Dictionary) -> void:
+static func draw_dweller(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

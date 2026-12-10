@@ -106,7 +106,21 @@ class KingActor extends Node2D:
 		_t += delta
 		queue_redraw()
 
+	func _paint_all() -> void:
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))          # Faces left (towards you)
+		HalcyonKing.draw_king(_cv, _t, hurt)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
 	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))          # Faces left (towards you)
-		HalcyonKing.draw_king(self, _t, hurt)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

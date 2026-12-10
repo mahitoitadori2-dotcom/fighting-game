@@ -87,9 +87,9 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.melter(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.melter(c, {"t": t, "pose": "idle"})

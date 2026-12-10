@@ -100,7 +100,7 @@ func full_combo() -> void:
 
 
 ## Draws the shards and the milestones (screen space). `anchor` = where milestones rise from.
-func draw(ci: CanvasItem, anchor: Vector2, font: Font) -> void:
+func draw(ci: Variant, anchor: Vector2, font: Font) -> void:
 	for s: Array in shards:
 		var k := float(s[3]) / float(s[4])
 		var c: Color = s[2]
@@ -122,7 +122,7 @@ func draw(ci: CanvasItem, anchor: Vector2, font: Font) -> void:
 
 
 ## THE ERROR BAR (while you play): centred at `c`, `w` wide. The bands are the hit windows.
-func draw_error_bar(ci: CanvasItem, c: Vector2, w: float, windows: Array) -> void:
+func draw_error_bar(ci: Variant, c: Vector2, w: float, windows: Array) -> void:
 	var maxw := float((windows[windows.size() - 1] as Array)[0])
 	var half := w * 0.5
 	var cols := [Color(1.0, 0.85, 0.3, 0.35), Color(0.5, 1.0, 0.5, 0.25), Color(0.8, 0.8, 0.8, 0.18)]
@@ -157,7 +157,7 @@ func timeline_copy() -> Array:
 
 ## THE ACCURACY GRAPH (result screens): every note as a dot - x = when in the song, y = how early (up) or
 ## late (down); misses as red ticks at the bottom. The bands are the hit windows (PERFECT / GOOD / BAD).
-static func draw_timeline(ci: CanvasItem, rect: Rect2, tl: Array, length_s: float, windows: Array) -> void:
+static func draw_timeline(ci: Variant, rect: Rect2, tl: Array, length_s: float, windows: Array) -> void:
 	ci.draw_rect(rect, Color(0.04, 0.04, 0.06, 0.92))
 	var mid := rect.position.y + rect.size.y * 0.45
 	var half := rect.size.y * 0.4

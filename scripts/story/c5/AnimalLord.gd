@@ -170,17 +170,17 @@ func _update_visuals(delta: float) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~240 x 200 art units)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["daze"] = _daze
 	draw_lord(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_lord(c, {"t": t, "pose": "idle"})
 
 
-static func draw_lord(c: CanvasItem, s: Dictionary) -> void:
+static func draw_lord(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

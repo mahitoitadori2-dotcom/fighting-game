@@ -25,7 +25,7 @@ const LIGHT := Color(1.0, 0.86, 0.35)
 const BLACK := Color(0, 0, 0)
 
 
-static func draw(c: CanvasItem, e: EnlightenedOne) -> void:
+static func draw(c: Variant, e: EnlightenedOne) -> void:
 	e.anim_legs = true                                  # This art bends its knees (shared animation)
 	_draw_figure(c, {
 		"anim": FighterArt.anim_of(e),
@@ -37,11 +37,11 @@ static func draw(c: CanvasItem, e: EnlightenedOne) -> void:
 	})
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_figure(c, {"t": t})
 
 
-static func _draw_figure(c: CanvasItem, s: Dictionary) -> void:
+static func _draw_figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var ph: float = s.get("ph", 0.0)
 	var on_floor: bool = s.get("floor", true)
@@ -162,7 +162,7 @@ static func _draw_figure(c: CanvasItem, s: Dictionary) -> void:
 # ============================================================
 # PARTS
 # ============================================================
-static func _halo(c: CanvasItem, center: Vector2, t: float) -> void:
+static func _halo(c: Variant, center: Vector2, t: float) -> void:
 	c.draw_circle(center, 26.0, Color(LIGHT.r, LIGHT.g, LIGHT.b, 0.18))
 	for i in 12:
 		var a := TAU * float(i) / 12.0 + t * 0.4
@@ -174,7 +174,7 @@ static func _halo(c: CanvasItem, center: Vector2, t: float) -> void:
 	c.draw_arc(center, 19.0, 0.0, TAU, 32, LIGHT, 2.5, FighterArt.AA)
 
 
-static func _head(c: CanvasItem, hc: Vector2, t: float, gor: bool) -> void:
+static func _head(c: Variant, hc: Vector2, t: float, gor: bool) -> void:
 	# Concept art (2026-11-15): a tall POINTED crown-hood rising from the head, spiral lines on it
 	var cone := PackedVector2Array([hc + Vector2(-15, -6), hc + Vector2(-4, -38), hc + Vector2(1, -44), hc + Vector2(5, -37), hc + Vector2(13, -8)])
 	c.draw_colored_polygon(cone, CLOTH)
@@ -208,7 +208,7 @@ const _MASK_PX := [
 	"..KKKK..",
 ]
 
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool) -> void:
 	var base := CLOTH_SHADE if far else CLOTH
 	var knee := FighterArt.knee(hip, foot, FighterArt.leg_seg(47.0, 7.0))   # Real knee bend
 	FighterArt.limb(c, hip, knee, 12.0, base, CLOTH_SHADE, CLOTH_HI)
@@ -224,7 +224,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
 
 
 ## Indigo sleeve + big METAL BRONZE GAUNTLET.
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, gor: bool) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, gor: bool) -> void:
 	var base := CLOTH_SHADE if far else CLOTH
 	FighterArt.limb(c, shoulder, elbow, 9.0, base, CLOTH_SHADE, CLOTH_HI)
 	var br := BRONZE_SHADE if far else BRONZE
@@ -241,7 +241,7 @@ static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2
 		c.draw_circle(hand, size * 0.9, Color(LIGHT.r, LIGHT.g, LIGHT.b, 0.18))
 
 
-static func _light_beam(c: CanvasItem, o: Vector2, length: float, k: float, t: float) -> void:
+static func _light_beam(c: Variant, o: Vector2, length: float, k: float, t: float) -> void:
 	var hh := 48.0 * (0.6 + 0.4 * k)
 	var top := PackedVector2Array()
 	var bot := PackedVector2Array()
@@ -271,7 +271,7 @@ static func _light_beam(c: CanvasItem, o: Vector2, length: float, k: float, t: f
 # ============================================================
 # HELPER: small white cocoon with a blade
 # ============================================================
-static func draw_helper(c: CanvasItem, t: float, slash_t: float) -> void:
+static func draw_helper(c: Variant, t: float, slash_t: float) -> void:
 	var step := sin(t * 16.0) * 3.0
 	# Little feet
 	c.draw_circle(Vector2(-6, -3 - maxf(step, 0.0)), 4.0, BLACK)

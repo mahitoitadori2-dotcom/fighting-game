@@ -154,8 +154,19 @@ func _ready() -> void:
 	health_changed.emit(hp, data.max_hp)
 
 
+var _model_mesh: Array = []                # Kept alive until the next redraw (draw_mesh only stores its RID)
+static var art_us := 0                     # Tests: microseconds spent drawing fighters (summed)
+
+
 func _draw_model() -> void:
-	draw_model_on(visuals)
+	var t0 := Time.get_ticks_usec()
+	if not GraphicsSettings.bake_art():
+		_model_mesh = []
+		draw_model_on(visuals)
+	else:
+		# ONE draw call for the whole fighter instead of hundreds (same shapes, recorded into a mesh)
+		_model_mesh = MeshCanvas.paint(visuals, draw_model_on)
+	art_us += Time.get_ticks_usec() - t0
 
 
 ## SHARED ANIMATION: call once per physics frame AFTER the subclass updated its visuals.
@@ -379,7 +390,7 @@ func _flush_redraw() -> void:
 
 ## Override in subclasses: draw the character onto ANY canvas item.
 ## Drawn facing RIGHT, origin = feet. Death animations reuse this.
-func draw_model_on(_c: CanvasItem) -> void:
+func draw_model_on(_c: Variant) -> void:
 	pass
 
 

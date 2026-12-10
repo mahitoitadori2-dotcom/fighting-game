@@ -208,15 +208,15 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_nature(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_nature(c, {"t": t, "pose": "idle", "form": 1})
 
 
-static func draw_nature(c: CanvasItem, s: Dictionary) -> void:
+static func draw_nature(c: Variant, s: Dictionary) -> void:
 	var f: int = s.get("form", 1)
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")

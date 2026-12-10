@@ -37,9 +37,9 @@ func _attack(p: EnemyPattern) -> void:
 			Effects.hit_sparks(self, global_position + Vector2(0, -70), 10, 1.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	CraterArt.fragmenter(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	CraterArt.fragmenter(c, {"t": t, "pose": "idle"})

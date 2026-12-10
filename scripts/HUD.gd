@@ -69,23 +69,37 @@ class HudBar extends Control:
 		if moving or (is_hp and value / max_value < 0.3):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color(0, 0, 0))
-		draw_rect(r.grow(-2.0), bg_color)
+		_cv.draw_rect(r, Color(0, 0, 0))
+		_cv.draw_rect(r.grow(-2.0), bg_color)
 		var w := size.x - 4.0
 		var shown := _shown if _shown >= 0.0 else value
 		var kc := clampf(maxf(_chip, shown) / max_value, 0.0, 1.0)
 		if is_hp and kc > 0.0:
-			draw_rect(Rect2(Vector2(2, 2), Vector2(w * kc, size.y - 4.0)), Color(1.0, 0.95, 0.85, 0.9))
+			_cv.draw_rect(Rect2(Vector2(2, 2), Vector2(w * kc, size.y - 4.0)), Color(1.0, 0.95, 0.85, 0.9))
 		var k := clampf(shown / max_value, 0.0, 1.0)
 		if k > 0.0:
 			var col := fill_color
 			if is_hp and value / max_value < 0.3:
 				col = col.lerp(Color(1, 1, 1), 0.25 + 0.25 * sin(_t * 9.0))     # Low HP: pulse
 			var fr := Rect2(Vector2(2, 2), Vector2(w * k, size.y - 4.0))
-			draw_rect(fr, col)
-			draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y * 0.35)), col.lightened(0.3))
+			_cv.draw_rect(fr, col)
+			_cv.draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y * 0.35)), col.lightened(0.3))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 var p1 := HudSide.new()

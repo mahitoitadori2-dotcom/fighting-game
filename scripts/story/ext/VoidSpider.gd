@@ -87,11 +87,11 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "lunge"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	ExtArt.spider(c, art_state(), (KINDS.get(kind, KINDS["biter"]) as Dictionary)["art"])
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.spider(c, {"t": t, "pose": "idle"}, KINDS["venom"]["art"])
 
 

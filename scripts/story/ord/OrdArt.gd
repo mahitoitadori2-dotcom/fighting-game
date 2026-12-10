@@ -29,7 +29,7 @@ const QUAD := {
 }
 
 
-static func animal(c: CanvasItem, kind: String, st: Dictionary) -> void:
+static func animal(c: Variant, kind: String, st: Dictionary) -> void:
 	var t: float = st.get("t", 0.0)
 	var moving: bool = st.get("moving", false)
 	var dead: bool = st.get("dead", false)
@@ -57,7 +57,7 @@ static func animal(c: CanvasItem, kind: String, st: Dictionary) -> void:
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _quad(c: CanvasItem, q: Dictionary, t: float, moving: bool) -> void:
+static func _quad(c: Variant, q: Dictionary, t: float, moving: bool) -> void:
 	var bw: float = q["bw"]
 	var bh: float = q["bh"]
 	var leg: float = q["leg"]
@@ -138,7 +138,7 @@ static func _quad(c: CanvasItem, q: Dictionary, t: float, moving: bool) -> void:
 		c.draw_colored_polygon(PackedVector2Array([hp + Vector2(hr * 0.6, hr * 0.6), hp + Vector2(hr * 1.0, hr * 0.6), hp + Vector2(hr * 0.75, hr * 1.4)]), Color(0.95, 0.94, 0.9))
 
 
-static func _bird(c: CanvasItem, t: float, moving: bool, col: Color, accent: Color, s: float, flap: bool) -> void:
+static func _bird(c: Variant, t: float, moving: bool, col: Color, accent: Color, s: float, flap: bool) -> void:
 	var hop := absf(sin(t * 12.0)) * 6.0 if moving else 0.0
 	var o := Vector2(0, -hop)
 	for d: float in [-3.0, 3.0]:
@@ -155,7 +155,7 @@ static func _bird(c: CanvasItem, t: float, moving: bool, col: Color, accent: Col
 	c.draw_circle(o + Vector2(9, -41) * s, 3.0 * s, accent)                     # Comb / crest
 
 
-static func _frog(c: CanvasItem, t: float, moving: bool) -> void:
+static func _frog(c: Variant, t: float, moving: bool) -> void:
 	var hop := absf(sin(t * 8.0)) * 10.0 if moving else 0.0
 	var o := Vector2(0, -hop)
 	var col := Color(0.30, 0.70, 0.25)
@@ -167,7 +167,7 @@ static func _frog(c: CanvasItem, t: float, moving: bool) -> void:
 		c.draw_circle(o + Vector2(d + 5.0, -21), 2.0, BLACK)
 
 
-static func _lizard(c: CanvasItem, t: float, moving: bool) -> void:
+static func _lizard(c: Variant, t: float, moving: bool) -> void:
 	var col := Color(0.62, 0.55, 0.32)
 	var w := sin(t * (16.0 if moving else 2.0)) * 4.0
 	var pts := PackedVector2Array([Vector2(-34, -4 + w * 0.5), Vector2(-18, -6 - w * 0.3), Vector2(0, -8), Vector2(14, -7), Vector2(22, -6)])
@@ -178,7 +178,7 @@ static func _lizard(c: CanvasItem, t: float, moving: bool) -> void:
 	c.draw_circle(Vector2(20, -8), 1.5, BLACK)
 
 
-static func _scorpion(c: CanvasItem, t: float, moving: bool) -> void:
+static func _scorpion(c: Variant, t: float, moving: bool) -> void:
 	var col := Color(0.55, 0.38, 0.18)
 	var body := EnemyArt.ellipse_points(Vector2(0, -8), 14, 6, 12)
 	for i in 3:
@@ -195,7 +195,7 @@ static func _scorpion(c: CanvasItem, t: float, moving: bool) -> void:
 		c.draw_circle(Vector2(16, -8 + d), 3.5, col.darkened(0.2))
 
 
-static func _monkey(c: CanvasItem, t: float, moving: bool) -> void:
+static func _monkey(c: Variant, t: float, moving: bool) -> void:
 	var col := Color(0.45, 0.30, 0.18)
 	var face := Color(0.85, 0.70, 0.55)
 	var ph := t * (12.0 if moving else 0.0)
@@ -217,7 +217,7 @@ static func _monkey(c: CanvasItem, t: float, moving: bool) -> void:
 # TOWNSFOLK (humans)
 # ============================================================
 ## look: 0..5 picks clothes / hair. Simple, friendly villagers.
-static func villager(c: CanvasItem, look: int, t: float) -> void:
+static func villager(c: Variant, look: int, t: float) -> void:
 	var shirts := [Color(0.30, 0.45, 0.70), Color(0.70, 0.30, 0.25), Color(0.35, 0.55, 0.30), Color(0.75, 0.65, 0.35), Color(0.45, 0.35, 0.55), Color(0.55, 0.55, 0.58)]
 	var hairs := [Color(0.25, 0.16, 0.10), Color(0.85, 0.70, 0.35), Color(0.10, 0.08, 0.07), Color(0.60, 0.30, 0.15), Color(0.75, 0.75, 0.78), Color(0.40, 0.28, 0.18)]
 	var skins := [Color(0.95, 0.80, 0.66), Color(0.80, 0.60, 0.45), Color(0.62, 0.44, 0.30), Color(0.98, 0.86, 0.74)]
@@ -252,7 +252,7 @@ static func villager(c: CanvasItem, look: int, t: float) -> void:
 # ============================================================
 # THE CRYSTAL SWARM (secret boss) - a floating crystal and its shards
 # ============================================================
-static func crystal_swarm(c: CanvasItem, st: Dictionary) -> void:
+static func crystal_swarm(c: Variant, st: Dictionary) -> void:
 	var t: float = st.get("t", 0.0)
 	var broken: bool = st.get("broken", false)
 	var shards: int = int(st.get("shards", 10))
@@ -279,7 +279,7 @@ static func crystal_swarm(c: CanvasItem, st: Dictionary) -> void:
 		c.draw_circle(core, 9.0 + 2.0 * sin(t * 5.0), Color(1, 1, 1, 0.8))
 
 
-static func _shard(c: CanvasItem, p: Vector2, s: float, rot: float) -> void:
+static func _shard(c: Variant, p: Vector2, s: float, rot: float) -> void:
 	var pts := PackedVector2Array()
 	for k: Vector2 in [Vector2(0, -16), Vector2(7, 0), Vector2(0, 16), Vector2(-7, 0)]:
 		pts.append(p + (k * s).rotated(rot))
@@ -290,7 +290,7 @@ static func _shard(c: CanvasItem, p: Vector2, s: float, rot: float) -> void:
 # ============================================================
 # THE STORM FINGER - one giant finger of the Storm, reaching down out of the sky
 # ============================================================
-static func storm_finger(c: CanvasItem, st: Dictionary) -> void:
+static func storm_finger(c: Variant, st: Dictionary) -> void:
 	var t: float = st.get("t", 0.0)
 	var pose: String = st.get("pose", "idle")
 	var lift := 0.0                                                 # How high the fingertip is
@@ -344,7 +344,7 @@ static func storm_finger(c: CanvasItem, st: Dictionary) -> void:
 # ITEMS
 # ============================================================
 ## The LIGHTNING CANDLE: a candle of grey stone wax with a crackling blue lightning flame.
-static func candle(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
+static func candle(c: Variant, p: Vector2, s: float, t: float) -> void:
 	c.draw_circle(p + Vector2(0, -34) * s, 30.0 * s, Color(0.5, 0.75, 1.0, 0.16 + 0.06 * sin(t * 9.0)))
 	var body := Rect2(p.x - 9 * s, p.y - 28 * s, 18 * s, 28 * s)
 	FighterArt.rrect(c, body, Color(0.82, 0.84, 0.88), Color(0.55, 0.58, 0.64), Color(0.98, 0.98, 1.0), 4.0, 2.5)
@@ -357,7 +357,7 @@ static func candle(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
 
 
 ## The ORDINARIORUM TICKET: an old paper ticket with a gold seal.
-static func ticket(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
+static func ticket(c: Variant, p: Vector2, s: float, t: float) -> void:
 	var r := Rect2(p.x - 26 * s, p.y - 16 * s, 52 * s, 32 * s)
 	c.draw_circle(p, 40.0 * s, Color(1.0, 0.9, 0.5, 0.12 + 0.05 * sin(t * 3.0)))
 	FighterArt.rrect(c, r, Color(0.93, 0.88, 0.74), Color(0.75, 0.68, 0.52), Color(1, 0.98, 0.9), 3.0, 2.0)
@@ -367,7 +367,7 @@ static func ticket(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
 
 
 ## A creature of Terra Craterum, FROZEN in a block of ice (the Snow Desert).
-static func frozen(c: CanvasItem, kind: String, t: float) -> void:
+static func frozen(c: Variant, kind: String, t: float) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if kind == "kharleming":
 		CraterArt.kharleming(c, {"t": 0.0, "pose": "idle"}, false)

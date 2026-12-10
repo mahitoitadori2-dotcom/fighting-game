@@ -107,7 +107,7 @@ static func frozen(owner: Fighter) -> bool:
 
 
 ## The bomb drawing: a round iron bomb, a gold / steel band, a fuse with a spark.
-static func draw_bomb(c: CanvasItem, p: Vector2, r: float, band: Color, t: float, lit := true) -> void:
+static func draw_bomb(c: Variant, p: Vector2, r: float, band: Color, t: float, lit := true) -> void:
 	c.draw_circle(p, r + 2.0, BLACK)
 	c.draw_circle(p, r, IRON)
 	c.draw_circle(p + Vector2(-r * 0.35, -r * 0.35), r * 0.35, IRON_HI)
@@ -192,20 +192,34 @@ class Bomb extends Node2D:
 		Effects.shake(self, 7.0)
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var blink := fuse < 1.5 and fmod(_t, 0.25) < 0.12
 		if mine:
-			draw_rect(Rect2(-14, -8, 28, 8), PranksterGadgets.BLACK)
-			draw_rect(Rect2(-12, -7, 24, 6), PranksterGadgets.IRON)
-			draw_circle(Vector2(0, -9), 3.0, Color(1, 0.15, 0.1) if (fmod(_t, 0.6) < 0.3 or blink) else Color(0.35, 0.05, 0.05))
+			_cv.draw_rect(Rect2(-14, -8, 28, 8), PranksterGadgets.BLACK)
+			_cv.draw_rect(Rect2(-12, -7, 24, 6), PranksterGadgets.IRON)
+			_cv.draw_circle(Vector2(0, -9), 3.0, Color(1, 0.15, 0.1) if (fmod(_t, 0.6) < 0.3 or blink) else Color(0.35, 0.05, 0.05))
 			return
-		PranksterGadgets.draw_bomb(self, Vector2(0, -13), 12.0, Color(1, 0.3, 0.2) if blink else band, _t)
+		PranksterGadgets.draw_bomb(_cv, Vector2(0, -13), 12.0, Color(1, 0.3, 0.2) if blink else band, _t)
 		if _t < arm:
-			draw_arc(Vector2(0, -13), 18.0, -PI * 0.5, -PI * 0.5 + TAU * (_t / arm), 16, Color(1, 1, 1, 0.5), 2.0)
+			_cv.draw_arc(Vector2(0, -13), 18.0, -PI * 0.5, -PI * 0.5 + TAU * (_t / arm), 16, Color(1, 1, 1, 0.5), 2.0)
 
 
 # ============================================================
 ## Lobbed grenade (Joker 1, The Big Laugh, the Figures).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Grenade extends Node2D:
 	var owner_f: Fighter
 	var vel := Vector2(560, -620)
@@ -247,14 +261,28 @@ class Grenade extends Node2D:
 			(owner_f as Prankster).bomb_hits += n
 		queue_free()
 
-	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, _t * 9.0, Vector2.ONE)
-		PranksterGadgets.draw_bomb(self, Vector2.ZERO, 9.0, band, _t)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	func _paint_all() -> void:
+		_cv.draw_set_transform(Vector2.ZERO, _t * 9.0, Vector2.ONE)
+		PranksterGadgets.draw_bomb(_cv, Vector2.ZERO, 9.0, band, _t)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ============================================================
 ## A little firecracker (Firecracker Hop).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Cracker extends Node2D:
 	var owner_f: Fighter
 	var delay := 0.4
@@ -283,15 +311,29 @@ class Cracker extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
-		draw_rect(Rect2(-3, -16, 6, 14), Color(0.85, 0.15, 0.12))
-		draw_rect(Rect2(-3, -16, 6, 14), PranksterGadgets.BLACK, false, 1.5)
+	func _paint_all() -> void:
+		_cv.draw_rect(Rect2(-3, -16, 6, 14), Color(0.85, 0.15, 0.12))
+		_cv.draw_rect(Rect2(-3, -16, 6, 14), PranksterGadgets.BLACK, false, 1.5)
 		var k := 0.5 + 0.5 * sin(_t * 50.0)
-		draw_circle(Vector2(0, -19), 2.0 + 2.0 * k, PranksterGadgets.SPARK)
+		_cv.draw_circle(Vector2(0, -19), 2.0 + 2.0 * k, PranksterGadgets.SPARK)
 
 
 # ============================================================
 ## Flames left on the floor (Smoke Roll): each foe is burned once.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class FireTrail extends Node2D:
 	var owner_f: Fighter
 	var width := 140.0
@@ -323,19 +365,33 @@ class FireTrail extends Node2D:
 				PranksterGadgets.hit(owner_f, ff, PranksterGadgets.scaled(owner_f, damage), Vector2(0, -160), "smoke_roll_fire", "fire", true)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var fade := clampf(life / 0.5, 0.0, 1.0)
 		var n := int(width / 18.0)
 		for i in n:
 			var x := -width * 0.5 + (float(i) + 0.5) * width / float(n)
 			var h := 18.0 + 12.0 * sin(_t * 11.0 + float(i) * 1.7)
 			var pts := PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x + 2, -h)])
-			draw_colored_polygon(pts, Color(PranksterGadgets.FLAME.r, PranksterGadgets.FLAME.g, PranksterGadgets.FLAME.b, 0.85 * fade))
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 4, 0), Vector2(x + 4, 0), Vector2(x + 1, -h * 0.55)]), Color(PranksterGadgets.FLAME_HI.r, PranksterGadgets.FLAME_HI.g, PranksterGadgets.FLAME_HI.b, fade))
+			_cv.draw_colored_polygon(pts, Color(PranksterGadgets.FLAME.r, PranksterGadgets.FLAME.g, PranksterGadgets.FLAME.b, 0.85 * fade))
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, 0), Vector2(x + 4, 0), Vector2(x + 1, -h * 0.55)]), Color(PranksterGadgets.FLAME_HI.r, PranksterGadgets.FLAME_HI.g, PranksterGadgets.FLAME_HI.b, fade))
 
 
 # ============================================================
 ## BOMB SPIN: lit bombs on chains circling the owner, then they all go off.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Spin extends Node2D:
 	var owner_f: Fighter
 	var time := 1.6
@@ -386,17 +442,31 @@ class Spin extends Node2D:
 	func _angle(i: int) -> float:
 		return _t * 11.0 + TAU * float(i) / float(bombs)
 
-	func _draw() -> void:
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(1.0, 0.6, 0.2, 0.18), 10.0)
+	func _paint_all() -> void:
+		_cv.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(1.0, 0.6, 0.2, 0.18), 10.0)
 		for i in bombs:
 			var p := Vector2.from_angle(_angle(i)) * radius
-			draw_line(Vector2.ZERO, p, PranksterGadgets.BLACK, 3.0)
-			draw_line(Vector2.ZERO, p, Color(0.55, 0.55, 0.6), 1.5)
-			PranksterGadgets.draw_bomb(self, p, 10.0, band, _t)
+			_cv.draw_line(Vector2.ZERO, p, PranksterGadgets.BLACK, 3.0)
+			_cv.draw_line(Vector2.ZERO, p, Color(0.55, 0.55, 0.6), 1.5)
+			PranksterGadgets.draw_bomb(_cv, p, 10.0, band, _t)
 
 
 # ============================================================
 ## Sticky bomb (Joker G1): flies straight, sticks to the first foe, then goes off.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Sticky extends Node2D:
 	var owner_f: Fighter
 	var dir := 1.0
@@ -453,14 +523,28 @@ class Sticky extends Node2D:
 					break
 		queue_redraw()
 
-	func _draw() -> void:
-		PranksterGadgets.draw_bomb(self, Vector2.ZERO, 10.0, Color(0.4, 0.7, 1.0), _t)
+	func _paint_all() -> void:
+		PranksterGadgets.draw_bomb(_cv, Vector2.ZERO, 10.0, Color(0.4, 0.7, 1.0), _t)
 		if _stuck != null:
-			draw_circle(Vector2.ZERO, 14.0 + 3.0 * sin(_t * 20.0), Color(0.4, 0.7, 1.0, 0.25))
+			_cv.draw_circle(Vector2.ZERO, 14.0 + 3.0 * sin(_t * 20.0), Color(0.4, 0.7, 1.0, 0.25))
 
 
 # ============================================================
 ## THE GRAND FINALE (Jester G3): a firework rockets up, then a rain of fire falls over the arena.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Firework extends Node2D:
 	var owner_f: Fighter
 	var sparks := 16
@@ -520,18 +604,32 @@ class Firework extends Node2D:
 		SoundManager.play_sfx("explosion")
 		Effects.shake(self, 9.0)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if _phase == 0:
-			draw_rect(Rect2(-5, -18, 10, 22), Color(0.9, 0.75, 0.2))
-			draw_rect(Rect2(-5, -18, 10, 22), PranksterGadgets.BLACK, false, 2.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(-6, -18), Vector2(6, -18), Vector2(0, -28)]), Color(0.2, 0.75, 0.3))
+			_cv.draw_rect(Rect2(-5, -18, 10, 22), Color(0.9, 0.75, 0.2))
+			_cv.draw_rect(Rect2(-5, -18, 10, 22), PranksterGadgets.BLACK, false, 2.0)
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(-6, -18), Vector2(6, -18), Vector2(0, -28)]), Color(0.2, 0.75, 0.3))
 			for k in 4:
-				draw_circle(Vector2(randf_range(-4, 4), 8.0 + float(k) * 9.0), 5.0 - float(k), PranksterGadgets.FLAME_HI if k < 2 else PranksterGadgets.FLAME)
+				_cv.draw_circle(Vector2(randf_range(-4, 4), 8.0 + float(k) * 9.0), 5.0 - float(k), PranksterGadgets.FLAME_HI if k < 2 else PranksterGadgets.FLAME)
 			return
 		for d: Array in _drops:
 			if not bool(d[2]):
 				continue
 			var lp: Vector2 = (d[0] as Vector2) - global_position
 			var v: Vector2 = d[1]
-			draw_line(lp, lp - v * 0.05, Color(1.0, 0.6, 0.2, 0.6), 4.0)
-			draw_circle(lp, 5.0, PranksterGadgets.FLAME_HI)
+			_cv.draw_line(lp, lp - v * 0.05, Color(1.0, 0.6, 0.2, 0.6), 4.0)
+			_cv.draw_circle(lp, 5.0, PranksterGadgets.FLAME_HI)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

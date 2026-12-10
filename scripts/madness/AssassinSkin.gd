@@ -34,14 +34,14 @@ static func worn_by(f: Fighter) -> bool:
 	return Madness.skin and StoryProgress.story_skin == "assassin"
 
 
-static func draw_architect(c: CanvasItem, p: Player) -> void:
+static func draw_architect(c: Variant, p: Player) -> void:
 	ArchitectArt.set_palette(ARCHITECT)
 	ArchitectArt.draw(c, p)
 	ArchitectArt.set_palette(ArchitectArt.NORMAL_PALETTE)
 	_head_gear(c, p.anim_time, Vector2(3, -117), 12.5)
 
 
-static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
+static func draw_warrior(c: Variant, w: Warrior) -> void:
 	_tentacle_arm(c, w.anim_time, w.anim_attack)
 	WarriorArt.set_palette(WARRIOR)
 	WarriorArt.draw(c, w)
@@ -49,7 +49,7 @@ static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
 	_head_gear(c, w.anim_time, Vector2(3, -113), 15.0)
 
 
-static func draw_portrait(c: CanvasItem, hero: String, t: float) -> void:
+static func draw_portrait(c: Variant, hero: String, t: float) -> void:
 	if hero == "architect":
 		ArchitectArt.set_palette(ARCHITECT)
 		ArchitectArt.draw_portrait(c, t)
@@ -64,7 +64,7 @@ static func draw_portrait(c: CanvasItem, hero: String, t: float) -> void:
 
 
 ## The red bandana (a band around the head, two tails flying behind) + the red goggles.
-static func _head_gear(c: CanvasItem, t: float, hc: Vector2, r: float) -> void:
+static func _head_gear(c: Variant, t: float, hc: Vector2, r: float) -> void:
 	var band := PackedVector2Array([hc + Vector2(-r - 1.0, -r * 0.55), hc + Vector2(r + 1.0, -r * 0.65), hc + Vector2(r + 1.0, -r * 0.25), hc + Vector2(-r - 1.0, -r * 0.15)])
 	c.draw_colored_polygon(band, BANDANA)
 	FighterArt.outline(c, band, 2.5)
@@ -85,7 +85,7 @@ static func _head_gear(c: CanvasItem, t: float, hc: Vector2, r: float) -> void:
 
 
 ## The Warrior's MEAT TENTACLE ARM (behind the body, from the far shoulder): raw, segmented, twitching.
-static func _tentacle_arm(c: CanvasItem, t: float, attack: float) -> void:
+static func _tentacle_arm(c: Variant, t: float, attack: float) -> void:
 	var base := Vector2(-6, -92)
 	var reach := 1.0 + maxf(attack, 0.0) * 0.6
 	var pts := PackedVector2Array()

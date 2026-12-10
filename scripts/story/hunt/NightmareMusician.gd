@@ -132,17 +132,17 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("holy", -6.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["instrument"] = instrument
 	draw_musician(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_musician(c, {"t": t, "instrument": "accordion"})
 
 
-static func draw_musician(c: CanvasItem, s: Dictionary) -> void:
+static func draw_musician(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var inst: String = s.get("instrument", "accordion")
 	var pose_v: String = s.get("pose", "idle")

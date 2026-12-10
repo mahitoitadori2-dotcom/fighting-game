@@ -10,7 +10,7 @@ const PX := 3.0
 
 
 ## Upright sprite, top-left corner at `top_left` (art units).
-static func draw(c: CanvasItem, rows: PackedStringArray, pal: Dictionary, top_left: Vector2) -> void:
+static func draw(c: Variant, rows: PackedStringArray, pal: Dictionary, top_left: Vector2) -> void:
 	for y in rows.size():
 		var row := rows[y]
 		var x := 0
@@ -27,7 +27,7 @@ static func draw(c: CanvasItem, rows: PackedStringArray, pal: Dictionary, top_le
 
 ## Rotated sprite (weapons): `pivot_cell` (in cells) sits at `origin`, the sprite turns by `ang`.
 ## Each run is one rotated quad.
-static func draw_rotated(c: CanvasItem, rows: PackedStringArray, pal: Dictionary, origin: Vector2,
+static func draw_rotated(c: Variant, rows: PackedStringArray, pal: Dictionary, origin: Vector2,
 		pivot_cell: Vector2, ang: float, scale: float = 1.0) -> void:
 	var px := PX * scale
 	var ax := Vector2.from_angle(ang)

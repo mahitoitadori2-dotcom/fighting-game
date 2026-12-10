@@ -188,15 +188,15 @@ static func remaining() -> int:
 # ============================================================
 # ART: a lopsided stone golem with a nightmare flame that never caught (feet at 0, 0)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_golem(c, art_state(), size_mult(), gen)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_golem(c, {"t": t}, 1.0, 0)
 
 
-static func draw_golem(c: CanvasItem, s: Dictionary, k: float, g: int) -> void:
+static func draw_golem(c: Variant, s: Dictionary, k: float, g: int) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var walk: float = s.get("walk", 0.0)

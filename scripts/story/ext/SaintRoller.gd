@@ -49,11 +49,11 @@ func _update_visuals(delta: float) -> void:
 	super._update_visuals(delta)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var cfg := CFG.duplicate()
 	cfg["spin"] = _spin * float(facing)
 	ExtArt.rock_ball(c, art_state(), cfg)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.rock_ball(c, {"t": t, "pose": "idle"}, CFG)

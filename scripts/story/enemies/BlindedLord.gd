@@ -215,15 +215,15 @@ func _update_visuals(delta: float) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~110 x 200)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_lord(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_lord(c, {"t": t, "pose": "idle"})
 
 
-static func draw_lord(c: CanvasItem, s: Dictionary) -> void:
+static func draw_lord(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -330,7 +330,7 @@ static func draw_lord(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(chest + Vector2(20, -10), 70.0, -2.2, 0.2, 14, Color(CHEM.r, CHEM.g, CHEM.b, 0.8 - pt * 3.0), 7.0, FighterArt.AA)
 
 
-static func _vial(c: CanvasItem, p: Vector2, _tilt: float, t: float) -> void:
+static func _vial(c: Variant, p: Vector2, _tilt: float, t: float) -> void:
 	var body := FighterArt.rrect_points(Rect2(p.x - 4, p.y - 6, 8, 12), 3.0)
 	c.draw_colored_polygon(body, GLASS)
 	c.draw_rect(Rect2(p.x - 3, p.y - 1 + sin(t * 4.0), 6, 6), CHEM)
@@ -338,7 +338,7 @@ static func _vial(c: CanvasItem, p: Vector2, _tilt: float, t: float) -> void:
 	c.draw_line(p + Vector2(0, -6), p + Vector2(0, -9), Color(0.45, 0.3, 0.15), 3.0)
 
 
-static func _jug(c: CanvasItem, p: Vector2, tilt: float, t: float, pouring: bool) -> void:
+static func _jug(c: Variant, p: Vector2, tilt: float, t: float, pouring: bool) -> void:
 	var d := Vector2.from_angle(tilt - PI * 0.5)       # Up direction of the jug
 	var n := d.orthogonal()
 	var base := p - d * 18.0

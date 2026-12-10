@@ -260,12 +260,21 @@ class Actor extends Node2D:
 			return StoryDialogue.portrait_scale(id) / 1.9
 		return 1.0
 
+	var _keep: Array = []                    # Recorded meshes (web / phones / FAST: one mesh, not hundreds of shapes)
+
 	func _draw() -> void:
+		if GraphicsSettings.bake_art():
+			_keep = MeshCanvas.paint(self, _paint)
+		else:
+			_keep = []
+			_paint(self)
+
+	func _paint(c: Variant) -> void:
 		var s := _world_scale()
 		var bob := absf(sin(_t * 12.0)) * 4.0 if _walking else 0.0
-		draw_set_transform(Vector2(0, -bob), 0.0, Vector2(float(face) * s, s))
-		StoryDialogue.draw_portrait(self, id, _t)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c.draw_set_transform(Vector2(0, -bob), 0.0, Vector2(float(face) * s, s))
+		StoryDialogue.draw_portrait(c, id, _t)
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	func walk_to(x: float, time: float) -> void:
 		face = 1 if x > global_position.x else -1

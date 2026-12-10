@@ -119,7 +119,7 @@ static func rrect_points(rect: Rect2, r: float) -> PackedVector2Array:
 
 ## Rounded body part with GRADIENT shading: lit side (top-left) = base,
 ## far side (bottom-right) fades into shade; highlight streak; wavy black outline.
-static func rrect(c: CanvasItem, rect: Rect2, base: Color, shade: Color, hi: Color, radius: float = 6.0, outline_w: float = 4.0) -> void:
+static func rrect(c: Variant, rect: Rect2, base: Color, shade: Color, hi: Color, radius: float = 6.0, outline_w: float = 4.0) -> void:
 	radius = maxf(radius, minf(rect.size.x, rect.size.y) * 0.3)      # Never a sharp box
 	var outer := rrect_points(rect, radius)
 	var cols := PackedColorArray()
@@ -145,7 +145,7 @@ static func ball(c, center: Vector2, r: float, base: Color, shade: Color, hi: Co
 
 
 ## Thick stick-style limb with round caps, outline, shaded underside and a highlight.
-static func limb(c: CanvasItem, a: Vector2, b: Vector2, w: float, base: Color, shade: Color, hi: Color) -> void:
+static func limb(c: Variant, a: Vector2, b: Vector2, w: float, base: Color, shade: Color, hi: Color) -> void:
 	var ow := w + 6.0
 	c.draw_line(a, b, BLACK, ow, FighterArt.AA)
 	c.draw_circle(a, ow * 0.5, BLACK)
@@ -180,7 +180,7 @@ static func curved_spike_points(base: Vector2, tip: Vector2, half_w: float, bend
 
 
 ## Curved spike with a base->tip GRADIENT and wavy outline.
-static func curved_spike(c: CanvasItem, base: Vector2, tip: Vector2, half_w: float, col_base: Color, col_tip: Color, bend: float = 0.25, outline_w: float = 2.5) -> void:
+static func curved_spike(c: Variant, base: Vector2, tip: Vector2, half_w: float, col_base: Color, col_tip: Color, bend: float = 0.25, outline_w: float = 2.5) -> void:
 	var pts := curved_spike_points(base, tip, half_w, bend)
 	var cols := PackedColorArray()
 	var span := maxf((tip - base).length(), 1.0)
@@ -191,7 +191,7 @@ static func curved_spike(c: CanvasItem, base: Vector2, tip: Vector2, half_w: flo
 
 
 ## Beam with a GRADIENT: edge colour at the rims -> core colour in the middle.
-static func beam_gradient(c: CanvasItem, origin: Vector2, length: float, half_h: float, edge: Color, core: Color) -> void:
+static func beam_gradient(c: Variant, origin: Vector2, length: float, half_h: float, edge: Color, core: Color) -> void:
 	var tl := origin + Vector2(0, -half_h)
 	var tex_rect := origin + Vector2(length, -half_h)
 	var ml := origin
@@ -203,7 +203,7 @@ static func beam_gradient(c: CanvasItem, origin: Vector2, length: float, half_h:
 
 
 ## Outlined text. center = centered on pos.x, otherwise left-aligned.
-static func label(c: CanvasItem, pos: Vector2, s: String, size: int = 14, col: Color = Color.WHITE, center: bool = true) -> void:
+static func label(c: Variant, pos: Vector2, s: String, size: int = 14, col: Color = Color.WHITE, center: bool = true) -> void:
 	var font := ThemeDB.fallback_font
 	var w := -1.0
 	if center:                                   # Wide enough for long lines (never clipped)

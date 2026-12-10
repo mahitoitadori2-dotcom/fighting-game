@@ -63,7 +63,7 @@ func _ready() -> void:
 	knockback_scale = md.knockback_resist
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	MimicArt.draw(c, self)
 
 

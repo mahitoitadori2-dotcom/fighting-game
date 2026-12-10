@@ -157,18 +157,18 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet, ~56 x 140): a suit, and where a person would be - the Storm's mass
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["kind"] = kind
 	s["seed"] = _seed
 	draw_guard(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_guard(c, {"t": t, "pose": "idle", "kind": "rod", "seed": 3})
 
 
-static func draw_guard(c: CanvasItem, s: Dictionary) -> void:
+static func draw_guard(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var k: String = s.get("kind", "fists")
 	var pose: String = s.get("pose", "idle")
@@ -257,7 +257,7 @@ static func draw_guard(c: CanvasItem, s: Dictionary) -> void:
 			c.draw_circle(hc + Vector2(ex, -2), 1.9, Color(EYE.r, EYE.g, EYE.b, glow))
 
 
-static func _puff(c: CanvasItem, p: Vector2, r: float, t: float, seed_v: float) -> void:
+static func _puff(c: Variant, p: Vector2, r: float, t: float, seed_v: float) -> void:
 	for i in 3:
 		c.draw_circle(p + Vector2.from_angle(t * 3.0 + float(i) * 2.1 + seed_v) * r * 0.45, r * 0.7, MASS)
 	c.draw_circle(p, r * 0.8, MASS)

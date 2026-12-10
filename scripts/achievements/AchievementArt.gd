@@ -25,7 +25,7 @@ const SLASH := Color(0.95, 0.18, 0.15)
 
 
 ## The whole card for achievement d in rect r. t animates rays / portraits.
-static func draw(c: CanvasItem, d: Dictionary, r: Rect2, t: float, locked: bool = false) -> void:
+static func draw(c: Variant, d: Dictionary, r: Rect2, t: float, locked: bool = false) -> void:
 	var art: Dictionary = d.get("art", {})
 	var fr: Array = FRAMES.get(String(art.get("frame", "gold")), FRAMES["gold"])
 	var bg: Color = art.get("bg", Color(0.2, 0.2, 0.3))
@@ -87,7 +87,7 @@ static func draw(c: CanvasItem, d: Dictionary, r: Rect2, t: float, locked: bool 
 		_padlock(c, center, s * 0.13)
 
 
-static func _portrait(c: CanvasItem, art: Dictionary, r: Rect2, t: float) -> void:
+static func _portrait(c: Variant, art: Dictionary, r: Rect2, t: float) -> void:
 	var feet := Vector2(r.get_center().x, r.end.y - r.size.y * 0.13)
 	var box := r.size.y * 0.72                              # Height the figure should reach
 	if art.has("script") or art.has("hero"):
@@ -111,7 +111,7 @@ static func _portrait(c: CanvasItem, art: Dictionary, r: Rect2, t: float) -> voi
 # ============================================================
 ## Icon `kind` centred at p, about 2*size wide. fr = frame colours [main, dark, shine].
 ## slash = false: the "no_..." icons without the red crossed-out ring (tiny board badges).
-static func draw_icon(c: CanvasItem, kind: String, p: Vector2, size: float, fr: Array = FRAMES["gold"], slash: bool = true) -> void:
+static func draw_icon(c: Variant, kind: String, p: Vector2, size: float, fr: Array = FRAMES["gold"], slash: bool = true) -> void:
 	var w := maxf(size * 0.16, 1.5)                         # Outline width
 	if not slash and kind.begins_with("no_"):
 		w = maxf(size * 0.12, 1.0)
@@ -202,7 +202,7 @@ static func draw_icon(c: CanvasItem, kind: String, p: Vector2, size: float, fr: 
 			_poly(c, _star(p, size * 0.9, size * 0.4, 5), fr[0], w)
 
 
-static func _slash(c: CanvasItem, p: Vector2, size: float, w: float) -> void:
+static func _slash(c: Variant, p: Vector2, size: float, w: float) -> void:
 	c.draw_arc(p, size * 0.98, 0.0, TAU, 28, BLACK, w * 2.2, FighterArt.AA)
 	c.draw_arc(p, size * 0.98, 0.0, TAU, 28, SLASH, w * 1.2, FighterArt.AA)
 	var d := Vector2(0.7, -0.7) * size * 0.98
@@ -210,7 +210,7 @@ static func _slash(c: CanvasItem, p: Vector2, size: float, w: float) -> void:
 	c.draw_line(p - d, p + d, SLASH, w * 1.2, FighterArt.AA)
 
 
-static func _poly(c: CanvasItem, pts: PackedVector2Array, col: Color, w: float) -> void:
+static func _poly(c: Variant, pts: PackedVector2Array, col: Color, w: float) -> void:
 	c.draw_colored_polygon(pts, col)
 	FighterArt.outline(c, pts, w)
 
@@ -227,7 +227,7 @@ static func _star(p: Vector2, r1: float, r2: float, n: int) -> PackedVector2Arra
 	return pts
 
 
-static func _padlock(c: CanvasItem, p: Vector2, s: float) -> void:
+static func _padlock(c: Variant, p: Vector2, s: float) -> void:
 	var dim := Color(0.30, 0.30, 0.36)
 	c.draw_arc(p + Vector2(0, -0.35) * s, s * 0.55, PI, TAU, 16, dim, s * 0.22, FighterArt.AA)
 	c.draw_colored_polygon(_rect(p + Vector2(-0.85, -0.3) * s, Vector2(1.7, 1.3) * s), dim)
@@ -235,7 +235,7 @@ static func _padlock(c: CanvasItem, p: Vector2, s: float) -> void:
 
 
 ## A spiral galaxy: nebula clouds, two arms of stars, a bright core (the Multiversal art).
-static func _galaxy(c: CanvasItem, p: Vector2, size: float, t: float) -> void:
+static func _galaxy(c: Variant, p: Vector2, size: float, t: float) -> void:
 	c.draw_circle(p, size * 1.0, Color(0.30, 0.10, 0.55, 0.45))
 	c.draw_circle(p + Vector2(size * 0.25, -size * 0.15), size * 0.6, Color(0.85, 0.25, 0.70, 0.25))
 	c.draw_circle(p + Vector2(-size * 0.3, size * 0.2), size * 0.55, Color(0.20, 0.45, 1.0, 0.28))

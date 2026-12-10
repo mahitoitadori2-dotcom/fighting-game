@@ -161,72 +161,86 @@ class Shot extends Node2D:
 		get_parent().add_child(b)
 		b.global_position = (g as Vector2) + Vector2(0, -26)
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := 1.0 - clampf((_t - life + 0.2) / 0.2, 0.0, 1.0)
 		var ang := vel.angle() if vel.length() > 1.0 else 0.0
 		match kind:
 			"cut":
-				draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
-				draw_arc(Vector2(-8, 0), radius, -1.15, 1.15, 12, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, 0.55 * a), 9.0, FighterArt.AA)
-				draw_arc(Vector2(-8, 0), radius, -1.0, 1.0, 12, Color(1, 1, 1, a), 3.0, FighterArt.AA)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				_cv.draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
+				_cv.draw_arc(Vector2(-8, 0), radius, -1.15, 1.15, 12, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, 0.55 * a), 9.0, FighterArt.AA)
+				_cv.draw_arc(Vector2(-8, 0), radius, -1.0, 1.0, 12, Color(1, 1, 1, a), 3.0, FighterArt.AA)
+				_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			"flame_slash":
-				draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
-				draw_arc(Vector2(-10, 0), radius, -1.25, 1.25, 14, Color(FLAME.r, FLAME.g, FLAME.b, 0.35 * a), 22.0, FighterArt.AA)
-				draw_arc(Vector2(-10, 0), radius, -1.15, 1.15, 14, Color(FLAME.r, FLAME.g, FLAME.b, a), 10.0, FighterArt.AA)
-				draw_arc(Vector2(-10, 0), radius, -0.9, 0.9, 14, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, a), 4.0, FighterArt.AA)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				_cv.draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
+				_cv.draw_arc(Vector2(-10, 0), radius, -1.25, 1.25, 14, Color(FLAME.r, FLAME.g, FLAME.b, 0.35 * a), 22.0, FighterArt.AA)
+				_cv.draw_arc(Vector2(-10, 0), radius, -1.15, 1.15, 14, Color(FLAME.r, FLAME.g, FLAME.b, a), 10.0, FighterArt.AA)
+				_cv.draw_arc(Vector2(-10, 0), radius, -0.9, 0.9, 14, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, a), 4.0, FighterArt.AA)
+				_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			"fireball", "ember":
 				var back := -vel.normalized() if vel.length() > 1.0 else Vector2.LEFT
 				for i in 4:                                    # Flame tongues trailing behind
 					var off := back * radius * (0.8 + float(i) * 0.45) + back.orthogonal() * sin(_spin * 2.0 + float(i)) * radius * 0.3
-					draw_circle(off, radius * (0.75 - float(i) * 0.15), Color(FLAME.r, FLAME.g, FLAME.b, (0.6 - float(i) * 0.12) * a))
-				draw_circle(Vector2.ZERO, radius * 1.25, Color(FLAME.r, FLAME.g, FLAME.b, 0.3 * a))
-				draw_circle(Vector2.ZERO, radius, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, a))
-				draw_circle(Vector2.ZERO, radius * 0.78, Color(FLAME.r, FLAME.g, FLAME.b, a))
-				draw_circle(Vector2(-radius * 0.15, -radius * 0.15), radius * 0.42, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, a))
+					_cv.draw_circle(off, radius * (0.75 - float(i) * 0.15), Color(FLAME.r, FLAME.g, FLAME.b, (0.6 - float(i) * 0.12) * a))
+				_cv.draw_circle(Vector2.ZERO, radius * 1.25, Color(FLAME.r, FLAME.g, FLAME.b, 0.3 * a))
+				_cv.draw_circle(Vector2.ZERO, radius, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, a))
+				_cv.draw_circle(Vector2.ZERO, radius * 0.78, Color(FLAME.r, FLAME.g, FLAME.b, a))
+				_cv.draw_circle(Vector2(-radius * 0.15, -radius * 0.15), radius * 0.42, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, a))
 				if kind == "fireball":                         # Rolling: dark swirl lines
 					for i in 3:
 						var s0 := _spin + float(i) * TAU / 3.0
-						draw_arc(Vector2.ZERO, radius * 0.6, s0, s0 + 1.2, 8, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, 0.8 * a), 3.0, FighterArt.AA)
+						_cv.draw_arc(Vector2.ZERO, radius * 0.6, s0, s0 + 1.2, 8, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, 0.8 * a), 3.0, FighterArt.AA)
 			"burn":
 				var fade := clampf((life - _t) / 0.5, 0.0, 1.0)
 				for i in 5:
 					var x := -28.0 + float(i) * 14.0
 					var h := 22.0 + 12.0 * sin(_spin * 1.6 + float(i) * 1.7)
-					draw_colored_polygon(PackedVector2Array([Vector2(x - 8, 26), Vector2(x + 8, 26), Vector2(x, 26 - h)]),
+					_cv.draw_colored_polygon(PackedVector2Array([Vector2(x - 8, 26), Vector2(x + 8, 26), Vector2(x, 26 - h)]),
 						Color(FLAME.r, FLAME.g, FLAME.b, 0.8 * fade))
-					draw_colored_polygon(PackedVector2Array([Vector2(x - 4, 26), Vector2(x + 4, 26), Vector2(x, 26 - h * 0.55)]),
+					_cv.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, 26), Vector2(x + 4, 26), Vector2(x, 26 - h * 0.55)]),
 						Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.9 * fade))
 			"debris", "meteor":
 				var r := radius
 				var up := -vel.normalized() if vel.length() > 1.0 else Vector2.UP
-				draw_line(Vector2.ZERO, up * r * 4.5, Color(FLAME.r, FLAME.g, FLAME.b, 0.25 * a), r * 1.6, FighterArt.AA)   # Burning trail
-				draw_line(Vector2.ZERO, up * r * 3.0, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.4 * a), r * 0.8, FighterArt.AA)
-				draw_circle(Vector2.ZERO, r * 1.35, Color(FLAME.r, FLAME.g, FLAME.b, 0.35 * a))
+				_cv.draw_line(Vector2.ZERO, up * r * 4.5, Color(FLAME.r, FLAME.g, FLAME.b, 0.25 * a), r * 1.6, FighterArt.AA)   # Burning trail
+				_cv.draw_line(Vector2.ZERO, up * r * 3.0, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.4 * a), r * 0.8, FighterArt.AA)
+				_cv.draw_circle(Vector2.ZERO, r * 1.35, Color(FLAME.r, FLAME.g, FLAME.b, 0.35 * a))
 				var pts := PackedVector2Array()
 				for k in 8:
 					pts.append(Vector2.from_angle(_spin * 0.4 + float(k) * TAU / 8.0) * r * (0.82 + 0.2 * sin(float(k) * 2.7)))
-				draw_colored_polygon(pts, Color(ROCK.r, ROCK.g, ROCK.b, a))
-				draw_circle(Vector2(-r * 0.25, -r * 0.25), r * 0.35, Color(ROCK_HI.r, ROCK_HI.g, ROCK_HI.b, a))
-				draw_circle(Vector2(r * 0.2, r * 0.25), r * 0.22, Color(FLAME.r, FLAME.g, FLAME.b, 0.8 * a))   # Glowing crack
-				FighterArt.outline(self, pts, 3.0 if kind == "debris" else 5.0, Color(0, 0, 0, a))
+				_cv.draw_colored_polygon(pts, Color(ROCK.r, ROCK.g, ROCK.b, a))
+				_cv.draw_circle(Vector2(-r * 0.25, -r * 0.25), r * 0.35, Color(ROCK_HI.r, ROCK_HI.g, ROCK_HI.b, a))
+				_cv.draw_circle(Vector2(r * 0.2, r * 0.25), r * 0.22, Color(FLAME.r, FLAME.g, FLAME.b, 0.8 * a))   # Glowing crack
+				FighterArt.outline(_cv, pts, 3.0 if kind == "debris" else 5.0, Color(0, 0, 0, a))
 			"pillar":
 				var hh := half_h if half_h > 0.0 else 120.0
 				if _t < delay:                                 # Warning on the floor
 					var p := 0.5 + 0.5 * sin(_t * 30.0)
-					draw_set_transform(Vector2(0, hh), 0.0, Vector2(1.0, 0.25))
-					draw_circle(Vector2.ZERO, radius + 6.0, Color(1.0, 0.2, 0.1, 0.25 + 0.3 * p))
-					draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 20, Color(1.0, 0.3, 0.1, 0.9), 4.0, FighterArt.AA)
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					_cv.draw_set_transform(Vector2(0, hh), 0.0, Vector2(1.0, 0.25))
+					_cv.draw_circle(Vector2.ZERO, radius + 6.0, Color(1.0, 0.2, 0.1, 0.25 + 0.3 * p))
+					_cv.draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 20, Color(1.0, 0.3, 0.1, 0.9), 4.0, FighterArt.AA)
+					_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				else:
 					var k := clampf((_t - delay) / 0.12, 0.0, 1.0) * a
-					draw_rect(Rect2(-radius, -hh, radius * 2.0, hh * 2.0), Color(FLAME.r, FLAME.g, FLAME.b, 0.75 * k))
-					draw_rect(Rect2(-radius * 0.5, -hh, radius, hh * 2.0), Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.85 * k))
+					_cv.draw_rect(Rect2(-radius, -hh, radius * 2.0, hh * 2.0), Color(FLAME.r, FLAME.g, FLAME.b, 0.75 * k))
+					_cv.draw_rect(Rect2(-radius * 0.5, -hh, radius, hh * 2.0), Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.85 * k))
 					for i in 4:
 						var x := -radius + float(i) * radius * 0.66
-						draw_colored_polygon(PackedVector2Array([Vector2(x, -hh), Vector2(x + radius * 0.6, -hh), Vector2(x + radius * 0.3, -hh - 30.0 - 14.0 * sin(_spin + float(i)))]),
+						_cv.draw_colored_polygon(PackedVector2Array([Vector2(x, -hh), Vector2(x + radius * 0.6, -hh), Vector2(x + radius * 0.3, -hh - 30.0 - 14.0 * sin(_spin + float(i)))]),
 							Color(FLAME.r, FLAME.g, FLAME.b, 0.8 * k))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 static func shot(src: Fighter, p_kind: String, pos: Vector2, v: Vector2, dmg: int, r: float, p_life: float, p_pierce: bool) -> Shot:
@@ -417,26 +431,40 @@ class FlameRing extends Node2D:
 		_t += delta / maxf(Engine.time_scale, 0.01)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if radius <= 1.0:
 			return
 		var a := fade
-		draw_circle(Vector2(0, -radius * 0.25), radius, Color(0.6, 0.05, 0.05, 0.10 * a))
-		draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0, 0, 0, 0.7 * a), 22.0, FighterArt.AA)
-		draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(FLAME.r, FLAME.g, FLAME.b, 0.85 * a), 14.0, FighterArt.AA)
-		draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.9 * a), 5.0, FighterArt.AA)
+		_cv.draw_circle(Vector2(0, -radius * 0.25), radius, Color(0.6, 0.05, 0.05, 0.10 * a))
+		_cv.draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(0, 0, 0, 0.7 * a), 22.0, FighterArt.AA)
+		_cv.draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(FLAME.r, FLAME.g, FLAME.b, 0.85 * a), 14.0, FighterArt.AA)
+		_cv.draw_arc(Vector2.ZERO, radius, PI, TAU, 64, Color(FLAME_HI.r, FLAME_HI.g, FLAME_HI.b, 0.9 * a), 5.0, FighterArt.AA)
 		for i in 36:                                       # Flames licking up along the circle
 			var ang := PI + float(i) / 35.0 * PI
 			var p := Vector2.from_angle(ang) * radius
 			var out := Vector2.from_angle(ang)
 			var h := 26.0 + 14.0 * sin(_t * 9.0 + float(i) * 1.3)
-			draw_colored_polygon(PackedVector2Array([p - out.orthogonal() * 10.0, p + out.orthogonal() * 10.0, p + out * h]),
+			_cv.draw_colored_polygon(PackedVector2Array([p - out.orthogonal() * 10.0, p + out.orthogonal() * 10.0, p + out * h]),
 				Color(FLAME.r, FLAME.g, FLAME.b, 0.85 * a))
 
 
 # ============================================================
 # UNKNOWN FORCE: pull (rings closing in) / repel (rings blasting out)
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class ForceWave extends Node2D:
 	var pull := true
 	var reach := 600.0
@@ -450,19 +478,33 @@ class ForceWave extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := _t / LEN
 		for i in 4:
 			var u := fmod(k + float(i) * 0.25, 1.0)
 			var r := reach * ((1.0 - u) if pull else u)
 			var a := (1.0 - k) * 0.8
-			draw_arc(Vector2.ZERO, maxf(r, 4.0), 0.0, TAU, 40, Color(0.12, 0.0, 0.05, a), 10.0, FighterArt.AA)
-			draw_arc(Vector2.ZERO, maxf(r, 4.0), 0.0, TAU, 40, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, a), 4.0, FighterArt.AA)
+			_cv.draw_arc(Vector2.ZERO, maxf(r, 4.0), 0.0, TAU, 40, Color(0.12, 0.0, 0.05, a), 10.0, FighterArt.AA)
+			_cv.draw_arc(Vector2.ZERO, maxf(r, 4.0), 0.0, TAU, 40, Color(CRIMSON.r, CRIMSON.g, CRIMSON.b, a), 4.0, FighterArt.AA)
 
 
 # ============================================================
 # WARNING MARKER on the floor
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Marker extends Node2D:
 	var r := 200.0
 	var life := 1.5
@@ -478,10 +520,24 @@ class Marker extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var p := 0.5 + 0.5 * sin(_t * 18.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.22))
-		draw_circle(Vector2.ZERO, r, Color(1.0, 0.15, 0.1, 0.15 + 0.2 * p))
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(1.0, 0.3, 0.1, 0.9), 6.0, FighterArt.AA)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		FighterArt.label(self, Vector2(0, -40), "!", 40, Color(1.0, 0.3, 0.2, 0.6 + 0.4 * p))
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.22))
+		_cv.draw_circle(Vector2.ZERO, r, Color(1.0, 0.15, 0.1, 0.15 + 0.2 * p))
+		_cv.draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(1.0, 0.3, 0.1, 0.9), 6.0, FighterArt.AA)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		FighterArt.label(_cv, Vector2(0, -40), "!", 40, Color(1.0, 0.3, 0.2, 0.6 + 0.4 * p))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

@@ -38,7 +38,7 @@ func _ready() -> void:
 	super._ready()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	anim_legs = true
 	PranksterArt.draw(c, kind, {"t": anim_time, "ph": walk_phase, "floor": is_on_floor(), "anim": FighterArt.anim_of(self),
 		"punch": punch_ext, "pose": pose, "pose_k": pose_k, "block": block_amt})
@@ -271,7 +271,7 @@ func _throw_grenade(v: Vector2, dmg: int) -> PranksterGadgets.Grenade:
 
 func _floor_below() -> float:
 	var y: Variant = Effects.ground_below(self, global_position, 1200.0)
-	return float(y) if y != null else global_position.y + 300.0
+	return (y as Vector2).y if y != null else global_position.y + 300.0
 
 
 func _flame_fan() -> void:

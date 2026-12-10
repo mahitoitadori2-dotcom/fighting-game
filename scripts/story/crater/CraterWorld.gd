@@ -121,7 +121,7 @@ static func _blocked(x: float) -> bool:
 	return x > WALL_X - 120.0
 
 
-static func draw_prop(c: CanvasItem, p: Dictionary) -> void:
+static func draw_prop(c: Variant, p: Dictionary) -> void:
 	var s: float = p["s"]
 	var v: int = p["v"]
 	var o := Vector2(float(p["x"]), FLOOR_Y + 4.0)
@@ -206,12 +206,26 @@ class PropStrip extends Node2D:
 	func _ready() -> void:
 		z_index = -1
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		for p in items:
-			CraterWorld.draw_prop(self, p)
+			CraterWorld.draw_prop(_cv, p)
 
 
 ## The MAGMA BARRIER behind the Lava Melter: a wall of falling magma (solid) until it dies.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class MagmaGate extends StaticBody2D:
 	var drained := false
 	var _t := 0.0
@@ -240,21 +254,35 @@ class MagmaGate extends StaticBody2D:
 		if OptimizationManager.on_screen(global_position, 400.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if _k <= 0.0:
 			return
 		var h := 760.0 * _k
 		for i in 7:                                              # Columns of falling magma
 			var x := -40.0 + float(i) * 13.0
 			var col := CraterArt.LAVA if i % 2 == 0 else CraterArt.LAVA_DARK
-			draw_line(Vector2(x, -h), Vector2(x + sin(_t * 3.0 + float(i)) * 4.0, 0), col, 14.0)
-		draw_circle(Vector2(0, -20), 90.0, Color(1.0, 0.4, 0.1, 0.18 * _k))
+			_cv.draw_line(Vector2(x, -h), Vector2(x + sin(_t * 3.0 + float(i)) * 4.0, 0), col, 14.0)
+		_cv.draw_circle(Vector2(0, -20), 90.0, Color(1.0, 0.4, 0.1, 0.18 * _k))
 		for i in 6:
 			var y := -fmod(_t * 220.0 + float(i) * 130.0, h)
-			draw_circle(Vector2(sin(float(i) * 2.0) * 30.0, y), 7.0, CraterArt.LAVA_HOT)
+			_cv.draw_circle(Vector2(sin(float(i) * 2.0) * 30.0, y), 7.0, CraterArt.LAVA_HOT)
 
 
 ## The BASALT WALL: columns of black basalt, solid. Corpses piled at its foot; the Breaker blows it up.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class BasaltWall extends StaticBody2D:
 	var pile := 0                                                  # Kharleming corpses piled here
 	var broken := false
@@ -284,31 +312,45 @@ class BasaltWall extends StaticBody2D:
 		if OptimizationManager.on_screen(global_position, 500.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if broken:                                                 # Rubble on both sides of the hole
 			for i in 7:
 				var rx := -120.0 + float(i) * 50.0
 				var rr := PackedVector2Array([Vector2(rx - 20, 4), Vector2(rx - 12, -26 - float(i % 3) * 12.0), Vector2(rx + 14, -20), Vector2(rx + 20, 4)])
-				draw_colored_polygon(rr, CraterArt.BASALT)
-				FighterArt.outline(self, rr, 2.5)
+				_cv.draw_colored_polygon(rr, CraterArt.BASALT)
+				FighterArt.outline(_cv, rr, 2.5)
 			return
 		for i in 7:                                                # Hexagonal columns, tall and black
 			var h := 640.0 + float((i * 5) % 3) * 50.0
 			var r := Rect2(-30.0 + float(i) * 26.0, -h, 26.0, h)
-			draw_rect(r, CraterArt.BASALT.lightened(0.05 * float(i % 2)))
-			draw_rect(r, BLACK, false, 3.0)
-			draw_line(r.position + Vector2(6, 14), r.position + Vector2(6, h - 10), CraterArt.BASALT_HI, 2.0)
+			_cv.draw_rect(r, CraterArt.BASALT.lightened(0.05 * float(i % 2)))
+			_cv.draw_rect(r, BLACK, false, 3.0)
+			_cv.draw_line(r.position + Vector2(6, 14), r.position + Vector2(6, h - 10), CraterArt.BASALT_HI, 2.0)
 		# Corpses piled at its foot (left side)
 		for i in pile:
 			var cp := Vector2(-80.0 - float(i % 3) * 46.0, -floorf(float(i) / 3.0) * 34.0)
-			draw_set_transform(cp, 0.3 * float(i % 2) - 0.15, Vector2(0.75, 0.75))
-			CraterArt.kharleming(self, {"t": 0.0, "pose": "idle", "dead": true}, false)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_cv.draw_set_transform(cp, 0.3 * float(i % 2) - 0.15, Vector2(0.75, 0.75))
+			CraterArt.kharleming(_cv, {"t": 0.0, "pose": "idle", "dead": true}, false)
+			_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			if glow > 0.0:
-				draw_circle(cp + Vector2(0, -30), 40.0, Color(1.0, 0.15, 0.1, 0.25 * glow * (0.5 + 0.5 * sin(_t * 12.0))))
+				_cv.draw_circle(cp + Vector2(0, -30), 40.0, Color(1.0, 0.15, 0.1, 0.25 * glow * (0.5 + 0.5 * sin(_t * 12.0))))
 
 
 ## A Kharleming CORPSE you can DRAG (DOWN to pick it up / drop it).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Corpse extends Node2D:
 	var master := false
 	var dragged := false
@@ -322,15 +364,29 @@ class Corpse extends Node2D:
 		if OptimizationManager.on_screen(global_position, 200.0):
 			queue_redraw()
 
-	func _draw() -> void:
-		draw_set_transform(Vector2(0, 4), 0.25 if dragged else 0.0, Vector2(0.85, 0.85))
-		CraterArt.kharleming(self, {"t": _t, "pose": "idle", "dead": true}, master)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	func _paint_all() -> void:
+		_cv.draw_set_transform(Vector2(0, 4), 0.25 if dragged else 0.0, Vector2(0.85, 0.85))
+		CraterArt.kharleming(_cv, {"t": _t, "pose": "idle", "dead": true}, master)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if not dragged:
-			draw_circle(Vector2(0, -26), 30.0 + 3.0 * sin(_t * 3.0), Color(1.0, 0.85, 0.4, 0.08))
+			_cv.draw_circle(Vector2(0, -26), 30.0 + 3.0 * sin(_t * 3.0), Color(1.0, 0.85, 0.4, 0.08))
 
 
 ## The TECHNICIAN'S BREAKER lying on the ground (an ancient Kharleming device).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class BreakerPickup extends Node2D:
 	var _t := 0.0
 
@@ -338,13 +394,27 @@ class BreakerPickup extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
-		draw_line(Vector2(0, -20), Vector2(0, -360), Color(0.4, 1.0, 1.0, 0.10 + 0.05 * sin(_t * 2.0)), 26.0)
-		CraterWorld.draw_breaker(self, Vector2(0, -60 + sin(_t * 2.5) * 8.0), 1.4, _t)
+	func _paint_all() -> void:
+		_cv.draw_line(Vector2(0, -20), Vector2(0, -360), Color(0.4, 1.0, 1.0, 0.10 + 0.05 * sin(_t * 2.0)), 26.0)
+		CraterWorld.draw_breaker(_cv, Vector2(0, -60 + sin(_t * 2.5) * 8.0), 1.4, _t)
 
 
 ## The Technician's Breaker: a heavy steel cylinder, a ring of cyan cells, one red button.
-static func draw_breaker(c: CanvasItem, p: Vector2, s: float, t: float) -> void:
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
+static func draw_breaker(c: Variant, p: Vector2, s: float, t: float) -> void:
 	c.draw_circle(p, 34.0 * s, Color(0.35, 1.0, 1.0, 0.14 + 0.06 * sin(t * 3.0)))
 	var body := Rect2(p.x - 13 * s, p.y - 22 * s, 26 * s, 44 * s)
 	FighterArt.rrect(c, body, CraterArt.METAL, CraterArt.METAL_SHADE, CraterArt.METAL_HI, 5.0, 3.0)
@@ -368,39 +438,53 @@ class Reactor extends Node2D:
 		if OptimizationManager.on_screen(global_position, 400.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var h := 300.0
 		var hot := state == "dead"
-		draw_circle(Vector2(0, -h * 0.5), 160.0, Color(0.35, 1.0, 1.0, 0.06) if not hot else Color(1.0, 0.3, 0.1, 0.10))
+		_cv.draw_circle(Vector2(0, -h * 0.5), 160.0, Color(0.35, 1.0, 1.0, 0.06) if not hot else Color(1.0, 0.3, 0.1, 0.10))
 		# The machine: a fat cylinder of plates, pipes, a glowing core window
 		var body := Rect2(-70, -h, 140, h)
-		FighterArt.rrect(self, body, CraterArt.METAL_SHADE, CraterArt.BASALT, CraterArt.METAL, 10.0, 4.5)
+		FighterArt.rrect(_cv, body, CraterArt.METAL_SHADE, CraterArt.BASALT, CraterArt.METAL, 10.0, 4.5)
 		for i in 4:
-			draw_line(Vector2(-66, -h + 50.0 + float(i) * 60.0), Vector2(66, -h + 50.0 + float(i) * 60.0), CraterArt.BASALT, 3.0)
+			_cv.draw_line(Vector2(-66, -h + 50.0 + float(i) * 60.0), Vector2(66, -h + 50.0 + float(i) * 60.0), CraterArt.BASALT, 3.0)
 		var core := Color(0.35, 1.0, 1.0) if state == "chained" else (Color(1.0, 0.35, 0.1) if hot else Color(0.25, 0.4, 0.45))
-		draw_circle(Vector2(0, -h * 0.45), 34.0, BLACK)
-		draw_circle(Vector2(0, -h * 0.45), 28.0, Color(core.r, core.g, core.b, 0.7 + 0.3 * sin(_t * (6.0 if state == "chained" else 1.0))))
+		_cv.draw_circle(Vector2(0, -h * 0.45), 34.0, BLACK)
+		_cv.draw_circle(Vector2(0, -h * 0.45), 28.0, Color(core.r, core.g, core.b, 0.7 + 0.3 * sin(_t * (6.0 if state == "chained" else 1.0))))
 		for d: float in [-1.0, 1.0]:
-			draw_line(Vector2(d * 70, -h * 0.3), Vector2(d * 130, 0), BLACK, 14.0)
-			draw_line(Vector2(d * 70, -h * 0.3), Vector2(d * 130, 0), CraterArt.METAL_SHADE, 9.0)
+			_cv.draw_line(Vector2(d * 70, -h * 0.3), Vector2(d * 130, 0), BLACK, 14.0)
+			_cv.draw_line(Vector2(d * 70, -h * 0.3), Vector2(d * 130, 0), CraterArt.METAL_SHADE, 9.0)
 		# On top: the Sacrifice in chains (or nothing / a husk)
 		var top := Vector2(0, -h)
 		if state != "freed":
 			for d: float in [-1.0, 1.0]:                         # Chains
-				draw_line(top + Vector2(d * 60, 0), top + Vector2(d * 14, -20), Color(0.4, 0.4, 0.42), 3.0)
-			draw_set_transform(top, 0.0, Vector2(1.1, 1.1))
+				_cv.draw_line(top + Vector2(d * 60, 0), top + Vector2(d * 14, -20), Color(0.4, 0.4, 0.42), 3.0)
+			_cv.draw_set_transform(top, 0.0, Vector2(1.1, 1.1))
 			if hot:
-				Kharleming.draw_bot(self, {"t": _t, "pose": "idle", "dead": true})
+				Kharleming.draw_bot(_cv, {"t": _t, "pose": "idle", "dead": true})
 			else:
-				Kharleming.draw_bot(self, {"t": _t * 3.0, "pose": "idle", "moving": true})   # Struggling
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				Kharleming.draw_bot(_cv, {"t": _t * 3.0, "pose": "idle", "moving": true})   # Struggling
+			_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			if hot:
 				for k in 4:
-					draw_circle(top + Vector2(-10 + float(k) * 7.0, -30.0 - float(k) * 18.0), 8.0 + float(k) * 3.0, Color(0.2, 0.18, 0.18, 0.3))
+					_cv.draw_circle(top + Vector2(-10 + float(k) * 7.0, -30.0 - float(k) * 18.0), 8.0 + float(k) * 3.0, Color(0.2, 0.18, 0.18, 0.3))
 
 
 ## The MOUNTAIN the VOLCANO SLAVE mines (a cave mouth in a rock face) and the slave himself.
 ## state: "chained" / "freed" (gone) / "dead" (the mine collapsed on him).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Mine extends Node2D:
 	var state := "chained"
 	var _t := 0.0
@@ -413,26 +497,40 @@ class Mine extends Node2D:
 		if OptimizationManager.on_screen(global_position, 400.0):
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var m := PackedVector2Array([Vector2(-260, 4), Vector2(-180, -260), Vector2(-60, -380), Vector2(60, -340), Vector2(200, -200), Vector2(280, 4)])
-		draw_colored_polygon(m, Color(0.14, 0.10, 0.10))
-		draw_polyline(PackedVector2Array([Vector2(-60, -370), Vector2(-90, -250), Vector2(-60, -150)]), CraterArt.LAVA, 4.0)
-		FighterArt.outline(self, m, 4.0)
+		_cv.draw_colored_polygon(m, Color(0.14, 0.10, 0.10))
+		_cv.draw_polyline(PackedVector2Array([Vector2(-60, -370), Vector2(-90, -250), Vector2(-60, -150)]), CraterArt.LAVA, 4.0)
+		FighterArt.outline(_cv, m, 4.0)
 		var mouth := EnemyArt.ellipse_points(Vector2(30, -70), 70, 70, 16)
-		draw_colored_polygon(mouth, Color(0.03, 0.02, 0.02))
+		_cv.draw_colored_polygon(mouth, Color(0.03, 0.02, 0.02))
 		if state == "dead":                                        # Collapsed: rubble over the mouth
 			for i in 6:
 				var rx := -30.0 + float(i) * 24.0
 				var rr := PackedVector2Array([Vector2(rx - 18, 4), Vector2(rx - 10, -60 - float(i % 3) * 20.0), Vector2(rx + 14, -50), Vector2(rx + 18, 4)])
-				draw_colored_polygon(rr, CraterArt.BASALT)
-				FighterArt.outline(self, rr, 2.5)
+				_cv.draw_colored_polygon(rr, CraterArt.BASALT)
+				FighterArt.outline(_cv, rr, 2.5)
 			return
 		if state == "chained":
-			CraterWorld.draw_slave(self, Vector2(-40, 0), _t, true)
+			CraterWorld.draw_slave(_cv, Vector2(-40, 0), _t, true)
 
 
 ## The VOLCANO SLAVE: a soot-black miner in rags, a pickaxe, an iron chain into the rock.
-static func draw_slave(c: CanvasItem, o: Vector2, t: float, chained: bool) -> void:
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
+static func draw_slave(c: Variant, o: Vector2, t: float, chained: bool) -> void:
 	var swing := sin(t * 2.2)
 	if chained:
 		c.draw_polyline(PackedVector2Array([o + Vector2(-10, -6), o + Vector2(30, 10), o + Vector2(70, -4)]), Color(0.38, 0.38, 0.40), 3.0)

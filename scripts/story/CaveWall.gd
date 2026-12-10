@@ -72,10 +72,32 @@ func _build() -> void:
 			p += Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(16.0, 34.0))
 			line.append(p)
 		_veins.append(line)
+	_mesh_key = ""                                # Shapes changed: record again
 	queue_redraw()
 
 
+## PHONES (2026-12-08): the wall never changes, so its shapes are RECORDED ONCE into one mesh (MeshCanvas)
+## and drawn with a single draw call. Replaying them cost ~280 draw calls per wall per frame (measured on an
+## emulated iPhone, Belly of the Monstrosity: -8 ms of game code with both walls baked). The code draws on _p.
+var _p                                            # MeshCanvas while recording
+var _mesh: ArrayMesh
+var _mesh_key := ""
+
+
 func _draw() -> void:
+	var key := "%s %d %d %d" % [style, side, int(height), int(thickness)]
+	if _mesh_key != key:
+		var mc := MeshCanvas.new()
+		_p = mc
+		_draw_all()
+		_p = null
+		_mesh = mc.build()
+		_mesh_key = key
+	if _mesh != null:
+		draw_mesh(_mesh, null)
+
+
+func _draw_all() -> void:
 	if C5_WALLS.has(style):
 		_draw_c5()
 		return
@@ -120,7 +142,7 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	for p in _poly:
 		cols.append(near.lerp(far, clampf(absf(p.x) / thickness, 0.0, 1.0)))
-	draw_polygon(_poly, cols)
+	_p.draw_polygon(_poly, cols)
 	match style:
 		"crystal":
 			_draw_crystals()
@@ -136,39 +158,39 @@ func _draw() -> void:
 			_draw_sewer()
 		"burnt", "foundry":
 			for v in _veins:                        # Ember / molten veins
-				draw_polyline(v, Color(1.0, 0.45, 0.1, 0.3), 7.0, FighterArt.AA)
-				draw_polyline(v, Color(1.0, 0.6, 0.2), 2.5, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.45, 0.1, 0.3), 7.0, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.6, 0.2), 2.5, FighterArt.AA)
 		"stone", "rune":
 			var yb := 100.0
 			while yb > -height:                     # Masonry courses
-				draw_line(Vector2(0, yb), Vector2(side * thickness, yb), Color(0.30, 0.29, 0.27), 3.0)
+				_p.draw_line(Vector2(0, yb), Vector2(side * thickness, yb), Color(0.30, 0.29, 0.27), 3.0)
 				yb -= 70.0
 			if style == "rune":
 				for v in _veins:
-					draw_polyline(v, Color(0.35, 0.8, 1.0, 0.8), 2.5, FighterArt.AA)
+					_p.draw_polyline(v, Color(0.35, 0.8, 1.0, 0.8), 2.5, FighterArt.AA)
 		"dark":
 			pass
 		"bone", "web":
 			for v in _veins:                        # Bones stuck in the wall / web strands
 				var col := Color(0.8, 0.8, 0.85, 0.35) if style == "web" else Color(0.32, 0.29, 0.36)
-				draw_polyline(v, col, 2.0 if style == "web" else 6.0, FighterArt.AA)
+				_p.draw_polyline(v, col, 2.0 if style == "web" else 6.0, FighterArt.AA)
 		"blasphemy":
 			for v in _veins:                        # Magma veins (brighter than the lava cliffs)
-				draw_polyline(v, Color(1.0, 0.35, 0.05, 0.35), 9.0, FighterArt.AA)
-				draw_polyline(v, Color(1.0, 0.55, 0.15), 3.0, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.35, 0.05, 0.35), 9.0, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.55, 0.15), 3.0, FighterArt.AA)
 		_:
 			for v in _veins:                        # Lava veins
-				draw_polyline(v, Color(1.0, 0.45, 0.1, 0.25), 7.0, FighterArt.AA)
-				draw_polyline(v, Color(1.0, 0.5, 0.12), 2.5, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.45, 0.1, 0.25), 7.0, FighterArt.AA)
+				_p.draw_polyline(v, Color(1.0, 0.5, 0.12), 2.5, FighterArt.AA)
 	var edge := PackedVector2Array()
 	for i in range(1, _poly.size() - 1):
 		edge.append(_poly[i])
-	draw_polyline(edge, Color(0, 0, 0), 6.0, FighterArt.AA)
+	_p.draw_polyline(edge, Color(0, 0, 0), 6.0, FighterArt.AA)
 	var rim := {"lava": Color(0.35, 0.22, 0.18), "crystal": Color(0.6, 0.4, 0.85), "metal": Color(0.3, 0.9, 0.9), "lab": Color(0.45, 1.0, 0.2),
 		"shaft": Color(0.95, 0.6, 0.15), "marble": Color(0.95, 0.78, 0.35), "sewer": Color(0.45, 0.8, 0.35), "blasphemy": Color(1.0, 0.4, 0.1),
 		"burnt": Color(1.0, 0.5, 0.15), "stone": Color(0.7, 0.68, 0.62), "rune": Color(0.35, 0.8, 1.0), "foundry": Color(1.0, 0.55, 0.15),
 		"dark": Color(0.25, 0.26, 0.3), "bone": Color(0.55, 0.3, 0.9), "web": Color(0.7, 0.7, 0.78)}
-	draw_polyline(edge, rim.get(style, Color(0.35, 0.22, 0.18)), 2.0, FighterArt.AA)
+	_p.draw_polyline(edge, rim.get(style, Color(0.35, 0.22, 0.18)), 2.0, FighterArt.AA)
 
 
 ## Colosseum 5 walls: gradient rock in the style's colours, veins / details, a coloured rim.
@@ -177,23 +199,23 @@ func _draw_c5() -> void:
 	var cols := PackedColorArray()
 	for p in _poly:
 		cols.append((st[0] as Color).lerp(st[1], clampf(absf(p.x) / thickness, 0.0, 1.0)))
-	draw_polygon(_poly, cols)
+	_p.draw_polygon(_poly, cols)
 	if style == "ruin" or style == "mirror" or style == "peak" or style == "cathedral":
 		var yb := 100.0
 		while yb > -height:                               # Masonry courses
-			draw_line(Vector2(0, yb), Vector2(side * thickness, yb), (st[1] as Color).lerp(st[0], 0.4), 3.0)
+			_p.draw_line(Vector2(0, yb), Vector2(side * thickness, yb), (st[1] as Color).lerp(st[0], 0.4), 3.0)
 			yb -= 64.0
 	for v in _veins:
-		draw_polyline(v, st[2], float(st[3]), FighterArt.AA)
+		_p.draw_polyline(v, st[2], float(st[3]), FighterArt.AA)
 	if style == "thorn" or style == "roots":                 # Thorns / root tips poking out
 		for i in 8:
 			var y := -float(i) * 100.0 - 40.0
-			draw_colored_polygon(PackedVector2Array([Vector2(0, y - 8), Vector2(-side * 34.0, y - 20.0), Vector2(0, y + 8)]), st[2])
+			_p.draw_colored_polygon(PackedVector2Array([Vector2(0, y - 8), Vector2(-side * 34.0, y - 20.0), Vector2(0, y + 8)]), st[2])
 	var edge := PackedVector2Array()
 	for i in range(1, _poly.size() - 1):
 		edge.append(_poly[i])
-	draw_polyline(edge, Color(0, 0, 0), 6.0, FighterArt.AA)
-	draw_polyline(edge, st[4], 2.0, FighterArt.AA)
+	_p.draw_polyline(edge, Color(0, 0, 0), 6.0, FighterArt.AA)
+	_p.draw_polyline(edge, st[4], 2.0, FighterArt.AA)
 
 
 ## Amethyst clusters growing out of the wall (Geode Cavern).
@@ -202,37 +224,37 @@ func _draw_crystals() -> void:
 	rng.seed = 77 + side
 	for i in 9:
 		var base := Vector2(side * rng.randf_range(8.0, 70.0), -rng.randf_range(30.0, height - 80.0))
-		draw_circle(base, 34.0, Color(0.7, 0.4, 1.0, 0.10))
+		_p.draw_circle(base, 34.0, Color(0.7, 0.4, 1.0, 0.10))
 		for k in 3:
 			var ang := -PI * 0.5 + side * rng.randf_range(0.3, 1.3)
 			var seg_len := rng.randf_range(22.0, 48.0)
 			var tip := base + Vector2.from_angle(ang) * seg_len
 			var n := Vector2.from_angle(ang).orthogonal() * rng.randf_range(5.0, 9.0)
 			var shard := PackedVector2Array([base + n, base + n + (tip - base) * 0.8, tip, base - n + (tip - base) * 0.8, base - n])
-			draw_colored_polygon(shard, Color(0.66, 0.38, 0.95))
-			draw_colored_polygon(PackedVector2Array([base + n * 0.2, base + n * 0.2 + (tip - base) * 0.8, tip, base]), Color(0.9, 0.78, 1.0))
+			_p.draw_colored_polygon(shard, Color(0.66, 0.38, 0.95))
+			_p.draw_colored_polygon(PackedVector2Array([base + n * 0.2, base + n * 0.2 + (tip - base) * 0.8, tip, base]), Color(0.9, 0.78, 1.0))
 			var closed := shard.duplicate()
 			closed.append(shard[0])
-			draw_polyline(closed, Color(0, 0, 0), 2.5, FighterArt.AA)
+			_p.draw_polyline(closed, Color(0, 0, 0), 2.5, FighterArt.AA)
 
 
 ## Lab wall: tiled panels + a tall glass tube of bubbling chemicals with valves.
 func _draw_lab() -> void:
 	var y := 100.0
 	while y > -height:                                  # Wall tiles
-		draw_line(Vector2(0, y), Vector2(side * thickness, y), Color(0.14, 0.17, 0.16), 2.0)
+		_p.draw_line(Vector2(0, y), Vector2(side * thickness, y), Color(0.14, 0.17, 0.16), 2.0)
 		y -= 60.0
 	var tx := side * 46.0                               # Chemical tube along the inner face
 	var tube := Rect2(minf(tx, tx + side * 34.0), -height + 60.0, 34.0, height + 30.0)
-	draw_rect(tube.grow(4.0), Color(0, 0, 0))
-	draw_rect(tube, Color(0.25, 0.65, 0.12, 0.85))
-	draw_rect(Rect2(tube.position.x + 5.0, tube.position.y, 6.0, tube.size.y), Color(1, 1, 1, 0.3))   # Glass glare
+	_p.draw_rect(tube.grow(4.0), Color(0, 0, 0))
+	_p.draw_rect(tube, Color(0.25, 0.65, 0.12, 0.85))
+	_p.draw_rect(Rect2(tube.position.x + 5.0, tube.position.y, 6.0, tube.size.y), Color(1, 1, 1, 0.3))   # Glass glare
 	for k in 6:                                         # Brass bands + valves
 		var by := -height + 120.0 + float(k) * (height - 120.0) / 6.0
-		draw_rect(Rect2(tube.position.x - 6.0, by, tube.size.x + 12.0, 10.0), Color(0.55, 0.42, 0.18))
+		_p.draw_rect(Rect2(tube.position.x - 6.0, by, tube.size.x + 12.0, 10.0), Color(0.55, 0.42, 0.18))
 		if k % 2 == 0:
-			draw_circle(Vector2(tube.get_center().x + side * 34.0, by + 5.0), 9.0, Color(0.5, 0.12, 0.10))
-			draw_line(Vector2(tube.get_center().x, by + 5.0), Vector2(tube.get_center().x + side * 34.0, by + 5.0), Color(0.3, 0.32, 0.3), 6.0)
+			_p.draw_circle(Vector2(tube.get_center().x + side * 34.0, by + 5.0), 9.0, Color(0.5, 0.12, 0.10))
+			_p.draw_line(Vector2(tube.get_center().x, by + 5.0), Vector2(tube.get_center().x + side * 34.0, by + 5.0), Color(0.3, 0.32, 0.3), 6.0)
 
 
 ## Elevator shaft wall: steel girders, cross braces, rivets and blinking warning lamps.
@@ -240,13 +262,13 @@ func _draw_shaft() -> void:
 	var y := 100.0
 	var k := 0
 	while y > -height:
-		draw_rect(Rect2(minf(0.0, side * thickness), y - 16.0, thickness, 16.0), Color(0.30, 0.29, 0.30))
-		draw_line(Vector2(side * 10.0, y), Vector2(side * 220.0, y - 120.0), Color(0.15, 0.15, 0.17), 10.0)   # Cross brace
+		_p.draw_rect(Rect2(minf(0.0, side * thickness), y - 16.0, thickness, 16.0), Color(0.30, 0.29, 0.30))
+		_p.draw_line(Vector2(side * 10.0, y), Vector2(side * 220.0, y - 120.0), Color(0.15, 0.15, 0.17), 10.0)   # Cross brace
 		for r in 5:
-			draw_circle(Vector2(side * (20.0 + float(r) * 40.0), y - 8.0), 3.0, Color(0.12, 0.12, 0.13))
+			_p.draw_circle(Vector2(side * (20.0 + float(r) * 40.0), y - 8.0), 3.0, Color(0.12, 0.12, 0.13))
 		if k % 2 == 0:
-			draw_circle(Vector2(side * 30.0, y - 60.0), 9.0, Color(0, 0, 0))
-			draw_circle(Vector2(side * 30.0, y - 60.0), 6.0, Color(1.0, 0.5, 0.1))
+			_p.draw_circle(Vector2(side * 30.0, y - 60.0), 9.0, Color(0, 0, 0))
+			_p.draw_circle(Vector2(side * 30.0, y - 60.0), 6.0, Color(1.0, 0.5, 0.1))
 		y -= 120.0
 		k += 1
 
@@ -254,18 +276,18 @@ func _draw_shaft() -> void:
 ## Marble wall of the Enlightened city: fluted column + gold bands + a sun relief.
 func _draw_marble() -> void:
 	var cx := side * 50.0
-	draw_rect(Rect2(minf(cx - side * 30.0, cx + side * 30.0), -height, 60.0, height + 100.0), Color(0.98, 0.97, 0.93))
+	_p.draw_rect(Rect2(minf(cx - side * 30.0, cx + side * 30.0), -height, 60.0, height + 100.0), Color(0.98, 0.97, 0.93))
 	for f in 4:
 		var fx := cx - side * 22.0 + side * float(f) * 15.0
-		draw_line(Vector2(fx, -height), Vector2(fx, 100.0), Color(0.80, 0.77, 0.70), 2.0)
+		_p.draw_line(Vector2(fx, -height), Vector2(fx, 100.0), Color(0.80, 0.77, 0.70), 2.0)
 	for b in 4:
 		var by := -float(b) * 220.0 - 60.0
-		draw_rect(Rect2(minf(0.0, side * thickness), by, thickness, 10.0), Color(0.95, 0.75, 0.3))
+		_p.draw_rect(Rect2(minf(0.0, side * thickness), by, thickness, 10.0), Color(0.95, 0.75, 0.3))
 	var sun := Vector2(side * 200.0, -300.0)
-	draw_circle(sun, 46.0, Color(0.95, 0.78, 0.35, 0.8))
+	_p.draw_circle(sun, 46.0, Color(0.95, 0.78, 0.35, 0.8))
 	for i in 12:
 		var a := TAU * float(i) / 12.0
-		draw_line(sun + Vector2.from_angle(a) * 50.0, sun + Vector2.from_angle(a) * 74.0, Color(0.95, 0.78, 0.35, 0.8), 4.0)
+		_p.draw_line(sun + Vector2.from_angle(a) * 50.0, sun + Vector2.from_angle(a) * 74.0, Color(0.95, 0.78, 0.35, 0.8), 4.0)
 
 
 ## Sewer wall: wet bricks, a rusty pipe dripping slime.
@@ -277,16 +299,16 @@ func _draw_sewer() -> void:
 		var x := x0
 		while x < thickness:
 			var rx := side * x
-			draw_rect(Rect2(minf(rx, rx + side * 46.0), y - 26.0, 46.0, 22.0), Color(0.13, 0.17, 0.12))
+			_p.draw_rect(Rect2(minf(rx, rx + side * 46.0), y - 26.0, 46.0, 22.0), Color(0.13, 0.17, 0.12))
 			x += 50.0
 		y -= 28.0
 		row += 1
 	var px := side * 60.0
-	draw_rect(Rect2(minf(px, px + side * 30.0), -height, 30.0, height + 100.0), Color(0.25, 0.22, 0.16))
-	draw_rect(Rect2(minf(px, px + side * 30.0), -height, 30.0, height + 100.0), Color(0, 0, 0), false, 3.0)
+	_p.draw_rect(Rect2(minf(px, px + side * 30.0), -height, 30.0, height + 100.0), Color(0.25, 0.22, 0.16))
+	_p.draw_rect(Rect2(minf(px, px + side * 30.0), -height, 30.0, height + 100.0), Color(0, 0, 0), false, 3.0)
 	for k in 5:
 		var dy := -height + 120.0 + float(k) * (height - 120.0) / 5.0
-		draw_line(Vector2(px, dy), Vector2(px - side * 8.0, dy + 30.0), Color(0.45, 0.8, 0.35, 0.8), 4.0)
+		_p.draw_line(Vector2(px, dy), Vector2(px - side * 8.0, dy + 30.0), Color(0.45, 0.8, 0.35, 0.8), 4.0)
 
 
 ## Rusted scrap plates, rivets, cyan light seams and hanging cables (Kharleming hive).
@@ -299,16 +321,16 @@ func _draw_plates() -> void:
 		var x0 := side * rng.randf_range(4.0, 20.0)
 		var w := side * rng.randf_range(120.0, thickness - 10.0)
 		var r := Rect2(minf(x0, x0 + w), y - h, absf(w), h - 6.0)
-		draw_rect(r, Color(0.36, 0.30, 0.26) if int(y) % 3 != 0 else Color(0.42, 0.24, 0.14))
-		draw_rect(r, Color(0, 0, 0), false, 2.5)
+		_p.draw_rect(r, Color(0.36, 0.30, 0.26) if int(y) % 3 != 0 else Color(0.42, 0.24, 0.14))
+		_p.draw_rect(r, Color(0, 0, 0), false, 2.5)
 		for c in [r.position + Vector2(6, 6), Vector2(r.end.x - 6, r.position.y + 6), Vector2(r.position.x + 6, r.end.y - 6), r.end - Vector2(6, 6)]:
-			draw_circle(c, 2.2, Color(0.15, 0.13, 0.12))
-		draw_line(Vector2(r.position.x, r.end.y + 3.0), Vector2(r.end.x, r.end.y + 3.0), Color(0.3, 0.95, 0.95, 0.6), 2.0)   # Light seam
+			_p.draw_circle(c, 2.2, Color(0.15, 0.13, 0.12))
+		_p.draw_line(Vector2(r.position.x, r.end.y + 3.0), Vector2(r.end.x, r.end.y + 3.0), Color(0.3, 0.95, 0.95, 0.6), 2.0)   # Light seam
 		y -= h
 	for k in 3:                                         # Hanging cables
 		var cx := side * (30.0 + float(k) * 50.0)
 		var pts := PackedVector2Array()
 		for j in 8:
 			pts.append(Vector2(cx + sin(float(j) * 0.9 + float(k)) * 8.0, -height + 40.0 + float(j) * 45.0))
-		draw_polyline(pts, Color(0, 0, 0), 5.0, FighterArt.AA)
-		draw_polyline(pts, Color(0.2, 0.2, 0.22), 2.5, FighterArt.AA)
+		_p.draw_polyline(pts, Color(0, 0, 0), 5.0, FighterArt.AA)
+		_p.draw_polyline(pts, Color(0.2, 0.2, 0.22), 2.5, FighterArt.AA)

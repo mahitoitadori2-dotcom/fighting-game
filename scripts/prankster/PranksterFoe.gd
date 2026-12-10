@@ -160,7 +160,7 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	var pk := clampf(pose_t / 0.4, 0.0, 1.0)
 	var pp := "idle"
@@ -188,5 +188,5 @@ func draw_model_on(c: CanvasItem) -> void:
 		"pose": pp, "pose_k": pk, "shadow": shadow})
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	PranksterArt.draw(c, "jester", {"t": t, "pose": "idle", "shadow": true})

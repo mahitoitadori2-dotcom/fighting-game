@@ -42,13 +42,13 @@ func _attack(p: EnemyPattern) -> void:
 			SoundManager.play_sfx("beam", -4.0)
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	ExtArt.humanoid(c, s, CFG)
 	_eye_fx(c, pose, pose_t)
 
 
-static func _eye_fx(c: CanvasItem, p: String, pt: float) -> void:
+static func _eye_fx(c: Variant, p: String, pt: float) -> void:
 	var eye := Vector2(14, -170)
 	if p == "watch_tele":
 		c.draw_circle(eye, 6.0 + 10.0 * clampf(pt / 0.8, 0.0, 1.0), Color(RUNE.r, RUNE.g, RUNE.b, 0.6))
@@ -57,5 +57,5 @@ static func _eye_fx(c: CanvasItem, p: String, pt: float) -> void:
 		FighterArt.beam_gradient(c, Vector2(eye.x + 10.0, BEAM_Y), BEAM_LEN, 14.0 * fade + 1.0, RUNE, Color.WHITE)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.humanoid(c, {"t": t, "pose": "idle"}, CFG)

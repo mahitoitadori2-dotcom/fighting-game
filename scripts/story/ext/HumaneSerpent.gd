@@ -55,7 +55,7 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "rush"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	if pose.begins_with("tail"):
 		s["pose"] = "idle"                                  # The tail does the work
@@ -64,5 +64,5 @@ func draw_model_on(c: CanvasItem) -> void:
 		c.draw_arc(Vector2(0, -40), 110.0, 0.2, PI - 0.2, 16, Color(1, 1, 1, maxf(0.0, 0.7 - pose_t * 3.0)), 6.0, FighterArt.AA)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.humanoid(c, {"t": t, "pose": "idle"}, CFG)

@@ -120,25 +120,39 @@ class Fly extends Node2D:
 		Effects.explosion(self, global_position, 14.0 if not battle else 20.0, true)
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var body := ORANGE if not battle else Color(1.0, 0.25, 0.1)
 		if onslaught:
-			draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.55, 0.1, 0.35))
+			_cv.draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.55, 0.1, 0.35))
 		var flap := sin(_t * 60.0) * 5.0
 		for s: float in [-1.0, 1.0]:                # Wings
-			draw_colored_polygon(PackedVector2Array([Vector2(-2, -2), Vector2(-8, -8 + s * flap - 4), Vector2(4, -6 + s * flap)]), Color(0.9, 0.9, 1.0, 0.6))
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(-2, -2), Vector2(-8, -8 + s * flap - 4), Vector2(4, -6 + s * flap)]), Color(0.9, 0.9, 1.0, 0.6))
 		var r := 5.0 if not battle else 6.5
-		draw_circle(Vector2.ZERO, r + 2.0, Color(0, 0, 0))
-		draw_circle(Vector2.ZERO, r, body)
-		draw_circle(Vector2(r * 0.6, -1), r * 0.45, Color(0.1, 0.1, 0.12))       # Head
-		draw_circle(Vector2(r * 0.8, -2), 1.3, ORANGE_HI)
+		_cv.draw_circle(Vector2.ZERO, r + 2.0, Color(0, 0, 0))
+		_cv.draw_circle(Vector2.ZERO, r, body)
+		_cv.draw_circle(Vector2(r * 0.6, -1), r * 0.45, Color(0.1, 0.1, 0.12))       # Head
+		_cv.draw_circle(Vector2(r * 0.8, -2), 1.3, ORANGE_HI)
 		if battle:                                  # Stinger
-			draw_colored_polygon(PackedVector2Array([Vector2(-r, -2), Vector2(-r, 2), Vector2(-r - 6, 0)]), Color(0.1, 0.1, 0.1))
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(-r, -2), Vector2(-r, 2), Vector2(-r - 6, 0)]), Color(0.1, 0.1, 0.1))
 
 
 # ============================================================
 # ANTI LASER (visual)
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Beam extends Node2D:
 	var length := 900.0
 	var height := 22.0
@@ -157,19 +171,33 @@ class Beam extends Node2D:
 			return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := 1.0 - _t / LEN
 		var h := height * (1.6 if big else 1.0) * (0.4 + 0.6 * k)
 		var end := Vector2(dir * length, 0)
-		draw_line(Vector2.ZERO, end, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.3 * k), h * 2.2, FighterArt.AA)
-		draw_line(Vector2.ZERO, end, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.9 * k), h, FighterArt.AA)
-		draw_line(Vector2.ZERO, end, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, k), h * 0.35, FighterArt.AA)
-		draw_circle(Vector2.ZERO, h * 0.9, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, k))
+		_cv.draw_line(Vector2.ZERO, end, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.3 * k), h * 2.2, FighterArt.AA)
+		_cv.draw_line(Vector2.ZERO, end, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.9 * k), h, FighterArt.AA)
+		_cv.draw_line(Vector2.ZERO, end, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, k), h * 0.35, FighterArt.AA)
+		_cv.draw_circle(Vector2.ZERO, h * 0.9, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, k))
 
 
 # ============================================================
 # ENERGY POOL
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Pool extends Node2D:
 	var source: Fighter
 	var width := 320.0
@@ -209,7 +237,7 @@ class Pool extends Node2D:
 			CombatManager.apply_hit(h, ff)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var grow := clampf(_t / 0.3, 0.0, 1.0)
 		var fade := clampf((duration - _t) / 0.6, 0.0, 1.0)
 		var w := width * 0.5 * grow
@@ -219,16 +247,30 @@ class Pool extends Node2D:
 			pts.append(Vector2(-w + u * w * 2.0, -4.0 - sin(u * PI) * 10.0 - sin(_t * 4.0 + u * 9.0) * 2.0))
 		pts.append(Vector2(w, 2))
 		pts.append(Vector2(-w, 2))
-		draw_colored_polygon(pts, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.75 * fade))
+		_cv.draw_colored_polygon(pts, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.75 * fade))
 		for k in 5:                                  # Bubbles
 			var bx := -w * 0.8 + fmod(float(k) * 71.0 + _t * 30.0, w * 1.6)
-			draw_circle(Vector2(bx, -8.0 - fmod(_t * 20.0 + float(k) * 7.0, 14.0)), 3.0, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, 0.8 * fade))
-		draw_polyline(pts.slice(0, 17), Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, fade), 3.0)
+			_cv.draw_circle(Vector2(bx, -8.0 - fmod(_t * 20.0 + float(k) * 7.0, 14.0)), 3.0, Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, 0.8 * fade))
+		_cv.draw_polyline(pts.slice(0, 17), Color(ORANGE_HI.r, ORANGE_HI.g, ORANGE_HI.b, fade), 3.0)
 
 
 # ============================================================
 # SHARDS (Never Out Of Plans)
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Shard extends Node2D:
 	var source: Fighter
 	var vel := Vector2.ZERO
@@ -259,19 +301,33 @@ class Shard extends Node2D:
 				AntiFx.hit(source, ff, damage, Vector2(160, -140), global_position, "never_out_of_plans", HitData.KIND_EXPLOSION)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var a := 1.0 - clampf((_t - life + 0.2) / 0.2, 0.0, 1.0)
 		var pts := PackedVector2Array([Vector2(10, 0), Vector2(-4, -4), Vector2(-8, 0), Vector2(-4, 4)])
 		var col := Color(ORANGE.r, ORANGE.g, ORANGE.b, a) if energy else Color(METAL.r, METAL.g, METAL.b, a)
 		if energy:
-			draw_circle(Vector2.ZERO, 9.0, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.3 * a))
-		draw_colored_polygon(pts, col)
-		FighterArt.outline(self, pts, 2.0, Color(0, 0, 0, a))
+			_cv.draw_circle(Vector2.ZERO, 9.0, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.3 * a))
+		_cv.draw_colored_polygon(pts, col)
+		FighterArt.outline(_cv, pts, 2.0, Color(0, 0, 0, a))
 
 
 # ============================================================
 # THE CLUMP (Never Out Of Plans)
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Clump extends Node2D:
 	var grow := 0.0                    # 0..1 while the metal comes together
 	var _t := 0.0
@@ -280,19 +336,33 @@ class Clump extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var shake := Vector2(sin(_t * 70.0), cos(_t * 63.0)) * 3.0 * grow
 		var r := 10.0 + 34.0 * grow
-		draw_circle(shake, r * 1.6, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.25 * grow))
+		_cv.draw_circle(shake, r * 1.6, Color(ORANGE.r, ORANGE.g, ORANGE.b, 0.25 * grow))
 		var pts := PackedVector2Array()
 		for i in 10:
 			pts.append(shake + Vector2.from_angle(float(i) * TAU / 10.0 + _t) * r * (0.8 + 0.25 * sin(float(i) * 2.7)))
-		draw_colored_polygon(pts, METAL)
+		_cv.draw_colored_polygon(pts, METAL)
 		for k in 4:                                  # Glowing seams between the welded scraps
 			var a := float(k) * 1.6 + _t * 2.0
-			draw_line(shake + Vector2.from_angle(a) * r * 0.2, shake + Vector2.from_angle(a + 0.5) * r * 0.85, ORANGE_HI, 3.0)
-		FighterArt.outline(self, pts, 3.5)
+			_cv.draw_line(shake + Vector2.from_angle(a) * r * 0.2, shake + Vector2.from_angle(a + 0.5) * r * 0.85, ORANGE_HI, 3.0)
+		FighterArt.outline(_cv, pts, 3.5)
 		for k in 6:                                  # Scraps still flying in
 			var u := fmod(_t * 2.0 + float(k) / 6.0, 1.0)
 			var from := Vector2.from_angle(float(k) * TAU / 6.0) * (90.0 * (1.0 - u) + r)
-			draw_rect(Rect2(shake + from - Vector2(4, 3), Vector2(8, 6)), METAL.lightened(0.2))
+			_cv.draw_rect(Rect2(shake + from - Vector2(4, 3), Vector2(8, 6)), METAL.lightened(0.2))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

@@ -185,7 +185,7 @@ static func shape_points(lane: int, c: Vector2, r: float) -> PackedVector2Array:
 
 
 ## Draws a lane's shape: black edge, fill, a light shine (alpha a). fill_a < 1 = a hollow receiver.
-static func draw_shape(ci: CanvasItem, lane: int, c: Vector2, r: float, col: Color, a: float = 1.0, fill_a: float = 1.0) -> void:
+static func draw_shape(ci: Variant, lane: int, c: Vector2, r: float, col: Color, a: float = 1.0, fill_a: float = 1.0) -> void:
 	var outer := shape_points(lane, c, r + 4.0)
 	var inner := shape_points(lane, c, r)
 	ci.draw_colored_polygon(outer, Color(0, 0, 0, a))

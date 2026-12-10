@@ -50,7 +50,7 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "charge"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	super.draw_model_on(c)
 	if not is_dead:                                                   # Glowing red eyes
 		var ey := Vector2(data.body_size.x * 0.42, -data.body_size.y * 0.72)
@@ -58,5 +58,5 @@ func draw_model_on(c: CanvasItem) -> void:
 		c.draw_circle(ey, 7.0, Color(1.0, 0.1, 0.05, 0.25))
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	OrdArt.animal(c, "boar", {"t": t})

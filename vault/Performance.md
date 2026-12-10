@@ -283,3 +283,54 @@ few per frame, 1.3-2.3 s on the emulated phone) and freed when the level closes.
   needs an ad account in the user's name + a chosen cosmetic reward.
 - Locally the game appears 1.2 s after the tap (download already done in the background). Not measured on a
   real phone network.
+
+## 2026-12-08 (later): freezes, phone fps in 171-174, smaller download
+- **The 200-500 ms "RENDER / browser" spikes in every older `?soak=perf` report were the TEST TOOL**: websoak.js
+  ran a GC + object scans every 15 s. `UB_NOMEM=1 node websoak.js ...` skips them; with it the worst frame in
+  any level is 50-70 ms (one 115 ms). The user's real-phone 1 s freezes are NOT reproduced in emulation.
+- **Download**: story + boss music (83 tracks) moved out of the web pck into `web/play/music.pck` (32 MB),
+  downloaded in the background 3 s after start and added with `ProjectSettings.load_resource_pack`
+  (`scripts/audio/WebMusic.gd`; a track asked for earlier starts when it arrives). Web pck **51.5 -> 19.7 MB**;
+  what a visitor waits for: ~60 MB -> ~30 MB (wasm is sent gzipped by GitHub Pages: 37 -> 10 MB).
+  Menu / fight / boss / torture-song / Madness music stay in the main pck. Tested `?soak=music`.
+- **Phone fps** (emulated iPhone, FAST, no probes): 171 21 -> 22.5-23, 172 22 (same), 174 23-27 (noise), 175-178 33-35.
+  Done: CaveWall baked into one mesh (MeshCanvas); idle DialogueBox redraws at the background rate on FAST/POTATO;
+  idle Story board redraws 12/s on FAST/POTATO (was 30/s; ~17 ms a redraw even on a PC).
+  Pixel-art pass on/off A/B (`?soak=perfbelly&pixab`): no difference - not the cost.
+  **What is left:** ~1000 draw calls a frame, mostly the FIGHTERS' art (hundreds of shapes each, replayed
+  every frame; 5 on screen in 171/174). The real fix is drawing each fighter into a cached texture or one
+  mesh per frame - a bigger rework, not started.
+- Headless note: on FAST, a headless PC run prints `Parameter "material" is null` (dummy renderer only; was
+  there before these changes too).
+
+## 2026-12-09: everything drawn as meshes (the user's "change the rendering of everything")
+- **What changed:** on web, phones and FAST / POTATO (`GraphicsSettings.bake_art()`), every fighter / enemy
+  (`Fighter._draw_model`), the fire-level actors, campfire, dialogue box, Story board, menu backdrop's moving
+  layers, character portraits, floors (ArenaGround) and ~90 other drawn things (projectiles, hazards, effects,
+  gadgets, open-world props) are RECORDED into `MeshCanvas` meshes each time they redraw: a few draw calls instead
+  of one per shape. Same shapes, same order: text / pictures end a mesh, are drawn, and a new mesh starts
+  (`MeshCanvas.paint` / `draw_to`). PC on REGULAR / REAL still draws straight (smoother edges).
+- How: all `c: CanvasItem` drawing parameters became `c: Variant` (585 places) so the recorder can stand in;
+  classes that drew on `self` now draw on `_cv` (this node or the recorder). Circles use a cached unit-ring table.
+- **Numbers (emulated iPhone, FAST, `UB_NOMEM=1`; `&nobake` = old way, same build):**
+  | Scene | old fps (draws) | new fps (draws) |
+  |---|---|---|
+  | Versus (4 matchups) | 27-28 (~520) | 31-34 (~150) |
+  | Boss levels 6-62 | 30-41 (370-740) | 39-49 (90-150) |
+  | Hunt 82-110 | 33-37 (~450) | 38-43 (~140) |
+  | Level 171 / 174 / 176 | 22 / 25.5 / 34 (~1000 / 1030 / 500) | 28 / 33 / 40 (~250 / 150 / 190) |
+  | DemiLand / Craterum / Ordinariorum | 30 / 29 / 25 (620-830) | 35 / 35 / 33 (170-190) |
+  | Orbis | 43 (489) | 60 (22) |
+  | Story board | 33 (499) | 39-47 |
+  | Main menu | 32 | 36 |
+- Fighter art time (GDScript) about the same as before (2-2.5 ms a frame in 171).
+- **Loading:** the perf mode now prints `PERF LOAD <scene> first frame X ms, worst settle frame Y ms`. Most
+  screens 25-70 ms; open worlds 200-300 ms; Achievements was 700 ms (~300 cards in one frame) -> now built
+  24 cards a frame with shared styles.
+- Menu portraits (animated) refresh at the background rate on FAST / POTATO (every 2nd frame) instead of every frame.
+- **Menus still ~33-36 fps in emulation:** hiding the backdrop gives +15 ms with only 8 draw calls and the map
+  shader off changes nothing = SwiftShader pixel-fill cost (full-screen layers), not a real-phone cost. Not chased.
+- New test modes: `?soak=perfbelly&bakeab` (mesh vs plain A/B), `?soak=perfmenu` (what redraws on each menu +
+  hide-one-piece), `?soak=bakeshots[&nobake]` (screenshots), `&nobake` on any mode.
+- Checked: screenshots mesh vs plain identical (171, 174, 48, Story board, menus); phoneall + mobile PASS;
+  mode checks on REGULAR PASS.

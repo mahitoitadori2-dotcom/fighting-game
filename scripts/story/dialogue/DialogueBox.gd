@@ -53,6 +53,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _player_i := 0
 const HOLD_SKIP := 0.8
 var _hold := 0.0
+var _drawn_sel := -99                            # What the last redraw showed (see _process)
+var _drawn_i := -99
 var _touch_down := false
 var _skip_lbl: Label
 
@@ -70,16 +72,16 @@ func _ready() -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true                       # The fight is FROZEN while people talk
 	_shade = _canvas()
-	_shade.draw.connect(_draw_shade)
+	_shade.draw.connect(func() -> void: _baked(_shade, _draw_shade))
 	for side in 2:                                 # Portraits: own nodes so the listener can be DIMMED
 		var s := _canvas()
-		s.draw.connect(_draw_slot.bind(s, side))
+		s.draw.connect(func() -> void: _baked(s, func(c: Variant) -> void: _draw_slot(c, side)))
 		_slots.append(s)
 	_paint = Control.new()
 	_paint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_paint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_paint)
-	_paint.draw.connect(_draw_all)
+	_paint.draw.connect(func() -> void: _baked(_paint, _draw_all))
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_font_size_override("font_size", 26)
@@ -153,14 +155,23 @@ func _process(delta: float) -> void:
 				_pick()
 			else:
 				_advance()                                  # Tests: never stop for dialogue
-	_paint.queue_redraw()
-	_shade.queue_redraw()
+	# PHONES (2026-12-08): once a line is fully typed only the slow bob / glow / pulse moves, so on FAST and
+	# POTATO the box and the two portraits are redrawn at the background rate (GraphicsSettings), not every
+	# frame - each portrait is a whole character drawing (~1 ms each on a phone). Typing, the fade-in and the
+	# hold-to-skip ring still redraw every frame.
+	var busy := _fade < 1.0 or not _typed() or _hold > 0.0 or GraphicsSettings.bg_should_redraw() 		or _sel != _drawn_sel or _i != _drawn_i                 # (A new pick / line shows at once)
+	_drawn_sel = _sel
+	_drawn_i = _i
+	if busy:
+		_paint.queue_redraw()
+		_shade.queue_redraw()
 	_update_hold_skip(delta, r)
 	var who := String(lines[_i][0]) if _i >= 0 and _i < lines.size() else ""
 	for side in 2:
 		var on: bool = _slot_speaker[side] == who
 		_slots[side].modulate = _slots[side].modulate.lerp(Color(1, 1, 1, _fade) if on else Color(0.34, 0.33, 0.38, _fade), minf(delta * 10.0, 1.0))
-		_slots[side].queue_redraw()
+		if busy:
+			_slots[side].queue_redraw()
 
 
 func _canvas() -> Control:
@@ -172,23 +183,35 @@ func _canvas() -> Control:
 
 
 ## A soft vignette: the edges darker than the middle, a little deeper at the bottom (the box).
-func _draw_shade() -> void:
+## Each layer is recorded into one mesh on web / phones / FAST (GraphicsSettings.bake_art).
+var _keep := {}                                  # canvas -> its recorded meshes (kept alive)
+
+
+func _baked(ci: CanvasItem, painter: Callable) -> void:
+	if GraphicsSettings.bake_art():
+		_keep[ci] = MeshCanvas.paint(ci, painter)
+	else:
+		_keep.erase(ci)
+		painter.call(ci)
+
+
+func _draw_shade(c: Variant) -> void:
 	var sz := _shade.size
 	var a := 0.30 * _fade
-	_shade.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, a))
+	c.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, a))
 	for i in 6:
 		var k := float(i) / 6.0
 		var band := 26.0 + 10.0 * float(i)
 		var col := Color(0, 0, 0, 0.07 * _fade * (1.0 - k))
-		_shade.draw_rect(Rect2(0, 0, sz.x, band), col)
-		_shade.draw_rect(Rect2(0, sz.y - band * 2.4, sz.x, band * 2.4), col)
-		_shade.draw_rect(Rect2(0, 0, band, sz.y), col)
-		_shade.draw_rect(Rect2(sz.x - band, 0, band, sz.y), col)
+		c.draw_rect(Rect2(0, 0, sz.x, band), col)
+		c.draw_rect(Rect2(0, sz.y - band * 2.4, sz.x, band * 2.4), col)
+		c.draw_rect(Rect2(0, 0, band, sz.y), col)
+		c.draw_rect(Rect2(sz.x - band, 0, band, sz.y), col)
 
 
 ## One portrait above the frame (left slot faces right, right slot faces left), standing on a
 ## lit pedestal; the one speaking gets a soft light behind it.
-func _draw_slot(c: Control, side: int) -> void:
+func _draw_slot(c: Variant, side: int) -> void:
 	var sp: String = _slot_speaker[side]
 	if sp == "" or _i < 0 or _i >= lines.size():
 		return
@@ -379,13 +402,12 @@ func _exit_tree() -> void:
 # ============================================================
 # DRAWING
 # ============================================================
-func _draw_all() -> void:
-	var c := _paint
+func _draw_all(c: Variant) -> void:
 	if _i < 0 or _i >= lines.size():
 		return
 	var r := _box_rect()
 	var who := String(lines[_i][0])
-	c.modulate.a = _fade
+	_paint.modulate.a = _fade
 	_frame(c, r)
 	# Name plate in the top-left corner: gold tabs, a gem, pops in on a new speaker
 	var nm := StoryDialogue.name_of(who)
@@ -428,7 +450,7 @@ func _option_rects(n: int) -> Array:
 	return out
 
 
-func _draw_options(c: Control, opts: Array) -> void:
+func _draw_options(c: Variant, opts: Array) -> void:
 	var rects := _option_rects(opts.size())
 	for k in opts.size():
 		var rr: Rect2 = rects[k]
@@ -454,7 +476,7 @@ static func _cut_rect(r: Rect2, k: float) -> PackedVector2Array:
 
 ## The ANCIENT frame: a dark gradient inside, a carved stone border, a double gold rim with a
 ## light sweeping over it, ornate corners with red gems, a band of runes.
-func _frame(c: Control, r: Rect2) -> void:
+func _frame(c: Variant, r: Rect2) -> void:
 	c.draw_rect(r.grow(14.0), STONE)
 	for i in 6:                                                 # Stone bevel
 		c.draw_rect(r.grow(14.0 - float(i)), Color(1, 1, 1, 0.015 * float(6 - i)), false, 1.0)

@@ -147,22 +147,22 @@ func _throw_block(to_x: float, damage: int) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~240 x 340)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_golem(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_golem(c, {"t": t, "pose": "idle"})
 
 
-static func _block(c: CanvasItem, r: Rect2, col: Color) -> void:
+static func _block(c: Variant, r: Rect2, col: Color) -> void:
 	var pts := FighterArt.rrect_points(r, 6.0)
 	c.draw_colored_polygon(pts, col)
 	c.draw_line(r.position + Vector2(4, 4), Vector2(r.end.x - 4, r.position.y + 4), STONE_HI, 3.0)
 	FighterArt.outline(c, pts, 4.0)
 
 
-static func draw_golem(c: CanvasItem, s: Dictionary) -> void:
+static func draw_golem(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

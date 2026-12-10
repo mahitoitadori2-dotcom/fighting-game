@@ -136,16 +136,30 @@ class ArtNode extends Node2D:
 	func _process(_delta: float) -> void:
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if fighter == null or not is_instance_valid(fighter):
 			return
-		fighter.draw_model_on(self)
+		fighter.draw_model_on(_cv)
 		if not is_nan(cut_x):           # Cartoon red cut along the split
-			draw_rect(Rect2(cut_x - 5.0, -128, 10, 122), Color(0.86, 0.10, 0.14))
-			draw_rect(Rect2(cut_x - 2.0, -126, 4, 118), Color(0.55, 0.03, 0.07))
+			_cv.draw_rect(Rect2(cut_x - 5.0, -128, 10, 122), Color(0.86, 0.10, 0.14))
+			_cv.draw_rect(Rect2(cut_x - 2.0, -126, 4, 118), Color(0.55, 0.03, 0.07))
 
 
 ## Blood puddle (Drill) or scorch mark (Fire). Sits on the floor, behind fighters.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class GroundDecal extends Node2D:
 	var kind := "blood"
 	var _t := 0.0
@@ -158,7 +172,7 @@ class GroundDecal extends Node2D:
 		if _t < 1.2:
 			queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := clampf((_t - 0.25) / 0.6, 0.0, 1.0)
 		if k <= 0.0:
 			return
@@ -169,29 +183,43 @@ class GroundDecal extends Node2D:
 			var r := w * (0.85 + 0.15 * sin(float(i) * 2.7))
 			pts.append(Vector2(cos(a) * r, -1.0 + sin(a) * r * 0.16))
 		if kind == "blood":
-			draw_colored_polygon(FighterArt.wobble(pts, Vector2(0, -1), 1.5), Color(0, 0, 0))
+			_cv.draw_colored_polygon(FighterArt.wobble(pts, Vector2(0, -1), 1.5), Color(0, 0, 0))
 			var inner := PackedVector2Array()
 			for p in pts:
 				inner.append(p * 0.92 + Vector2(0, -0.1))
-			draw_colored_polygon(inner, Color(0.80, 0.08, 0.12))
-			draw_circle(Vector2(-w * 0.3, -3), w * 0.12, Color(1.0, 0.4, 0.42))
+			_cv.draw_colored_polygon(inner, Color(0.80, 0.08, 0.12))
+			_cv.draw_circle(Vector2(-w * 0.3, -3), w * 0.12, Color(1.0, 0.4, 0.42))
 			for d in [Vector2(-w - 12.0, -2), Vector2(w + 10.0, -1), Vector2(w * 0.45, 0)]:
-				draw_circle(d, 4.5 * k, Color(0, 0, 0))
-				draw_circle(d, 3.0 * k, Color(0.80, 0.08, 0.12))
+				_cv.draw_circle(d, 4.5 * k, Color(0, 0, 0))
+				_cv.draw_circle(d, 3.0 * k, Color(0.80, 0.08, 0.12))
 		else:   # Scorch: charred black with a dark-red burnt rim
-			draw_colored_polygon(pts, Color(0.35, 0.02, 0.02, 0.8))
+			_cv.draw_colored_polygon(pts, Color(0.35, 0.02, 0.02, 0.8))
 			var inner := PackedVector2Array()
 			for p in pts:
 				inner.append(p * 0.8)
-			draw_colored_polygon(inner, Color(0.06, 0.04, 0.04, 0.95))
+			_cv.draw_colored_polygon(inner, Color(0.06, 0.04, 0.04, 0.95))
 			for i in 5:
 				var x := sin(float(i) * 3.1) * w * 0.6
-				draw_circle(Vector2(x, -2), 2.0, Color(0.6, 0.0, 0.0, 0.6 + 0.4 * sin(_t * 6.0 + float(i))))
+				_cv.draw_circle(Vector2(x, -2), 2.0, Color(0.6, 0.0, 0.0, 0.6 + 0.4 * sin(_t * 6.0 + float(i))))
 
 
 # ============================================================
 # The death animation
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class DeathFx extends Node2D:
 	const LIFE := 1.45                       # Respawn happens at 1.5 s
 	const HEAD := Vector2(2, -113)
@@ -416,7 +444,7 @@ class DeathFx extends Node2D:
 		x = clampf(x, 0.0, 1.0)
 		return x * x
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if type == DeathManager.DROWN:      # The goo pool he sinks into (purple -> black gradient)
 			var k := clampf(_t / 0.3, 0.0, 1.0)
 			var pts := PackedVector2Array()
@@ -426,8 +454,8 @@ class DeathFx extends Node2D:
 				var p := Vector2(cos(a) * (60.0 * k + 3.0), -1.0 + sin(a) * (60.0 * k + 3.0) * 0.22)
 				pts.append(p)
 				cols.append(Color(0.30, 0.12, 0.42) if p.y < -1.0 else Color(0.02, 0.0, 0.04))
-			draw_polygon(pts, cols)
-			FighterArt.outline(self, pts, 3.0)
+			_cv.draw_polygon(pts, cols)
+			FighterArt.outline(_cv, pts, 3.0)
 
 	func _draw_top() -> void:
 		for pt in _particles:
@@ -453,3 +481,17 @@ class DeathFx extends Node2D:
 				var by := -2.0 - fmod(_t * 26.0 + float(i) * 7.0, 12.0)
 				_top.draw_circle(Vector2(bx, by), 3.4, Color(0, 0, 0, 0.8))
 				_top.draw_circle(Vector2(bx, by), 2.4, Color(0.55, 0.3, 0.85, 0.9))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

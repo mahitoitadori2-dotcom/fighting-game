@@ -141,10 +141,10 @@ func _update_gust(delta: float) -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	for s in _streaks:
 		var p := Vector2(float(s[0]), float(s[1]))
-		draw_line(p, p - Vector2(_gust_dir * 120.0, 0), Color(0.85, 0.92, 1.0, 0.35), 3.0)
+		_cv.draw_line(p, p - Vector2(_gust_dir * 120.0, 0), Color(0.85, 0.92, 1.0, 0.35), 3.0)
 
 
 ## Removes every strike still waiting (level over).
@@ -217,7 +217,7 @@ class Strike extends Node2D:
 			if r == "hit" and owner_d != null and is_instance_valid(owner_d) and f == owner_d.manager.player:
 				owner_d.player_hits += 1
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		if not _struck:
 			_draw_warning()
 		else:
@@ -226,24 +226,24 @@ class Strike extends Node2D:
 	func _draw_warning() -> void:
 		var w := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
 		var blink := 0.5 + 0.5 * sin(_age * 26.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, half_w * (0.35 + 0.65 * w), Color(col.r, col.g, col.b, 0.22 + 0.25 * w))
-		draw_arc(Vector2.ZERO, half_w + 6.0, 0.0, TAU, 28, Color(1.0, 0.3, 0.2, 0.45 + 0.4 * blink), 6.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
+		_cv.draw_circle(Vector2.ZERO, half_w * (0.35 + 0.65 * w), Color(col.r, col.g, col.b, 0.22 + 0.25 * w))
+		_cv.draw_arc(Vector2.ZERO, half_w + 6.0, 0.0, TAU, 28, Color(1.0, 0.3, 0.2, 0.45 + 0.4 * blink), 6.0)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		match kind:
 			"lightning":                                   # A faint line of light from the clouds
-				draw_line(Vector2(0, -900), Vector2.ZERO, Color(col.r, col.g, col.b, 0.12 + 0.3 * w * blink), 2.0 + 3.0 * w)
+				_cv.draw_line(Vector2(0, -900), Vector2.ZERO, Color(col.r, col.g, col.b, 0.12 + 0.3 * w * blink), 2.0 + 3.0 * w)
 			"meteors":                                     # The stone, still high up, growing
 				var y := -900.0 + 300.0 * w
-				draw_circle(Vector2(sin(_seed) * 40.0 * (1.0 - w), y), 6.0 + 10.0 * w, Color(1.0, 0.55, 0.2, 0.5 + 0.5 * w))
+				_cv.draw_circle(Vector2(sin(_seed) * 40.0 * (1.0 - w), y), 6.0 + 10.0 * w, Color(1.0, 0.55, 0.2, 0.5 + 0.5 * w))
 			"rockfall":                                    # Dust trickling down
 				for i in 5:
 					var ph := fmod(_age * 2.5 + float(i) * 0.2, 1.0)
-					draw_circle(Vector2((float(i) - 2.0) * 6.0, -500.0 + 480.0 * ph), 2.5, Color(0.6, 0.55, 0.5, 0.7))
+					_cv.draw_circle(Vector2((float(i) - 2.0) * 6.0, -500.0 + 480.0 * ph), 2.5, Color(0.6, 0.55, 0.5, 0.7))
 			_:                                             # Cracks in the floor
 				for i in 5:
 					var a := PI + PI * (float(i) + 0.5) / 5.0
-					draw_line(Vector2.ZERO, Vector2.from_angle(a) * Vector2(half_w, 10.0) * w, Color(col.r, col.g, col.b, 0.9), 3.0)
+					_cv.draw_line(Vector2.ZERO, Vector2.from_angle(a) * Vector2(half_w, 10.0) * w, Color(col.r, col.g, col.b, 0.9), 3.0)
 
 	func _draw_land(k: float) -> void:
 		var fade := 1.0 - clampf((k - 0.55) / 0.45, 0.0, 1.0)
@@ -252,30 +252,62 @@ class Strike extends Node2D:
 				var up := minf(1.0, k / 0.12)
 				var slab := PackedVector2Array([Vector2(-half_w, 0), Vector2(-half_w * 0.5, -height * 0.7 * up), Vector2(-half_w * 0.05, -height * up),
 					Vector2(half_w * 0.55, -height * 0.6 * up), Vector2(half_w, 0)])
-				draw_colored_polygon(slab, Color(col.r, col.g, col.b, fade))
+				_cv.draw_colored_polygon(slab, Color(col.r, col.g, col.b, fade))
 				FighterArt.outline(self, slab, 3.0, Color(0, 0, 0, fade))
 			"eruption":
 				var h := height * minf(1.0, k / 0.15)
 				var pts := PackedVector2Array([Vector2(-half_w, 0), Vector2(-half_w * 0.6, -h * 0.6), Vector2(-half_w * 0.4, -h), Vector2(half_w * 0.4, -h), Vector2(half_w * 0.6, -h * 0.6), Vector2(half_w, 0)])
-				draw_colored_polygon(pts, Color(0.75, 0.15, 0.03, fade))
-				draw_rect(Rect2(-half_w * 0.25, -h, half_w * 0.5, h), Color(1.0, 0.85, 0.4, fade))
+				_cv.draw_colored_polygon(pts, Color(0.75, 0.15, 0.03, fade))
+				_cv.draw_rect(Rect2(-half_w * 0.25, -h, half_w * 0.5, h), Color(1.0, 0.85, 0.4, fade))
 			"lightning":
 				var pts2 := PackedVector2Array()
 				var rng := RandomNumberGenerator.new()
 				rng.seed = int(_seed * 1000.0)
 				for i in 10:
 					pts2.append(Vector2(rng.randf_range(-22.0, 22.0) if i > 0 and i < 9 else 0.0, -900.0 + 100.0 * float(i)))
-				draw_polyline(pts2, Color(col.r, col.g, col.b, 0.35 * fade), 18.0)
-				draw_polyline(pts2, Color(1, 1, 1, fade), 5.0)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
-				draw_circle(Vector2.ZERO, half_w * 2.2, Color(col.r, col.g, col.b, 0.45 * fade))
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				_cv.draw_polyline(pts2, Color(col.r, col.g, col.b, 0.35 * fade), 18.0)
+				_cv.draw_polyline(pts2, Color(1, 1, 1, fade), 5.0)
+				_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
+				_cv.draw_circle(Vector2.ZERO, half_w * 2.2, Color(col.r, col.g, col.b, 0.45 * fade))
+				_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			"meteors", "rockfall":
 				var stone := Color(0.30, 0.18, 0.12) if kind == "meteors" else col
-				draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -18), 26.0, 20.0, 10), Color(stone.r, stone.g, stone.b, fade))
+				_cv.draw_colored_polygon(EnemyArt.ellipse_points(Vector2(0, -18), 26.0, 20.0, 10), Color(stone.r, stone.g, stone.b, fade))
 				if kind == "meteors":
-					draw_circle(Vector2(0, -18), 14.0, Color(1.0, 0.55, 0.15, 0.8 * fade))
+					_cv.draw_circle(Vector2(0, -18), 14.0, Color(1.0, 0.55, 0.15, 0.8 * fade))
 				for i in 6:
 					var v := Vector2(sin(_seed + float(i) * 1.7) * 260.0, -260.0 - float(i) * 30.0)
 					var t := k * LIFE
-					draw_circle(v * t + Vector2(0, 900.0 * t * t), 5.0 * fade, Color(col.r, col.g, col.b, fade))
+					_cv.draw_circle(v * t + Vector2(0, 900.0 * t * t), 5.0 * fade, Color(col.r, col.g, col.b, fade))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

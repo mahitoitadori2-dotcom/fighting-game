@@ -124,7 +124,7 @@ func _draw_card(card: Button, s: Dictionary) -> void:
 			FighterArt.label(card, Vector2(sz.x * 0.5, sz.y * 0.5 + 80.0 + float(i) * 24.0), lines[i], 15, Color(0.7, 0.7, 0.75))
 
 
-func _draw_hero(c: CanvasItem, skin: String, hero: String) -> void:
+func _draw_hero(c: Variant, skin: String, hero: String) -> void:
 	match skin:
 		"assassin":
 			AssassinSkin.draw_portrait(c, hero, _t)

@@ -115,17 +115,17 @@ func _frost_slow(victim: Fighter) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~70 x 140)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["axe"] = axe_in_hand
 	draw_jarl(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_jarl(c, {"t": t, "pose": "idle", "axe": true})
 
 
-static func draw_jarl(c: CanvasItem, s: Dictionary) -> void:
+static func draw_jarl(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -223,7 +223,7 @@ static func draw_jarl(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_arc(Vector2(46, -2), 30.0 + pt * 80.0, PI, TAU, 16, Color(ICE.r, ICE.g, ICE.b, maxf(0.0, 1.0 - pt * 4.0)), 6.0, FighterArt.AA)
 
 
-static func _axe(c: CanvasItem, hand: Vector2, angle: float) -> void:
+static func _axe(c: Variant, hand: Vector2, angle: float) -> void:
 	var d := Vector2.from_angle(angle)
 	var top := hand + d * 34.0
 	var bottom := hand - d * 12.0

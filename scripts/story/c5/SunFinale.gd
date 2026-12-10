@@ -261,15 +261,29 @@ class BombArt extends Node2D:
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var pulse := 0.5 + 0.5 * sin(_t * 8.0)
-		draw_circle(Vector2.ZERO, 34.0 + pulse * 8.0, Color(1.0, 0.85, 0.4, 0.25))
-		draw_circle(Vector2.ZERO, 20.0, Color(0, 0, 0))
-		draw_circle(Vector2.ZERO, 17.0, Color(0.95, 0.75, 0.3))
-		draw_circle(Vector2(-5, -5), 6.0, Color(1, 1, 0.9))
-		draw_line(Vector2(6, -16), Vector2(14, -28), Color(0.3, 0.25, 0.2), 3.0)
-		draw_circle(Vector2(14, -30), 4.0 + pulse * 3.0, Color(1.0, 0.6 + 0.4 * pulse, 0.2))
-		FighterArt.label(self, Vector2(0, -48), "SOLAR BOMB", 14, Color(1.0, 0.9, 0.5))
+		_cv.draw_circle(Vector2.ZERO, 34.0 + pulse * 8.0, Color(1.0, 0.85, 0.4, 0.25))
+		_cv.draw_circle(Vector2.ZERO, 20.0, Color(0, 0, 0))
+		_cv.draw_circle(Vector2.ZERO, 17.0, Color(0.95, 0.75, 0.3))
+		_cv.draw_circle(Vector2(-5, -5), 6.0, Color(1, 1, 0.9))
+		_cv.draw_line(Vector2(6, -16), Vector2(14, -28), Color(0.3, 0.25, 0.2), 3.0)
+		_cv.draw_circle(Vector2(14, -30), 4.0 + pulse * 3.0, Color(1.0, 0.6 + 0.4 * pulse, 0.2))
+		FighterArt.label(_cv, Vector2(0, -48), "SOLAR BOMB", 14, Color(1.0, 0.9, 0.5))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 class PlatformArt extends Node2D:
@@ -281,17 +295,31 @@ class PlatformArt extends Node2D:
 	func _process(_delta: float) -> void:
 		if shake > 0.0:
 			queue_redraw()
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var off := Vector2(randf_range(-3.0, 3.0), 0) * clampf(shake * 3.0, 0.0, 1.0) if shake > 0.0 else Vector2.ZERO
 		var r := Rect2(off, size)
 		var rock := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x - 14.0, r.end.y), Vector2(r.position.x + size.x * 0.5, r.end.y + 26.0), Vector2(r.position.x + 14.0, r.end.y)])
-		draw_colored_polygon(rock, Color(0.78, 0.72, 0.62) if not crumbles else Color(0.62, 0.55, 0.46))
-		draw_rect(Rect2(r.position, Vector2(size.x, 10.0)), Color(1.0, 0.92, 0.7))
-		FighterArt.outline(self, rock, 4.0)
+		_cv.draw_colored_polygon(rock, Color(0.78, 0.72, 0.62) if not crumbles else Color(0.62, 0.55, 0.46))
+		_cv.draw_rect(Rect2(r.position, Vector2(size.x, 10.0)), Color(1.0, 0.92, 0.7))
+		FighterArt.outline(_cv, rock, 4.0)
 		if crumbles and shake > 0.0:
 			for i in 4:
 				var x := size.x * (0.2 + 0.2 * float(i))
-				draw_line(off + Vector2(x, 0), off + Vector2(x + 8.0, size.y), Color(0.2, 0.1, 0.05), 2.0)
+				_cv.draw_line(off + Vector2(x, 0), off + Vector2(x + 8.0, size.y), Color(0.2, 0.1, 0.05), 2.0)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 class FireWall extends Node2D:
@@ -301,13 +329,27 @@ class FireWall extends Node2D:
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
-	func _draw() -> void:
-		draw_rect(Rect2(-2400, -1400, 2400, 2400), Color(1.0, 0.4, 0.05, 0.85))
+	func _paint_all() -> void:
+		_cv.draw_rect(Rect2(-2400, -1400, 2400, 2400), Color(1.0, 0.4, 0.05, 0.85))
 		for i in 18:
 			var y := -900.0 + float(i) * 70.0
 			var r := 60.0 + 30.0 * sin(_t * 7.0 + float(i) * 1.7)
-			draw_circle(Vector2(sin(_t * 3.0 + float(i)) * 30.0, y), r, Color(1.0, 0.65 + 0.2 * sin(float(i)), 0.2, 0.8))
-			draw_circle(Vector2(-40.0 + sin(_t * 5.0 + float(i)) * 20.0, y + 30.0), r * 0.6, Color(1.0, 0.95, 0.6, 0.8))
+			_cv.draw_circle(Vector2(sin(_t * 3.0 + float(i)) * 30.0, y), r, Color(1.0, 0.65 + 0.2 * sin(float(i)), 0.2, 0.8))
+			_cv.draw_circle(Vector2(-40.0 + sin(_t * 5.0 + float(i)) * 20.0, y + 30.0), r * 0.6, Color(1.0, 0.95, 0.6, 0.8))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 class LedgeArt extends Node2D:
@@ -317,7 +359,21 @@ class LedgeArt extends Node2D:
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
+	func _paint_all() -> void:
+		_cv.draw_line(Vector2(0, 0), Vector2(0, -160), Color(0.3, 0.25, 0.2), 6.0)
+		_cv.draw_colored_polygon(PackedVector2Array([Vector2(0, -160), Vector2(70 + sin(_t * 4.0) * 6.0, -140), Vector2(0, -120)]), Color(0.3, 0.75, 1.0))
+		FighterArt.label(_cv, Vector2(0, -180), "THE EDGE  -  ESCAPE HERE", 16, Color(1, 1, 1, 0.9))
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
 	func _draw() -> void:
-		draw_line(Vector2(0, 0), Vector2(0, -160), Color(0.3, 0.25, 0.2), 6.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -160), Vector2(70 + sin(_t * 4.0) * 6.0, -140), Vector2(0, -120)]), Color(0.3, 0.75, 1.0))
-		FighterArt.label(self, Vector2(0, -180), "THE EDGE  -  ESCAPE HERE", 16, Color(1, 1, 1, 0.9))
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

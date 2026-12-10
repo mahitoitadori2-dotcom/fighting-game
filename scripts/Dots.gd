@@ -13,11 +13,11 @@ static var _disc: Texture2D
 static var _soft: Texture2D
 
 
-static func circle(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
+static func circle(c: Variant, p: Vector2, r: float, col: Color) -> void:
 	c.draw_texture_rect(_disc_tex(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, col)
 
 
-static func glow(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
+static func glow(c: Variant, p: Vector2, r: float, col: Color) -> void:
 	c.draw_texture_rect(_soft_tex(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, col)
 
 

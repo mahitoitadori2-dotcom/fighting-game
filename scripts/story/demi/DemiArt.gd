@@ -18,7 +18,7 @@ const TIGER := Color(0.78, 0.42, 0.14)
 ## cfg (all optional, plus every ExtArt.humanoid key):
 ##   mask: true (bone skull mask)   feathers: int   paint: Color (war stripes)   teeth: true
 ##   pelt: true (tiger pelt hood + cape)   headdress: true (the chieftain's big feather crown)
-static func tribal(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func tribal(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var h: float = cfg.get("h", 1.0)
 	var w: float = cfg.get("w", 1.0)
@@ -92,7 +92,7 @@ static func tribal(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
 
 ## A big cat on four legs. cfg: size (1 = cub ~110 px long), coat, stripes, eye, scars (bool),
 ## old (bool: grey muzzle, ribs). Poses: idle / bite / claw / pounce / roar / rush (+ _tele).
-static func beast(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func beast(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)
@@ -178,7 +178,7 @@ static func beast(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
 ## A walking dead tree. cfg: h (1 = ~150 px), bark, glow (Color: living light in its cracks, or
 ## none), eye, branches (int), roots (bool: root legs instead of two trunks).
 ## Poses: idle / sweep / slam / cast / hop / spit (+ _tele).
-static func treant(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> void:
+static func treant(c: Variant, s: Dictionary, cfg: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

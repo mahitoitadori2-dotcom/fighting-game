@@ -93,22 +93,40 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var armed := _age >= arm_time
 	if is_onslaught:
-		draw_circle(Vector2(0, -20), 40.0, Color(1.0, 0.5, 0.1, 0.28))
+		_cv.draw_circle(Vector2(0, -20), 40.0, Color(1.0, 0.5, 0.1, 0.28))
 	# Yellow warning triangle (3 tones + thick outline)
 	var tri := PackedVector2Array([Vector2(-28, 0), Vector2(28, 0), Vector2(0, -46)])
-	draw_colored_polygon(tri, Color(0.78, 0.52, 0.08))
-	draw_colored_polygon(PackedVector2Array([Vector2(-28, 0), Vector2(16, 0), Vector2(-2, -41)]), Color(0.98, 0.80, 0.20))
-	draw_colored_polygon(PackedVector2Array([Vector2(-20, -3), Vector2(-8, -3), Vector2(-5, -20), Vector2(-12, -14)]), Color(1.0, 0.95, 0.65))
+	_cv.draw_colored_polygon(tri, Color(0.78, 0.52, 0.08))
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(-28, 0), Vector2(16, 0), Vector2(-2, -41)]), Color(0.98, 0.80, 0.20))
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(-20, -3), Vector2(-8, -3), Vector2(-5, -20), Vector2(-12, -14)]), Color(1.0, 0.95, 0.65))
 	var closed: PackedVector2Array = tri.duplicate()
 	closed.append(tri[0])
-	draw_polyline(closed, FighterArt.BLACK, 4.0, FighterArt.AA)
+	_cv.draw_polyline(closed, FighterArt.BLACK, 4.0, FighterArt.AA)
 	# "!" mark
-	draw_line(Vector2(0, -33), Vector2(0, -16), FighterArt.BLACK, 4.0)
-	draw_circle(Vector2(0, -9), 2.8, FighterArt.BLACK)
+	_cv.draw_line(Vector2(0, -33), Vector2(0, -16), FighterArt.BLACK, 4.0)
+	_cv.draw_circle(Vector2(0, -9), 2.8, FighterArt.BLACK)
 	# Blinking light: fast red when armed
 	var blink := 0.5 + 0.5 * sin(_age * (18.0 if armed else 6.0))
-	draw_circle(Vector2(0, -50), 5.0, FighterArt.BLACK)
-	draw_circle(Vector2(0, -50), 3.5, Color(1.0, 0.15 + 0.2 * blink, 0.1) if armed else Color(0.5, 0.5, 0.5))
+	_cv.draw_circle(Vector2(0, -50), 5.0, FighterArt.BLACK)
+	_cv.draw_circle(Vector2(0, -50), 3.5, Color(1.0, 0.15 + 0.2 * blink, 0.1) if armed else Color(0.5, 0.5, 0.5))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

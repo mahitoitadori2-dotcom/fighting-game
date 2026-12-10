@@ -147,15 +147,15 @@ func _on_phase_changed(new_phase: int) -> void:
 # ============================================================
 # ART (facing right, origin = feet, ~260 x 220 with wings and tail)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_dragon(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_dragon(c, {"t": t, "pose": "idle"})
 
 
-static func draw_dragon(c: CanvasItem, s: Dictionary) -> void:
+static func draw_dragon(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -284,7 +284,7 @@ static func draw_dragon(c: CanvasItem, s: Dictionary) -> void:
 		c.draw_line(head + Vector2(30, 6), origin, LIGHT, 14.0 * fade, FighterArt.AA)
 
 
-static func _head(c: CanvasItem, head: Vector2, pose_v: String, _pt: float, t: float, dead: bool, rage: bool) -> void:
+static func _head(c: Variant, head: Vector2, pose_v: String, _pt: float, t: float, dead: bool, rage: bool) -> void:
 	var open := 0.0
 	if pose_v == "beam_tele" or pose_v == "beam" or pose_v == "spears_tele":
 		open = 1.0
@@ -316,7 +316,7 @@ static func _head(c: CanvasItem, head: Vector2, pose_v: String, _pt: float, t: f
 		c.draw_line(head + Vector2(0, -12), head + Vector2(16, -9), EnemyArt.BLACK, 2.5)
 
 
-static func _wing(c: CanvasItem, root: Vector2, flap: float, far: bool, _t: float) -> void:
+static func _wing(c: Variant, root: Vector2, flap: float, far: bool, _t: float) -> void:
 	var col := WING_SKIN.darkened(0.15) if far else WING_SKIN
 	var tips: Array[Vector2] = []
 	for i in 4:
@@ -339,7 +339,7 @@ static func _wing(c: CanvasItem, root: Vector2, flap: float, far: bool, _t: floa
 
 
 ## Blood splatter + a drip that slowly runs down.
-static func _blood(c: CanvasItem, p: Vector2, r: float, t: float, phase_v: float) -> void:
+static func _blood(c: Variant, p: Vector2, r: float, t: float, phase_v: float) -> void:
 	c.draw_circle(p, r, Color(BLOOD.r, BLOOD.g, BLOOD.b, 0.85))
 	c.draw_circle(p + Vector2(r * 0.8, -r * 0.4), r * 0.4, Color(BLOOD.r, BLOOD.g, BLOOD.b, 0.85))
 	c.draw_circle(p + Vector2(-r * 0.7, r * 0.5), r * 0.3, BLOOD_DARK)
@@ -349,7 +349,7 @@ static func _blood(c: CanvasItem, p: Vector2, r: float, t: float, phase_v: float
 
 
 ## Thick tapering tube (tail / neck): outline, body, lit stripe.
-static func _tube(c: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, shade: Color, base: Color) -> void:
+static func _tube(c: Variant, pts: PackedVector2Array, w0: float, w1: float, shade: Color, base: Color) -> void:
 	var n := pts.size()
 	for i in n:
 		c.draw_circle(pts[i], lerpf(w0, w1, float(i) / float(n - 1)) * 0.5 + 3.0, EnemyArt.BLACK)

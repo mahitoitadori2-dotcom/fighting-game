@@ -53,14 +53,32 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	for w: Array in _walkers:
 		var moving := float(w[3]) <= 0.0
 		var s := float(w[7])
 		var bob := absf(sin(float(w[6]) * 9.0)) * 2.0 if moving and String(w[4]) == "human" else 0.0
-		draw_set_transform(Vector2(float(w[0]), floor_y - bob), 0.0, Vector2(float(w[1]) * s, s))
+		_cv.draw_set_transform(Vector2(float(w[0]), floor_y - bob), 0.0, Vector2(float(w[1]) * s, s))
 		if String(w[4]) == "human":
-			OrdArt.villager(self, int(w[5]), float(w[6]))
+			OrdArt.villager(_cv, int(w[5]), float(w[6]))
 		else:
-			OrdArt.animal(self, String(w[4]), {"t": float(w[6]), "moving": moving, "pose": "walk" if moving else "idle"})
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			OrdArt.animal(_cv, String(w[4]), {"t": float(w[6]), "moving": moving, "pose": "walk" if moving else "idle"})
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

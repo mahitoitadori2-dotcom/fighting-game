@@ -90,9 +90,9 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "slam"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	NightmareLordBoss.draw_lord(c, art_state(), 3)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	FireLordArt._draw_figure(c, {"t": t, "tear": 3})

@@ -6,7 +6,7 @@ extends RefCounted
 ## Plus an orange charge glow while Overcharge builds up.
 
 
-static func draw(c: CanvasItem, p: Player) -> void:
+static func draw(c: Variant, p: Player) -> void:
 	var charge := 0.0
 	if p is AntiArchitect:
 		charge = (p as AntiArchitect).charge_amt
@@ -17,7 +17,7 @@ static func draw(c: CanvasItem, p: Player) -> void:
 	ArchitectArt.set_palette(ArchitectArt.NORMAL_PALETTE)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ArchitectArt.set_palette(ArchitectArt.ANTI_PALETTE)
 	ArchitectArt.draw_portrait(c, t)
 	ArchitectArt.set_palette(ArchitectArt.NORMAL_PALETTE)

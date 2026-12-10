@@ -321,28 +321,42 @@ class DropShadow extends Node2D:
 		_t += delta
 		queue_redraw()
 
-	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, 150.0, Color(0, 0, 0, 0.45))
+	func _paint_all() -> void:
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
+		_cv.draw_circle(Vector2.ZERO, 150.0, Color(0, 0, 0, 0.45))
 		var blink := 0.5 + 0.5 * sin(_t * (30.0 if danger else 12.0))
-		draw_arc(Vector2.ZERO, 180.0, 0.0, TAU, 32, Color(1.0, 0.25, 0.2, 0.4 + 0.5 * blink), 8.0, FighterArt.AA)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_cv.draw_arc(Vector2.ZERO, 180.0, 0.0, TAU, 32, Color(1.0, 0.25, 0.2, 0.4 + 0.5 * blink), 8.0, FighterArt.AA)
+		_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ============================================================
 # ART (facing right, origin = feet, ~500 x 240)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["climbing"] = _climbing
 	draw_massacre(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_massacre(c, {"t": t, "pose": "idle"})
 
 
-static func draw_massacre(c: CanvasItem, s: Dictionary) -> void:
+static func draw_massacre(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)

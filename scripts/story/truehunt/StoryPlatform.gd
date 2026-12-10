@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(cs)
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed
 	var hw := width * 0.5
@@ -46,9 +46,27 @@ func _draw() -> void:
 		var x := lerpf(-hw, hw, u)
 		var depth := 16.0 + 30.0 * sin(u * PI) + rng.randf_range(-5.0, 5.0)
 		pts.append(Vector2(x * (0.92 if i > 0 and i < steps else 1.0), depth))
-	draw_colored_polygon(pts, tint)
-	FighterArt.outline(self, pts, 3.0, Color(0.02, 0.01, 0.01))
-	draw_line(Vector2(-hw + 3, 2), Vector2(hw - 3, 2), tint.lightened(0.35), 3.0)       # Lit top edge
+	_cv.draw_colored_polygon(pts, tint)
+	FighterArt.outline(_cv, pts, 3.0, Color(0.02, 0.01, 0.01))
+	_cv.draw_line(Vector2(-hw + 3, 2), Vector2(hw - 3, 2), tint.lightened(0.35), 3.0)       # Lit top edge
 	for i in 4:                                                                          # Cracks
 		var x := rng.randf_range(-hw * 0.7, hw * 0.7)
-		draw_line(Vector2(x, 5), Vector2(x + rng.randf_range(-8, 8), 14.0 + rng.randf_range(0, 10)), tint.darkened(0.5), 2.0)
+		_cv.draw_line(Vector2(x, 5), Vector2(x + rng.randf_range(-8, 8), 14.0 + rng.randf_range(0, 10)), tint.darkened(0.5), 2.0)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

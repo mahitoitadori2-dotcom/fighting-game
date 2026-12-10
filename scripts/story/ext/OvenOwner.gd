@@ -77,7 +77,7 @@ func _cancel_pattern() -> void:
 	super._cancel_pattern()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	ExtArt.humanoid(c, art_state(), CFG)
 	if pose == "guard":                                   # The fire shield
 		var a := 0.35 + 0.15 * sin(anim_time * 20.0)
@@ -85,5 +85,5 @@ func draw_model_on(c: CanvasItem) -> void:
 		c.draw_arc(Vector2(0, -80), 90.0, 0.0, TAU, 28, Color(HOT.r, HOT.g, HOT.b, a + 0.3), 5.0, FighterArt.AA)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	ExtArt.humanoid(c, {"t": t, "pose": "idle"}, CFG)

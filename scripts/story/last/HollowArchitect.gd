@@ -126,7 +126,7 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "drill"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	var pose_v: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -135,12 +135,12 @@ func draw_model_on(c: CanvasItem) -> void:
 	draw_hollow(c, float(s.get("t", 0.0)), float(s.get("walk", 0.0)), bool(s.get("floor", true)), punch, drill)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_hollow(c, t, 0.0, true, 0.0, 0.0)
 
 
 ## The Architect's model in the hollow palette, with cracks of dark light across the chest.
-static func draw_hollow(c: CanvasItem, t: float, ph: float, on_floor: bool, punch: float, drill: float) -> void:
+static func draw_hollow(c: Variant, t: float, ph: float, on_floor: bool, punch: float, drill: float) -> void:
 	c.draw_circle(Vector2(0, -70), 58.0, Color(0.45, 0.40, 0.70, 0.12 + 0.05 * sin(t * 2.0)))
 	ArchitectArt.set_palette(HOLLOW_PALETTE)
 	ArchitectArt._draw_figure(c, t, ph, on_floor, punch, 0.0, drill, 0.0, false, false)

@@ -34,7 +34,7 @@ const MASKS := ["circle", "triangle", "square", "diamond", "hexagon", "pentagon"
 ## The baseplate. cfg keys (all optional):
 ##   k (size), wide (x stretch: buffer, not taller), leg (leg thickness), float (no legs: hovers),
 ##   skin / skin_shade / cloak / cloak_shade, mask (shape), hood (true), arm_f / arm_b (0..1 swing)
-static func body(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> Dictionary:
+static func body(c: Variant, s: Dictionary, cfg: Dictionary) -> Dictionary:
 	var k: float = cfg.get("k", 1.0)
 	var wide: float = cfg.get("wide", 1.0)
 	var leg_w: float = cfg.get("leg", 7.0)
@@ -107,7 +107,7 @@ static func body(c: CanvasItem, s: Dictionary, cfg: Dictionary) -> Dictionary:
 	return {"hand_f": hand_f, "hand_b": hand_b, "head": head, "neck": neck, "hip": hip, "k": k, "wide": wide}
 
 
-static func _limb(c: CanvasItem, a: Vector2, b: Vector2, w: float, col: Color) -> void:
+static func _limb(c: Variant, a: Vector2, b: Vector2, w: float, col: Color) -> void:
 	var elbow := a.lerp(b, 0.5) + Vector2(-4.0, 4.0)
 	c.draw_line(a, elbow, BLACK, w + 4.0)
 	c.draw_line(elbow, b, BLACK, w + 4.0)
@@ -118,7 +118,7 @@ static func _limb(c: CanvasItem, a: Vector2, b: Vector2, w: float, col: Color) -
 
 
 ## A CERAMIC MASK of a geometric shape: off-white glaze, a hairline crack, two eye slits glowing red.
-static func ceramic_mask(c: CanvasItem, ctr: Vector2, r: float, shape: String, t: float, dead: bool = false) -> void:
+static func ceramic_mask(c: Variant, ctr: Vector2, r: float, shape: String, t: float, dead: bool = false) -> void:
 	var pts := shape_points(ctr, r, shape)
 	c.draw_colored_polygon(pts, CERAMIC)
 	c.draw_arc(ctr + Vector2(0, r * 0.1), r * 0.6, 0.3, PI - 0.3, 10, Color(CERAMIC_SHADE.r, CERAMIC_SHADE.g, CERAMIC_SHADE.b, 0.8), r * 0.25)   # Glaze shade
@@ -156,7 +156,7 @@ static func shape_points(ctr: Vector2, r: float, shape: String) -> PackedVector2
 
 
 ## Red flames licking up from a point (thrown burning weapons, the Jester's balls).
-static func flames(c: CanvasItem, p: Vector2, r: float, t: float, n: int = 5) -> void:
+static func flames(c: Variant, p: Vector2, r: float, t: float, n: int = 5) -> void:
 	for i in n:
 		var a := -PI * 0.5 + (float(i) - float(n - 1) * 0.5) * 0.45
 		var h := r * (1.4 + 0.5 * sin(t * 13.0 + float(i) * 1.7))
@@ -218,7 +218,7 @@ static func family_of(name_or_family: String) -> String:
 
 
 ## Draws a weapon from its grip along angle `ang` (0 = pointing right). burning = on fire.
-static func weapon(c: CanvasItem, name_or_family: String, grip: Vector2, ang: float, k: float, t: float, burning: bool = false) -> void:
+static func weapon(c: Variant, name_or_family: String, grip: Vector2, ang: float, k: float, t: float, burning: bool = false) -> void:
 	var fam := family_of(name_or_family)
 	var d := Vector2.from_angle(ang)
 	var nv := d.orthogonal()
@@ -378,7 +378,7 @@ static func weapon(c: CanvasItem, name_or_family: String, grip: Vector2, ang: fl
 
 
 ## A bow held across the aim `d`: a curved wooden limb and its string.
-static func _bow_arc(c: CanvasItem, grip: Vector2, d: Vector2, nv: Vector2, k: float) -> void:
+static func _bow_arc(c: Variant, grip: Vector2, d: Vector2, nv: Vector2, k: float) -> void:
 	var limb := PackedVector2Array()
 	for i in 13:
 		var f := float(i) / 12.0 * 2.0 - 1.0                        # -1 .. 1 along the bow
@@ -388,12 +388,12 @@ static func _bow_arc(c: CanvasItem, grip: Vector2, d: Vector2, nv: Vector2, k: f
 	c.draw_polyline(limb, WOOD.lightened(0.08), 6.0 * k)
 
 
-static func _haft(c: CanvasItem, a: Vector2, b: Vector2, k: float) -> void:
+static func _haft(c: Variant, a: Vector2, b: Vector2, k: float) -> void:
 	c.draw_line(a, b, BLACK, 7.0 * k + 3.0)
 	c.draw_line(a, b, WOOD, 7.0 * k)
 
 
-static func _blade(c: CanvasItem, grip: Vector2, d: Vector2, nv: Vector2, k: float, hilt: float, blen: float, bw: float, curved: bool) -> Vector2:
+static func _blade(c: Variant, grip: Vector2, d: Vector2, nv: Vector2, k: float, hilt: float, blen: float, bw: float, curved: bool) -> Vector2:
 	var guard_p := grip + d * 6.0 * k
 	c.draw_line(grip - d * hilt * 0.6 * k, guard_p, BLACK, 7.0 * k + 3.0)
 	c.draw_line(grip - d * hilt * 0.6 * k, guard_p, WOOD.darkened(0.3), 7.0 * k)
@@ -418,7 +418,7 @@ static func _blade(c: CanvasItem, grip: Vector2, d: Vector2, nv: Vector2, k: flo
 
 
 ## The ANCIENT WEIGHT (the Trader): a heavy bronze weight on a chain, old runes on it.
-static func ancient_weight(c: CanvasItem, hand: Vector2, k: float, swing: float, t: float) -> Vector2:
+static func ancient_weight(c: Variant, hand: Vector2, k: float, swing: float, t: float) -> Vector2:
 	var w := hand + Vector2(sin(swing) * 34.0 * k, cos(swing) * 34.0 * k)
 	var links := 6
 	for i in links:
@@ -436,7 +436,7 @@ static func ancient_weight(c: CanvasItem, hand: Vector2, k: float, swing: float,
 # ============================================================
 # INSTRUMENTS (the Musician of Nightmares)
 # ============================================================
-static func instrument(c: CanvasItem, kind: String, hands: Dictionary, k: float, t: float, play: float) -> void:
+static func instrument(c: Variant, kind: String, hands: Dictionary, k: float, t: float, play: float) -> void:
 	var hf: Vector2 = hands.get("hand_f", Vector2.ZERO)
 	var hb: Vector2 = hands.get("hand_b", Vector2.ZERO)
 	match kind:
@@ -497,7 +497,7 @@ static func instrument(c: CanvasItem, kind: String, hands: Dictionary, k: float,
 # ============================================================
 # THE TROUPE'S HEART - PLACEHOLDER (the user will send a sketch and it gets imported)
 # ============================================================
-static func troupe_heart(c: CanvasItem, s: Dictionary) -> void:
+static func troupe_heart(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var reach: Vector2 = s.get("reach", Vector2.ZERO)                  # Local point a tentacle grabs
 	var reach_k: float = s.get("reach_k", 0.0)

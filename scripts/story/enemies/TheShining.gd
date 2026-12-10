@@ -106,17 +106,17 @@ func _attack(p: EnemyPattern) -> void:
 # ============================================================
 # ART (origin = bottom of the robe of light, ~80 x 150)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["angry"] = _angry
 	draw_shining(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_shining(c, {"t": t, "pose": "idle"})
 
 
-static func draw_shining(c: CanvasItem, s: Dictionary) -> void:
+static func draw_shining(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose_v: String = s.get("pose", "idle")
 	var dead: bool = s.get("dead", false)

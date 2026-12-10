@@ -67,15 +67,29 @@ class Bolt extends Node2D:
 				return
 		queue_redraw()
 
-	func _draw() -> void:
-		draw_line(Vector2(-dir * 18.0, 0), Vector2.ZERO, Color(TechGadgets.CYAN.r, TechGadgets.CYAN.g, TechGadgets.CYAN.b, 0.4), 4.0)
+	func _paint_all() -> void:
+		_cv.draw_line(Vector2(-dir * 18.0, 0), Vector2.ZERO, Color(TechGadgets.CYAN.r, TechGadgets.CYAN.g, TechGadgets.CYAN.b, 0.4), 4.0)
 		var pts := PackedVector2Array([Vector2(-6 * dir, -4), Vector2(8 * dir, 0), Vector2(-6 * dir, 4)])
-		draw_colored_polygon(pts, TechGadgets.METAL)
-		draw_polyline(pts + PackedVector2Array([pts[0]]), TechGadgets.BLACK, 1.5)
+		_cv.draw_colored_polygon(pts, TechGadgets.METAL)
+		_cv.draw_polyline(pts + PackedVector2Array([pts[0]]), TechGadgets.BLACK, 1.5)
 
 
 ## The SCRAP TURRET: stands where it was dropped, fires bolts at the nearest foe in range.
 ## Breaks when its time is up - or when a foe hits it (any attack in reach smashes it).
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Turret extends Node2D:
 	var owner_f: Fighter
 	var data: TechnicianData
@@ -136,22 +150,36 @@ class Turret extends Node2D:
 		SoundManager.play_sfx("stone", -8.0)
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		# Tripod legs, a scrap box, a barrel aimed at the target, a cyan eye; blinks when expiring
 		if life < 1.0 and fmod(_t, 0.2) < 0.1:
 			return
 		for d: float in [-1.0, 0.0, 1.0]:
-			draw_line(Vector2(0, -20), Vector2(d * 18.0, 0), TechGadgets.BLACK, 5.0)
-			draw_line(Vector2(0, -20), Vector2(d * 18.0, 0), TechGadgets.METAL_SHADE, 3.0)
+			_cv.draw_line(Vector2(0, -20), Vector2(d * 18.0, 0), TechGadgets.BLACK, 5.0)
+			_cv.draw_line(Vector2(0, -20), Vector2(d * 18.0, 0), TechGadgets.METAL_SHADE, 3.0)
 		var box := Rect2(-14, -42, 28, 22)
-		FighterArt.rrect(self, box, TechGadgets.METAL, TechGadgets.METAL_SHADE, Color(0.9, 0.92, 0.95), 4.0, 2.5)
-		draw_line(Vector2(0, -34), Vector2(_aim * 28.0, -34), TechGadgets.BLACK, 8.0)
-		draw_line(Vector2(0, -34), Vector2(_aim * 28.0, -34), TechGadgets.METAL_SHADE, 5.0)
-		draw_circle(Vector2(-_aim * 5.0, -32), 4.0, TechGadgets.CYAN)
-		draw_circle(Vector2(-_aim * 5.0, -32), 7.0, Color(TechGadgets.CYAN.r, TechGadgets.CYAN.g, TechGadgets.CYAN.b, 0.25))
+		FighterArt.rrect(_cv, box, TechGadgets.METAL, TechGadgets.METAL_SHADE, Color(0.9, 0.92, 0.95), 4.0, 2.5)
+		_cv.draw_line(Vector2(0, -34), Vector2(_aim * 28.0, -34), TechGadgets.BLACK, 8.0)
+		_cv.draw_line(Vector2(0, -34), Vector2(_aim * 28.0, -34), TechGadgets.METAL_SHADE, 5.0)
+		_cv.draw_circle(Vector2(-_aim * 5.0, -32), 4.0, TechGadgets.CYAN)
+		_cv.draw_circle(Vector2(-_aim * 5.0, -32), 7.0, Color(TechGadgets.CYAN.r, TechGadgets.CYAN.g, TechGadgets.CYAN.b, 0.25))
 
 
 ## A COLONY DRONE: a little winged Kharleming that homes in on the nearest foe and explodes.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Drone extends Node2D:
 	var owner_f: Fighter
 	var damage := 6
@@ -197,17 +225,31 @@ class Drone extends Node2D:
 		SoundManager.play_sfx("explosion", -8.0)
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var flap := sin(_t * 30.0) * 6.0
 		for d: float in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -2), Vector2(d * 16.0, -8.0 - flap), Vector2(d * 12.0, 2)]), Color(0.75, 0.9, 1.0, 0.8))
-		draw_circle(Vector2.ZERO, 9.0, TechGadgets.BLACK)
-		draw_circle(Vector2.ZERO, 7.0, TechGadgets.METAL)
-		draw_circle(Vector2(3, -1), 2.5, Color(1.0, 0.25, 0.2) if fmod(_t, 0.4) < 0.2 else TechGadgets.CYAN)
+			_cv.draw_colored_polygon(PackedVector2Array([Vector2(0, -2), Vector2(d * 16.0, -8.0 - flap), Vector2(d * 12.0, 2)]), Color(0.75, 0.9, 1.0, 0.8))
+		_cv.draw_circle(Vector2.ZERO, 9.0, TechGadgets.BLACK)
+		_cv.draw_circle(Vector2.ZERO, 7.0, TechGadgets.METAL)
+		_cv.draw_circle(Vector2(3, -1), 2.5, Color(1.0, 0.25, 0.2) if fmod(_t, 0.4) < 0.2 else TechGadgets.CYAN)
 
 
 ## THE TECHNICIAN'S BREAKER: thrown, it lands, beeps three times - then a huge blast.
 ## Unblockable; the only way out is to RUN out of its radius.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Breaker extends Node2D:
 	var owner_f: Fighter
 	var data: TechnicianData
@@ -258,15 +300,29 @@ class Breaker extends Node2D:
 		SoundManager.play_sfx("slam")
 		queue_free()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var k := 1.0 - fuse / data.breaker_fuse
 		# The danger zone grows as it ticks
-		draw_arc(Vector2(0, -30), data.breaker_radius, 0.0, TAU, 48, Color(1.0, 0.2, 0.15, 0.25 + 0.4 * k), 3.0)
-		draw_circle(Vector2(0, -30), data.breaker_radius * k, Color(1.0, 0.2, 0.15, 0.08))
-		CraterWorld.draw_breaker(self, Vector2(0, -24), 1.2, _t * 3.0)
+		_cv.draw_arc(Vector2(0, -30), data.breaker_radius, 0.0, TAU, 48, Color(1.0, 0.2, 0.15, 0.25 + 0.4 * k), 3.0)
+		_cv.draw_circle(Vector2(0, -30), data.breaker_radius * k, Color(1.0, 0.2, 0.15, 0.08))
+		CraterWorld.draw_breaker(_cv, Vector2(0, -24), 1.2, _t * 3.0)
 
 
 ## The CABLE HOOK: flies forward; the first foe it touches is hurt and YANKED toward the owner.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Hook extends Node2D:
 	var owner_f: Fighter
 	var data: TechnicianData
@@ -305,10 +361,24 @@ class Hook extends Node2D:
 				return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var from := owner_f.global_position + Vector2(dir * 22.0, -84) - global_position
-		draw_line(from, Vector2.ZERO, TechGadgets.BLACK, 4.0)
-		draw_line(from, Vector2.ZERO, TechGadgets.METAL_SHADE, 2.0)
+		_cv.draw_line(from, Vector2.ZERO, TechGadgets.BLACK, 4.0)
+		_cv.draw_line(from, Vector2.ZERO, TechGadgets.METAL_SHADE, 2.0)
 		var claw := PackedVector2Array([Vector2(-4 * dir, -7), Vector2(10 * dir, 0), Vector2(-4 * dir, 7), Vector2(2 * dir, 0)])
-		draw_colored_polygon(claw, TechGadgets.METAL)
-		draw_polyline(claw + PackedVector2Array([claw[0]]), TechGadgets.BLACK, 1.5)
+		_cv.draw_colored_polygon(claw, TechGadgets.METAL)
+		_cv.draw_polyline(claw + PackedVector2Array([claw[0]]), TechGadgets.BLACK, 1.5)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self

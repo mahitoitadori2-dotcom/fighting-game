@@ -101,14 +101,14 @@ func _update_visuals() -> void:
 	visuals.queue_redraw()
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_portrait(c, 0.0)
 	if is_blocking:                          # Show it is guarding
 		c.draw_arc(Vector2(-14, -70), 40.0, PI * 0.6, PI * 1.4, 16, Color(0.6, 0.85, 1.0, 0.9), 5.0)
 
 
 ## Straw-colored training dummy (also used on menu cards).
-static func draw_portrait(c: CanvasItem, _t: float) -> void:
+static func draw_portrait(c: Variant, _t: float) -> void:
 	# Body
 	c.draw_rect(Rect2(-18, -100, 36, 75), Color.GOLD)
 	# Head

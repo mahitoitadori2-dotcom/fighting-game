@@ -86,9 +86,9 @@ func _taps(d: int) -> void:
 		await get_tree().create_timer(0.3).timeout
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	OrdArt.storm_finger(c, art_state())
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	OrdArt.storm_finger(c, {"t": t, "short": true})

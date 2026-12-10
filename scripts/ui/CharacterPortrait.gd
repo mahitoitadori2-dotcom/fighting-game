@@ -1,7 +1,7 @@
 class_name CharacterPortrait
 extends Control
 ## Animated idle portrait of a character, drawn with the same code as in-game.
-## `art` must be a script with: static func draw_portrait(c: CanvasItem, t: float)
+## `art` must be a script with: static func draw_portrait(c: Variant, t: float)
 
 var art: Script
 var accent := Color(0.35, 0.8, 1.0)
@@ -130,7 +130,10 @@ static func _pump(tree: SceneTree) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	if GraphicsSettings.bg_should_redraw():         # FAST / POTATO: the idle animation at 30 / 20 fps
+		queue_redraw()
+		if _live_vp != null:
+			_live_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Animated + pixel art: the live portrait is drawn into a small viewport (1 / PIX size) every frame.
@@ -138,7 +141,7 @@ func _live_texture() -> Texture2D:
 	if _live_vp == null:
 		_live_vp = SubViewport.new()
 		_live_vp.transparent_bg = true
-		_live_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_live_vp.render_target_update_mode = SubViewport.UPDATE_ONCE     # Re-rendered when the art moves (_process)
 		add_child(_live_vp)
 		_live_painter = CharacterPortrait.new()
 		_live_painter.pixel = false
@@ -164,34 +167,34 @@ func _drop_live() -> void:
 		_live_painter = null
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	if bake and not animate:
 		if _baked != null:
-			draw_texture_rect(_baked, Rect2(Vector2.ZERO, size), false)
+			_cv.draw_texture_rect(_baked, Rect2(Vector2.ZERO, size), false)
 			return
 		_request_bake()                              # Live this frame, baked from the next ones
 	elif animate and _pixel_on():
-		draw_texture_rect(_live_texture(), Rect2(Vector2.ZERO, size), false)
+		_cv.draw_texture_rect(_live_texture(), Rect2(Vector2.ZERO, size), false)
 		return
 	var center := Vector2(size.x * 0.5, size.y * 0.5)
 	var r := minf(size.x, size.y) * 0.42
 
 	# Glow + hexagon emblem behind the fighter
-	draw_circle(center, r * 1.1, Color(accent.r, accent.g, accent.b, 0.14))
+	_cv.draw_circle(center, r * 1.1, Color(accent.r, accent.g, accent.b, 0.14))
 	var hex := PackedVector2Array()
 	for i in 6:
 		var a := TAU * float(i) / 6.0 + _t * 0.15
 		hex.append(center + Vector2(cos(a), sin(a)) * r)
-	draw_colored_polygon(hex, Color(0.08, 0.10, 0.15, 0.85))
+	_cv.draw_colored_polygon(hex, Color(0.08, 0.10, 0.15, 0.85))
 	var closed := hex.duplicate()
 	closed.append(hex[0])
-	draw_polyline(closed, Color(0, 0, 0), 9.0, FighterArt.AA)
-	draw_polyline(closed, accent, 4.0, FighterArt.AA)
+	_cv.draw_polyline(closed, Color(0, 0, 0), 9.0, FighterArt.AA)
+	_cv.draw_polyline(closed, accent, 4.0, FighterArt.AA)
 
 	# Ground shadow
 	var feet := Vector2(size.x * 0.5, size.y - 16.0)
-	draw_set_transform(feet, 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, 70.0, Color(0, 0, 0, 0.35))
+	_cv.draw_set_transform(feet, 0.0, Vector2(1.0, 0.22))
+	_cv.draw_circle(Vector2.ZERO, 70.0, Color(0, 0, 0, 0.35))
 
 	# The fighter
 	# Big art (the Fights-mode bosses) declares const PORTRAIT_H so it still fits the card
@@ -201,9 +204,27 @@ func _draw() -> void:
 	if portrait_h > 0.0:
 		art_h = maxf(art_h, portrait_h)
 	var s := minf(art_scale, (size.y - 30.0) / art_h)
-	draw_set_transform(feet + Vector2(0, -4), 0.0, Vector2(s, s))
+	_cv.draw_set_transform(feet + Vector2(0, -4), 0.0, Vector2(s, s))
 	if art != null:
-		art.call("draw_portrait", self, _t)
+		art.call("draw_portrait", _cv, _t)
 	else:
-		draw_string(ThemeDB.fallback_font, Vector2(-10, -50), "?", HORIZONTAL_ALIGNMENT_CENTER, -1, 60)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_cv.draw_string(ThemeDB.fallback_font, Vector2(-10, -50), "?", HORIZONTAL_ALIGNMENT_CENTER, -1, 60)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _rec_meshes: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_rec_meshes = []
+		_cv = self
+		_paint_all()
+		return
+	_rec_meshes = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

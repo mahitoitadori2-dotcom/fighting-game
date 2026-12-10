@@ -170,18 +170,36 @@ func _is_boss(e: BaseEnemy) -> bool:
 	return sm != null and sm.boss == e
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	if f == null or not is_instance_valid(f):
 		return
 	var c := col()
 	if active_t > 0.0:
 		var h := f.data.body_size.y
 		var pulse := 0.5 + 0.5 * sin(_t * 2.2)                     # Slow breathing glow
-		draw_circle(Vector2(0, -h * 0.5), h * 0.62, Color(c.r, c.g, c.b, 0.07 + 0.05 * pulse))
-		draw_arc(Vector2(0, -h * 0.5), h * 0.66, 0.0, TAU, 40, Color(c.r, c.g, c.b, 0.35 + 0.2 * pulse), 2.0, true)
+		_cv.draw_circle(Vector2(0, -h * 0.5), h * 0.62, Color(c.r, c.g, c.b, 0.07 + 0.05 * pulse))
+		_cv.draw_arc(Vector2(0, -h * 0.5), h * 0.66, 0.0, TAU, 40, Color(c.r, c.g, c.b, 0.35 + 0.2 * pulse), 2.0, true)
 		var left := clampf(active_t / float(p["duration"]), 0.0, 1.0)  # Time left: an arc over his head
-		draw_arc(Vector2(0, -h - 34.0), 13.0, -PI * 0.5, -PI * 0.5 + TAU * left, 24, c, 3.0, true)
+		_cv.draw_arc(Vector2(0, -h - 34.0), 13.0, -PI * 0.5, -PI * 0.5 + TAU * left, 24, c, 3.0, true)
 	for z: Array in _z:
 		var a := float(z[1])
 		var zp: Vector2 = (z[0] as Vector2) + Vector2(sin(a * 3.0) * 8.0, -a * 46.0)
-		FighterArt.label(self, zp, "z", 14 + int(a * 6.0), Color(c.r, c.g, c.b, 1.0 - a / 1.6))
+		FighterArt.label(_cv, zp, "z", 14 + int(a * 6.0), Color(c.r, c.g, c.b, 1.0 - a / 1.6))
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

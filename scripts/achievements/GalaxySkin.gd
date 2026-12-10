@@ -25,7 +25,7 @@ const STARS := [Vector2(-7, -114), Vector2(8, -106), Vector2(-3, -92), Vector2(1
 	Vector2(3, -64), Vector2(-6, -40), Vector2(8, -28), Vector2(-8, -16), Vector2(1, -50)]
 
 
-static func draw_architect(c: CanvasItem, p: Player) -> void:
+static func draw_architect(c: Variant, p: Player) -> void:
 	_aura(c, p.anim_time)
 	ArchitectArt.set_palette(ARCHITECT)
 	ArchitectArt.draw(c, p)
@@ -33,7 +33,7 @@ static func draw_architect(c: CanvasItem, p: Player) -> void:
 	_stars(c, p.anim_time)
 
 
-static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
+static func draw_warrior(c: Variant, w: Warrior) -> void:
 	_aura(c, w.anim_time)
 	WarriorArt.set_palette(WARRIOR)
 	WarriorArt.draw(c, w)
@@ -42,7 +42,7 @@ static func draw_warrior(c: CanvasItem, w: Warrior) -> void:
 
 
 ## Soft nebula behind the body.
-static func _aura(c: CanvasItem, t: float) -> void:
+static func _aura(c: Variant, t: float) -> void:
 	var p := 0.5 + 0.5 * sin(t * 1.6)
 	c.draw_circle(Vector2(0, -66), 62.0 + 4.0 * p, Color(0.35, 0.15, 0.75, 0.10))
 	c.draw_circle(Vector2(10, -84), 34.0, Color(0.95, 0.30, 0.80, 0.08 + 0.04 * p))
@@ -50,7 +50,7 @@ static func _aura(c: CanvasItem, t: float) -> void:
 
 
 ## Twinkling 4-point stars on the body.
-static func _stars(c: CanvasItem, t: float) -> void:
+static func _stars(c: Variant, t: float) -> void:
 	for i in STARS.size():
 		var tw := 0.5 + 0.5 * sin(t * 3.2 + float(i) * 1.9)
 		var pos: Vector2 = STARS[i]

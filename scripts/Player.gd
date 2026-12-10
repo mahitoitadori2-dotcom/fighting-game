@@ -46,7 +46,7 @@ func _ready() -> void:
 	grab_hold_distance = arch.drill_hold_distance
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	if AssassinSkin.worn_by(self):
 		AssassinSkin.draw_architect(c, self)     # Assassin (Story skin, beat The XX0XN)
 	elif FrozenSkin.worn_by(self):

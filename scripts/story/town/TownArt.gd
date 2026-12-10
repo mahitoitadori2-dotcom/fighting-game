@@ -22,7 +22,7 @@ const IRON := Color(0.36, 0.36, 0.40)
 # ============================================================
 # THE THREE WHO KNOW THE LORE
 # ============================================================
-static func npc(c: CanvasItem, id: String, t: float) -> void:
+static func npc(c: Variant, id: String, t: float) -> void:
 	match id:
 		"judge":
 			judge(c, t)
@@ -34,7 +34,7 @@ static func npc(c: CanvasItem, id: String, t: float) -> void:
 
 ## THE OLDEST JUDGE: a very old man in ordinary clothes - hunched, a long white beard, a brown
 ## waistcoat over a cream shirt, grey trousers, a crooked cane.
-static func judge(c: CanvasItem, t: float) -> void:
+static func judge(c: Variant, t: float) -> void:
 	var br := sin(t * 1.4) * 0.8
 	var pants := Color(0.40, 0.40, 0.43)
 	for d: float in [-1.0, 1.0]:
@@ -70,7 +70,7 @@ static func judge(c: CanvasItem, t: float) -> void:
 
 ## THE SHOPKEEPER: stout and cheerful - a flat cap, a big moustache, sleeves rolled up and a
 ## green-and-white striped apron.
-static func shopkeeper(c: CanvasItem, t: float) -> void:
+static func shopkeeper(c: Variant, t: float) -> void:
 	var br := sin(t * 2.2) * 1.0
 	var pants := Color(0.30, 0.26, 0.24)
 	for d: float in [-1.0, 1.0]:
@@ -106,7 +106,7 @@ static func shopkeeper(c: CanvasItem, t: float) -> void:
 
 ## THE YOUNGEST GUARD: a skinny boy in a helmet two sizes too big, a spear much taller than him,
 ## and a blue tabard with the golden SUN of the town's faith.
-static func young_guard(c: CanvasItem, t: float) -> void:
+static func young_guard(c: Variant, t: float) -> void:
 	var br := sin(t * 2.6) * 0.8
 	var pants := Color(0.34, 0.30, 0.26)
 	for d: float in [-1.0, 1.0]:
@@ -147,7 +147,7 @@ static func young_guard(c: CanvasItem, t: float) -> void:
 # ============================================================
 # THE DEAD TOWN (if you woke him): a charred body on the ground
 # ============================================================
-static func dead_body(c: CanvasItem, look: int) -> void:
+static func dead_body(c: Variant, look: int) -> void:
 	var col := Color(0.16, 0.12, 0.11)
 	var flip := -1.0 if look % 2 == 0 else 1.0
 	var body := PackedVector2Array([Vector2(-34 * flip, -4), Vector2(-30 * flip, -14), Vector2(10 * flip, -16), Vector2(26 * flip, -12), Vector2(30 * flip, -3)])
@@ -163,7 +163,7 @@ static func dead_body(c: CanvasItem, look: int) -> void:
 # THE NIGHTMARE LORD, asleep in his chains / carried on your shoulder
 # ============================================================
 ## Asleep, slumped against the rock, chained at the wrists and the chest (chains = false: on the floor).
-static func sleeping_lord(c: CanvasItem, t: float, chains: bool, on_floor: bool) -> void:
+static func sleeping_lord(c: Variant, t: float, chains: bool, on_floor: bool) -> void:
 	var br := sin(t * 0.9) * 1.5
 	if on_floor:
 		# Lying on the cave floor (fallen, still asleep)
@@ -188,7 +188,7 @@ static func sleeping_lord(c: CanvasItem, t: float, chains: bool, on_floor: bool)
 	c.draw_circle(Vector2(24, -112) + Vector2(10, -30) * st, 4.0 + 8.0 * st, Color(0.4, 0.4, 0.4, 0.4 * (1.0 - st)))
 
 
-static func _chain(c: CanvasItem, a: Vector2, b: Vector2) -> void:
+static func _chain(c: Variant, a: Vector2, b: Vector2) -> void:
 	var n := int(a.distance_to(b) / 9.0)
 	for i in n:
 		var p := a.lerp(b, (float(i) + 0.5) / float(maxi(n, 1)))
@@ -199,7 +199,7 @@ static func _chain(c: CanvasItem, a: Vector2, b: Vector2) -> void:
 
 
 ## Lying over your shoulders (the "carried" choice). Drawn in the carrier's space (feet = 0, 0).
-static func carried_lord(c: CanvasItem, t: float, facing: int) -> void:
+static func carried_lord(c: Variant, t: float, facing: int) -> void:
 	c.draw_set_transform(Vector2(-58.0 * float(facing), -128 + sin(t * 4.0) * 1.0), PI * 0.5 * float(facing), Vector2(0.8 * float(facing), 0.8))
 	FireLordArt.draw_portrait(c, 0.0)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -209,7 +209,7 @@ static func carried_lord(c: CanvasItem, t: float, facing: int) -> void:
 # PROPS
 # ============================================================
 ## A timber-and-plaster house. burning = red flames on the roof, black windows.
-static func house(c: CanvasItem, w: float, h: float, v: int, burning: bool, t: float) -> void:
+static func house(c: Variant, w: float, h: float, v: int, burning: bool, t: float) -> void:
 	var wall := Rect2(-w * 0.5, -h, w, h)
 	c.draw_rect(wall, PLASTER.darkened(0.15 * float(v % 3)) if not burning else Color(0.25, 0.18, 0.15))
 	for k in 3:                                                         # Timber frame
@@ -232,7 +232,7 @@ static func house(c: CanvasItem, w: float, h: float, v: int, burning: bool, t: f
 
 
 ## Red flames (the burning town), centred at p, `width` wide.
-static func flames(c: CanvasItem, p: Vector2, width: float, t: float, seed_v: float) -> void:
+static func flames(c: Variant, p: Vector2, width: float, t: float, seed_v: float) -> void:
 	var n := maxi(int(width / 18.0), 2)
 	for i in n:
 		var x := p.x - width * 0.5 + width * float(i) / float(n - 1)
@@ -242,7 +242,7 @@ static func flames(c: CanvasItem, p: Vector2, width: float, t: float, seed_v: fl
 
 
 ## The town's wooden wall + the LEFT GATE (its border).
-static func gate(c: CanvasItem, t: float) -> void:
+static func gate(c: Variant, t: float) -> void:
 	for k in 9:                                                         # Palisade stakes
 		var x := -150.0 + float(k) * 36.0
 		if absf(x) < 40.0:
@@ -264,7 +264,7 @@ static func gate(c: CanvasItem, t: float) -> void:
 
 
 ## THE SUN SHRINE: a stone pillar with a golden disc; candles and round loaves as offerings.
-static func shrine(c: CanvasItem, t: float, dead: bool) -> void:
+static func shrine(c: Variant, t: float, dead: bool) -> void:
 	c.draw_rect(Rect2(-60, -20, 120, 20), Color(0.55, 0.52, 0.48))
 	c.draw_rect(Rect2(-60, -20, 120, 20), BLACK, false, 3.0)
 	c.draw_rect(Rect2(-18, -170, 36, 150), Color(0.66, 0.63, 0.58))
@@ -288,7 +288,7 @@ static func shrine(c: CanvasItem, t: float, dead: bool) -> void:
 
 
 ## The shopkeeper's market stall.
-static func stall(c: CanvasItem) -> void:
+static func stall(c: Variant) -> void:
 	c.draw_rect(Rect2(-80, -60, 160, 60), WOOD)
 	c.draw_rect(Rect2(-80, -60, 160, 60), BLACK, false, 3.0)
 	for k in 4:
@@ -303,7 +303,7 @@ static func stall(c: CanvasItem) -> void:
 
 
 ## The CAVE MOUTH outside the town (a dark opening in a rock face).
-static func cave_mouth(c: CanvasItem, t: float) -> void:
+static func cave_mouth(c: Variant, t: float) -> void:
 	var rock := PackedVector2Array([Vector2(-260, 0), Vector2(-230, -260), Vector2(-120, -380), Vector2(40, -400), Vector2(190, -320), Vector2(260, -150), Vector2(280, 0)])
 	c.draw_colored_polygon(rock, Color(0.30, 0.28, 0.27))
 	FighterArt.outline(c, rock, 4.0)
@@ -314,7 +314,7 @@ static func cave_mouth(c: CanvasItem, t: float) -> void:
 
 
 ## Inside the cave: an old BLOOD stain (floor or wall) / a heap of CHARCOAL / scorched bones.
-static func blood(c: CanvasItem, r: float, wall: bool, v: int) -> void:
+static func blood(c: Variant, r: float, wall: bool, v: int) -> void:
 	var pts := PackedVector2Array()
 	for i in 14:
 		var a := TAU * float(i) / 14.0
@@ -327,7 +327,7 @@ static func blood(c: CanvasItem, r: float, wall: bool, v: int) -> void:
 			c.draw_line(Vector2(dx, r * 0.4), Vector2(dx, r * (0.9 + 0.3 * float(k))), Color(BLOOD.r, BLOOD.g, BLOOD.b, 0.8), 3.0)
 
 
-static func charcoal(c: CanvasItem, w: float, v: int) -> void:
+static func charcoal(c: Variant, w: float, v: int) -> void:
 	for k in int(w / 14.0):
 		var x := -w * 0.5 + float(k) * 14.0
 		var hh := 8.0 + 10.0 * (0.5 + 0.5 * sin(float(k) * 1.9 + float(v)))
@@ -335,7 +335,7 @@ static func charcoal(c: CanvasItem, w: float, v: int) -> void:
 	c.draw_colored_polygon(EnemyArt.ellipse_points(Vector2.ZERO, w * 0.55, 4.0, 12), ASH)
 
 
-static func bones(c: CanvasItem, v: int) -> void:
+static func bones(c: Variant, v: int) -> void:
 	var bone := Color(0.55, 0.50, 0.44)
 	c.draw_line(Vector2(-20, -3), Vector2(16, -6), bone, 5.0)
 	c.draw_line(Vector2(-6, -2), Vector2(8, -14), bone, 4.0)

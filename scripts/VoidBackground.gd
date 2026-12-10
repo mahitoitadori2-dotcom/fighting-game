@@ -34,18 +34,46 @@ var _fog_blobs: Array[Vector4] = []   # x, y, radius, speed
 class Painter extends Node2D:
 	var bg: VoidBackground
 
-	func _draw() -> void:
-		bg.paint(self)
+	func _paint_all() -> void:
+		bg.paint(_cv)
 
 
 ## STATIC layers (2026-11-14 perf pass): the sky + moon and the mountain range are drawn ONCE and
 ## slide (parallax); only the tentacles, fog and sparks are redrawn each frame.
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class StaticLayer extends Node2D:
 	var bg: VoidBackground
 	var kind := ""
 
+	func _paint_all() -> void:
+		bg.paint_static(_cv, kind)
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
 	func _draw() -> void:
-		bg.paint_static(self, kind)
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 
 
 var _sky: StaticLayer
@@ -87,7 +115,7 @@ func _process(delta: float) -> void:
 		_painter.queue_redraw()
 
 
-func paint_static(c: CanvasItem, kind: String) -> void:
+func paint_static(c: Variant, kind: String) -> void:
 	var size := get_viewport().get_visible_rect().size
 	var w := size.x
 	var h := size.y
@@ -150,7 +178,7 @@ func _generate() -> void:
 # ============================================================
 # PAINTING
 # ============================================================
-func paint(c: CanvasItem) -> void:
+func paint(c: Variant) -> void:
 	var size := get_viewport().get_visible_rect().size
 	var cam := _camera_pos()
 	var w := size.x
@@ -202,7 +230,7 @@ func _starts(shift: float, period: float, w: float) -> Array[float]:
 	return out
 
 
-func _grad(c: CanvasItem, y0: float, y1: float, w: float, a: Color, b: Color) -> void:
+func _grad(c: Variant, y0: float, y1: float, w: float, a: Color, b: Color) -> void:
 	if y1 <= y0:
 		return
 	c.draw_polygon(
@@ -210,12 +238,12 @@ func _grad(c: CanvasItem, y0: float, y1: float, w: float, a: Color, b: Color) ->
 		PackedColorArray([a, a, b, b]))
 
 
-func _fog_band(c: CanvasItem, y: float, h: float, w: float, strength: float) -> void:
+func _fog_band(c: Variant, y: float, h: float, w: float, strength: float) -> void:
 	_grad(c, y, y + 70.0, w, Color(FOG.r, FOG.g, FOG.b, 0.0), Color(FOG.r * 0.5, FOG.g * 0.5, FOG.b * 0.5, strength))
 	_grad(c, y + 70.0, h + 2.0, w, Color(FOG.r * 0.5, FOG.g * 0.5, FOG.b * 0.5, strength), Color(0.02, 0.07, 0.03, strength + 0.2))
 
 
-func _draw_moon(c: CanvasItem, p: Vector2) -> void:
+func _draw_moon(c: Variant, p: Vector2) -> void:
 	c.draw_circle(p, 110.0, Color(GLOW.r, GLOW.g, GLOW.b, 0.07))
 	c.draw_circle(p, 76.0, Color(GLOW.r, GLOW.g, GLOW.b, 0.12))
 	c.draw_circle(p, 50.0, Color(0, 0, 0))
@@ -224,7 +252,7 @@ func _draw_moon(c: CanvasItem, p: Vector2) -> void:
 	c.draw_circle(p + Vector2(-16, -14), 7.0, Color(0.85, 1.0, 0.82))
 
 
-func _draw_mountain(c: CanvasItem, base: Vector2, pts: PackedVector2Array, h: float, cull: bool = true) -> void:
+func _draw_mountain(c: Variant, base: Vector2, pts: PackedVector2Array, h: float, cull: bool = true) -> void:
 	var last: Vector2 = pts[pts.size() - 1]
 	if cull and (base.x + last.x < -40.0 or base.x > c.get_viewport_rect().size.x + 40.0):
 		return
@@ -241,7 +269,7 @@ func _draw_mountain(c: CanvasItem, base: Vector2, pts: PackedVector2Array, h: fl
 
 
 ## A void tentacle rising out of the ground, swaying, with glowing suckers.
-func _draw_tentacle(c: CanvasItem, base: Vector2, tt: Dictionary, scale_k: float, w: float) -> void:
+func _draw_tentacle(c: Variant, base: Vector2, tt: Dictionary, scale_k: float, w: float) -> void:
 	if base.x < -260.0 or base.x > w + 260.0:
 		return
 	var height: float = tt["h"] * scale_k

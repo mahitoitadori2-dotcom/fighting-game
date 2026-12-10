@@ -130,7 +130,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()                                 # Culling: no redraw off-screen
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	if kind == "bat":
 		_draw_bat()
 	else:
@@ -143,33 +143,51 @@ func _draw_flame() -> void:
 	var tail := -26.0 * f
 	var outer := PackedVector2Array([Vector2(13, 0), Vector2(6, -10), Vector2(-6, -11), Vector2(tail * 0.6, -6),
 		Vector2(tail, 0), Vector2(tail * 0.6, 6), Vector2(-6, 11), Vector2(6, 10)])
-	draw_circle(Vector2.ZERO, 18.0, Color(RED.r, 0.0, 0.0, 0.22))
+	_cv.draw_circle(Vector2.ZERO, 18.0, Color(RED.r, 0.0, 0.0, 0.22))
 	var cols := PackedColorArray()
 	for p in outer:
 		cols.append(RED.lerp(RED_DARK, clampf(-p.x / 26.0, 0.0, 1.0)))   # Head bright, tail dark
-	draw_polygon(outer, cols)
-	FighterArt.outline(self, outer, 3.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(8, 0), Vector2(2, -5), Vector2(tail * 0.45, 0), Vector2(2, 5)]), RED_DARK)
-	draw_circle(Vector2(4, -2), 3.5, RED_LIGHT)
+	_cv.draw_polygon(outer, cols)
+	FighterArt.outline(_cv, outer, 3.0)
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(8, 0), Vector2(2, -5), Vector2(tail * 0.45, 0), Vector2(2, 5)]), RED_DARK)
+	_cv.draw_circle(Vector2(4, -2), 3.5, RED_LIGHT)
 
 
 func _draw_bat() -> void:
 	var flap := sin(_age * 22.0 + _phase)
 	var s := Vector2(signf(dir.x) if dir.x != 0.0 else 1.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, s)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, s)
 	var wy := -14.0 * flap
 	for side in [-1.0, 1.0]:
 		var wing := PackedVector2Array([
 			Vector2(4 * side, -2), Vector2(16 * side, -8 + wy * 0.6), Vector2(28 * side, -4 + wy),
 			Vector2(22 * side, 2 + wy * 0.5), Vector2(17 * side, 0 + wy * 0.3), Vector2(12 * side, 6), Vector2(4 * side, 4)])
-		draw_colored_polygon(wing, RED_DARK)
+		_cv.draw_colored_polygon(wing, RED_DARK)
 		var wc := wing.duplicate()
 		wc.append(wing[0])
-		draw_polyline(wc, BLACK, 2.5, FighterArt.AA)
-	draw_circle(Vector2.ZERO, 9.5, BLACK)
-	draw_circle(Vector2.ZERO, 7.5, RED)
-	draw_colored_polygon(PackedVector2Array([Vector2(-6, -5), Vector2(-4, -12), Vector2(-1, -6)]), RED)   # Ears
-	draw_colored_polygon(PackedVector2Array([Vector2(6, -5), Vector2(4, -12), Vector2(1, -6)]), RED)
-	draw_circle(Vector2(3, -1), 1.8, Color.WHITE)
-	draw_circle(Vector2(-2, -1), 1.8, Color.WHITE)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_cv.draw_polyline(wc, BLACK, 2.5, FighterArt.AA)
+	_cv.draw_circle(Vector2.ZERO, 9.5, BLACK)
+	_cv.draw_circle(Vector2.ZERO, 7.5, RED)
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(-6, -5), Vector2(-4, -12), Vector2(-1, -6)]), RED)   # Ears
+	_cv.draw_colored_polygon(PackedVector2Array([Vector2(6, -5), Vector2(4, -12), Vector2(1, -6)]), RED)
+	_cv.draw_circle(Vector2(3, -1), 1.8, Color.WHITE)
+	_cv.draw_circle(Vector2(-2, -1), 1.8, Color.WHITE)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

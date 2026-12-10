@@ -51,15 +51,15 @@ func _owns_velocity_x() -> bool:
 	return estate == EState.ATTACK and current != null and current.id == "lunge"
 
 
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	draw_follower(c, art_state(), mask)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_follower(c, {"t": t}, "triangle")
 
 
-static func draw_follower(c: CanvasItem, s: Dictionary, p_mask: String) -> void:
+static func draw_follower(c: Variant, s: Dictionary, p_mask: String) -> void:
 	var pose_v: String = s.get("pose", "idle")
 	var arm := 0.0
 	match pose_v:

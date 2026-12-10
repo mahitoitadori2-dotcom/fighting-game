@@ -395,18 +395,18 @@ func _owns_velocity_x() -> bool:
 # ============================================================
 # ART (facing right, origin = feet / the point under her)
 # ============================================================
-func draw_model_on(c: CanvasItem) -> void:
+func draw_model_on(c: Variant) -> void:
 	var s := art_state()
 	s["bomb"] = _bomb_hit
 	s["finale"] = finale
 	draw_sun(c, s)
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	draw_sun(c, {"t": t, "pose": "idle", "form": 1})
 
 
-static func draw_sun(c: CanvasItem, s: Dictionary) -> void:
+static func draw_sun(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var f: int = s.get("form", 1)
 	var pose_v: String = s.get("pose", "idle")

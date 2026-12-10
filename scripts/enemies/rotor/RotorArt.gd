@@ -23,18 +23,18 @@ const BALL := Color(0.95, 0.15, 0.15)
 const BLACK := Color(0, 0, 0)
 
 
-static func draw(c: CanvasItem, r: Rotor) -> void:
+static func draw(c: Variant, r: Rotor) -> void:
 	_draw_dog(c, {
 		"t": r.anim_time, "walk": r.walk_phase, "floor": r.is_on_floor(), "moving": absf(r.velocity.x) > 30.0,
 		"pose": r.pose, "pose_t": r.pose_t, "enraged": r.enraged, "dead": r.is_dead,
 	})
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_draw_dog(c, {"t": t, "pose": "idle"})
 
 
-static func _draw_dog(c: CanvasItem, s: Dictionary) -> void:
+static func _draw_dog(c: Variant, s: Dictionary) -> void:
 	var t: float = s.get("t", 0.0)
 	var pose: String = s.get("pose", "idle")
 	var pt: float = s.get("pose_t", 0.0)
@@ -96,7 +96,7 @@ static func _draw_dog(c: CanvasItem, s: Dictionary) -> void:
 	_head(c, body_c + Vector2(32, -14), t, pose, pt, dead)
 
 
-static func _patch(c: CanvasItem, center: Vector2, r: float) -> void:
+static func _patch(c: Variant, center: Vector2, r: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 9:
 		var a := TAU * float(i) / 9.0
@@ -104,7 +104,7 @@ static func _patch(c: CanvasItem, center: Vector2, r: float) -> void:
 	c.draw_colored_polygon(pts, MERLE)
 
 
-static func _leg(c: CanvasItem, hip: Vector2, swing: float, far: bool, crouch: float, dead: bool) -> void:
+static func _leg(c: Variant, hip: Vector2, swing: float, far: bool, crouch: float, dead: bool) -> void:
 	var foot := Vector2(hip.x + swing, -3.0)
 	if dead:
 		foot = Vector2(hip.x + swing, hip.y + 18.0)       # Stiff straight legs (they point up when flipped)
@@ -116,7 +116,7 @@ static func _leg(c: CanvasItem, hip: Vector2, swing: float, far: bool, crouch: f
 	c.draw_circle(foot + Vector2(2, 0), 4.5, WHITE_SHADE if far else WHITE)     # White paws
 
 
-static func _tail(c: CanvasItem, base: Vector2, t: float, pose: String, pt: float, enraged: bool) -> void:
+static func _tail(c: Variant, base: Vector2, t: float, pose: String, pt: float, enraged: bool) -> void:
 	if pose == "tail" or pose == "tail_tele":
 		# Tail Whip: tail whirls all the way around, white motion ring
 		var spin := (pt * (30.0 if pose == "tail" else 12.0))
@@ -134,7 +134,7 @@ static func _tail(c: CanvasItem, base: Vector2, t: float, pose: String, pt: floa
 	FighterArt.limb(c, mid, tip, 10.0, WHITE, WHITE_SHADE, WHITE)      # Fluffy white tip
 
 
-static func _head(c: CanvasItem, hc: Vector2, t: float, pose: String, pt: float, dead: bool) -> void:
+static func _head(c: Variant, hc: Vector2, t: float, pose: String, pt: float, dead: bool) -> void:
 	var bark_open := 0.0
 	if pose == "bark_tele":
 		bark_open = clampf(pt / 0.3, 0.0, 1.0)
@@ -188,7 +188,7 @@ static func _head(c: CanvasItem, hc: Vector2, t: float, pose: String, pt: float,
 	_ear(c, hc + Vector2(2, -13), t, false)
 
 
-static func _eye(c: CanvasItem, p: Vector2, iris: Color) -> void:
+static func _eye(c: Variant, p: Vector2, iris: Color) -> void:
 	c.draw_circle(p, 4.2, BLACK)
 	c.draw_circle(p, 3.2, Color.WHITE)
 	c.draw_circle(p + Vector2(0.6, 0.2), 2.2, iris)
@@ -196,7 +196,7 @@ static func _eye(c: CanvasItem, p: Vector2, iris: Color) -> void:
 	c.draw_circle(p + Vector2(-0.4, -0.9), 0.7, Color.WHITE)
 
 
-static func _swirl(c: CanvasItem, p: Vector2, t: float) -> void:
+static func _swirl(c: Variant, p: Vector2, t: float) -> void:
 	var pts := PackedVector2Array()
 	for i in 14:
 		var a := float(i) * 0.75 + t * 6.0
@@ -205,14 +205,14 @@ static func _swirl(c: CanvasItem, p: Vector2, t: float) -> void:
 	c.draw_polyline(pts, BLACK, 1.5, FighterArt.AA)
 
 
-static func _ear(c: CanvasItem, root: Vector2, t: float, far: bool) -> void:
+static func _ear(c: Variant, root: Vector2, t: float, far: bool) -> void:
 	var flop := sin(t * 9.0) * 2.0
 	var ear := PackedVector2Array([root + Vector2(-5, 0), root + Vector2(6, -2), root + Vector2(10, 7 + flop), root + Vector2(4, 11 + flop)])
 	c.draw_colored_polygon(ear, MERLE if not far else Color(0.08, 0.09, 0.13))
 	FighterArt.outline(c, ear, 2.5)
 
 
-static func _spin_disc(c: CanvasItem, t: float, k: float, enraged: bool) -> void:
+static func _spin_disc(c: Variant, t: float, k: float, enraged: bool) -> void:
 	var center := Vector2(0, -32)
 	var rot := t * 40.0
 	c.draw_circle(center, 36.0, Color(0, 0, 0))

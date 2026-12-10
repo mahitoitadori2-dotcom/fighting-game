@@ -115,13 +115,31 @@ func _process(_delta: float) -> void:
 		queue_redraw()                                 # Nothing to draw before it erupts
 
 
-func _draw() -> void:
+func _paint_all() -> void:
 	var g := _grow()
 	if g <= 0.0:
 		return
 	var h := height * g
 	var w := width * 0.5
-	FighterArt.curved_spike(self, Vector2.ZERO, Vector2(_lean, -h), w, RED_DARK, RED, 0.3, 3.5)
-	draw_line(Vector2(-w * 0.35, -4), Vector2(_lean * 0.6 - w * 0.05, -h * 0.65), RED_LIGHT, 2.5)
+	FighterArt.curved_spike(_cv, Vector2.ZERO, Vector2(_lean, -h), w, RED_DARK, RED, 0.3, 3.5)
+	_cv.draw_line(Vector2(-w * 0.35, -4), Vector2(_lean * 0.6 - w * 0.05, -h * 0.65), RED_LIGHT, 2.5)
 	# Cracked ground ring
-	draw_line(Vector2(-w - 8, 0), Vector2(w + 8, 0), Color(0, 0, 0), 4.0)
+	_cv.draw_line(Vector2(-w - 8, 0), Vector2(w + 8, 0), Color(0, 0, 0), 4.0)
+
+
+# ===== DRAWN AS ONE MESH (GraphicsSettings.bake_art: web, phones, FAST / POTATO) =====
+# The shapes below are recorded into a MeshCanvas and drawn in a few calls instead of one call each.
+var _cv: Variant                           # Where the drawing goes: this node, or the MeshCanvas recorder
+var _baked: Array = []                     # The recorded meshes (kept alive until the next redraw)
+
+
+func _draw() -> void:
+	if not GraphicsSettings.bake_art():
+		_baked = []
+		_cv = self
+		_paint_all()
+		return
+	_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+		_cv = c
+		_paint_all())
+	_cv = self

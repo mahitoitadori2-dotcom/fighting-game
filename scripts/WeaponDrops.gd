@@ -127,17 +127,31 @@ class Pickup extends Node2D:
 					return
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var bob := sin(_t * 3.0) * 5.0
-		draw_circle(Vector2(0, 20), 30.0, Color(1.0, 0.85, 0.4, 0.12 + 0.06 * sin(_t * 4.0)))
-		HuntArt.weapon(self, weapon, Vector2(-40, bob), -0.35, 0.8, _t)
+		_cv.draw_circle(Vector2(0, 20), 30.0, Color(1.0, 0.85, 0.4, 0.12 + 0.06 * sin(_t * 4.0)))
+		HuntArt.weapon(_cv, weapon, Vector2(-40, bob), -0.35, 0.8, _t)
 		if fmod(_t, 1.6) < 0.2:                                        # A glint
-			draw_line(Vector2(-6, bob - 26), Vector2(6, bob - 14), Color(1, 1, 1, 0.9), 2.0)
+			_cv.draw_line(Vector2(-6, bob - 26), Vector2(6, bob - 14), Color(1, 1, 1, 0.9), 2.0)
 
 
 # ============================================================
 # A WEAPON IN A FIGHTER'S HAND
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Held extends Node2D:
 	var net_sync := true                   # ONLINE: shown on the guest too (NetHost: a fighter's child)
 	var weapon := "SWORD"
@@ -311,7 +325,7 @@ class Held extends Node2D:
 		position = Vector2(f.facing * 26.0, -f.data.body_size.y * 0.55)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _paint_all() -> void:
 		var f := _owner_f()
 		if f == null:
 			return
@@ -322,15 +336,29 @@ class Held extends Node2D:
 			ang = -2.4
 		if f.facing < 0:
 			ang = PI - ang
-		HuntArt.weapon(self, weapon, Vector2.ZERO, ang, 0.75, _t, _burn > 0.0)
+		HuntArt.weapon(_cv, weapon, Vector2.ZERO, ang, 0.75, _t, _burn > 0.0)
 		if swings_left < (SHOTS if WeaponDrops.family(weapon) == "bow" else SWINGS) and _burn <= 0.0:   # Little pips: swings left
 			for i in swings_left:
-				draw_circle(Vector2(-12.0 + float(i) * 8.0, -44.0), 2.5, Color(1.0, 0.85, 0.5, 0.8))
+				_cv.draw_circle(Vector2(-12.0 + float(i) * 8.0, -44.0), 2.5, Color(1.0, 0.85, 0.5, 0.8))
 
 
 # ============================================================
 # A TORCH'S BURN (on the one it hit): BURN_TICKS ticks of BURN_DMG, every 0.5 s
 # ============================================================
+
+	var _cv: Variant                       # This node, or the MeshCanvas recorder (GraphicsSettings.bake_art)
+	var _baked: Array = []
+
+	func _draw() -> void:
+		if not GraphicsSettings.bake_art():
+			_baked = []
+			_cv = self
+			_paint_all()
+			return
+		_baked = MeshCanvas.paint(self, func(c: Variant) -> void:
+			_cv = c
+			_paint_all())
+		_cv = self
 class Burn extends Node:
 	var source: ControlledFighter
 	var ticks := BURN_TICKS

@@ -27,18 +27,18 @@ const NEAR_SIGILS := [Color(1.0, 0.25, 0.25), Color(1.0, 0.82, 0.25)]
 const FAR_SIGILS := [Color(0.25, 0.9, 1.0), Color(0.75, 0.40, 1.0)]
 
 
-static func draw(c: CanvasItem, a: AlphaArchitect) -> void:
+static func draw(c: Variant, a: AlphaArchitect) -> void:
 	_figure(c, {
 		"t": a.anim_time, "ph": a.walk_phase, "floor": a.is_on_floor(), "punch": a.punch_ext, "block": a.block_amt,
 		"fly": a.flying, "pose": a.pose, "pose_t": a.pose_t, "eyes": a.eyes_closed, "charge": a.is_air_charging(),
 	})
 
 
-static func draw_portrait(c: CanvasItem, t: float) -> void:
+static func draw_portrait(c: Variant, t: float) -> void:
 	_figure(c, {"t": t, "ph": 0.0, "floor": true, "punch": 0.0, "block": 0.0, "fly": false, "pose": "", "pose_t": 0.0, "eyes": false, "charge": false})
 
 
-static func _figure(c: CanvasItem, s: Dictionary) -> void:
+static func _figure(c: Variant, s: Dictionary) -> void:
 	var t: float = s["t"]
 	var ph: float = s["ph"]
 	var fly: bool = s["fly"]
@@ -153,7 +153,7 @@ static func _figure(c: CanvasItem, s: Dictionary) -> void:
 
 
 ## Long, faint dark-green legs, black knee plates + boots.
-static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
+static func _leg(c: Variant, hip: Vector2, foot: Vector2, far: bool) -> void:
 	var base := GREEN_FAR if far else GREEN
 	var shade := GREEN_FAR_SHADE if far else GREEN_SHADE
 	var knee := (hip + foot) * 0.5 + Vector2(6, 0)
@@ -164,7 +164,7 @@ static func _leg(c: CanvasItem, hip: Vector2, foot: Vector2, far: bool) -> void:
 
 
 ## Dark arm + a black CREATION GLOVE with two sigils glowing in different colours.
-static func _arm(c: CanvasItem, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, t: float) -> void:
+static func _arm(c: Variant, shoulder: Vector2, elbow: Vector2, hand: Vector2, far: bool, t: float) -> void:
 	var base := DARK_SHADE if far else DARK
 	FighterArt.limb(c, shoulder, elbow, 8.5, base, DARK_SHADE, DARK_HI)
 	FighterArt.limb(c, elbow, hand, 9.5, base, DARK_SHADE, DARK_HI)
